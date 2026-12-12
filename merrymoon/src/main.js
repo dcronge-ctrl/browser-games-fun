@@ -3,7 +3,13 @@ import { Game } from './engine/game.js';
 import { CHAPTERS } from './chapters/index.js';
 
 const $ = (id) => document.getElementById(id);
-const game = new Game(CHAPTERS);
+let game;
+try {
+  game = new Game(CHAPTERS);
+} catch (err) {
+  window.__mmFail && window.__mmFail(err);
+  throw err;
+}
 window.__game = game; // handy for debugging from the console
 
 function show(id) {

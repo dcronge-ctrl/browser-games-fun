@@ -18,6 +18,12 @@ import { buildMascot } from '../mascots/models.js';
 import { clamp, damp } from './util.js';
 
 const POOL = 4;
+// Storage can be blocked (sandboxed previews, strict privacy modes): never let it crash the game.
+const memStore = {};
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return memStore[k] ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { memStore[k] = v; } },
+};
 const SAVE_KEY = 'merrymoon-save-v1';
 const SET_KEY = 'merrymoon-settings-v1';
 
@@ -47,8 +53,8 @@ const FXShader = {
 export class Game {
   constructor(chapters) {
     this.chapters = chapters;
-    this.settings = Object.assign({ sens: 1, vol: 0.8, music: 0.7, bright: 1.15, quality: 'high', difficulty: 'normal', voice: true, invert: false }, safeParse(localStorage.getItem(SET_KEY)));
-    this.save = Object.assign({ unlocked: 1, current: 0, tapes: {}, journal: [], deaths: 0, playTime: 0, endings: {} }, safeParse(localStorage.getItem(SAVE_KEY)));
+    this.settings = Object.assign({ sens: 1, vol: 0.8, music: 0.7, bright: 1.15, quality: 'high', difficulty: 'normal', voice: true, invert: false }, safeParse(store.get(SET_KEY)));
+    this.save = Object.assign({ unlocked: 1, current: 0, tapes: {}, journal: [], deaths: 0, playTime: 0, endings: {} }, safeParse(store.get(SAVE_KEY)));
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }));
     r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     r.setSize(innerWidth, innerHeight);
@@ -95,8 +101,8 @@ export class Game {
   }
 
   // ---------------------------------------------------------------- settings / saves
-  persist() { localStorage.setItem(SAVE_KEY, JSON.stringify(this.save)); }
-  persistSettings() { localStorage.setItem(SET_KEY, JSON.stringify(this.settings)); }
+  persist() { store.set(SAVE_KEY, JSON.stringify(this.save)); }
+  persistSettings() { store.set(SET_KEY, JSON.stringify(this.settings)); }
   applySettings() {
     const s = this.settings;
     this.input.sensitivity = s.sens;

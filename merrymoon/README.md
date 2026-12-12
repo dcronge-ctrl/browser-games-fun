@@ -6,8 +6,9 @@ Merrymoon Family Fun Center to find out what happened to their friend Theo.
 
 ## Play
 
-Open `index.html` in a desktop browser (Chrome, Edge or Firefox). It works straight from
-the file system because the game is pre-bundled into `dist/game.js`. Click to capture the mouse.
+Open `index.html` in a desktop browser (Chrome, Edge or Firefox) with a keyboard and mouse.
+It's a single self-contained file, so you can download just that one file and open it.
+Click to capture the mouse. It needs WebGL; if it can't start, the loading screen says why.
 
 | Key | Action |
 | --- | --- |
@@ -39,8 +40,9 @@ There are 16 collectible tapes that tell the backstory.
 
 ```
 npm install
-npm run build     # bundles src/ into dist/game.js
+npm run build     # bundles src/ and inlines it into index.html
 ```
 
+Edit `src/index.html` (the page template), not the generated `index.html`.
 All mascots, props, textures, music and sound effects are generated in code; there are no external assets.
 `tools/` holds dev helpers: a map validator, a mascot previewer and a headless Playwright smoke-test bot.
