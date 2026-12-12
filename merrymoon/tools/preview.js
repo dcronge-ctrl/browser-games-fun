@@ -1,0 +1,15 @@
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { buildMascot } from '../src/mascots/models.js';
+const r = new THREE.WebGLRenderer({ antialias: true });
+r.setSize(1400, 560); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+r.shadowMap.enabled = true;
+document.body.appendChild(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#222');
+const pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment()).texture; s.environmentIntensity = 0.4;
+const cam = new THREE.PerspectiveCamera(35, 1400/560, 0.1, 100); cam.position.set(0, 1.6, 9); cam.lookAt(0, 1.2, 0);
+const d = new THREE.DirectionalLight('#fff', 2); d.position.set(3, 5, 6); d.castShadow = true; s.add(d);
+const kinds = (new URLSearchParams(location.search).get('k') || 'sunny,chompsy,lulla,dot,dash,hoots,sunnyTorn').split(',');
+kinds.forEach((k, i) => { const m = buildMascot(k); m.root.position.x = (i - (kinds.length-1)/2) * 1.9; m.root.rotation.y = +(new URLSearchParams(location.search).get('ry')||0.3); s.add(m.root); m.animate(0.016, 1, 0, 'idle'); });
+const fl = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: '#555' })); fl.rotation.x = -Math.PI/2; fl.receiveShadow = true; s.add(fl);
+r.render(s, cam); window.done = true;

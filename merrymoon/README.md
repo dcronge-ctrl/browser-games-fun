@@ -1,0 +1,46 @@
+# Merrymoon After Hours
+
+An original first-person mascot horror adventure in 3D, running in the browser (Three.js).
+Twenty-odd years after a sleepover went wrong, Riley goes back into the shuttered
+Merrymoon Family Fun Center to find out what happened to their friend Theo.
+
+## Play
+
+Open `index.html` in a desktop browser (Chrome, Edge or Firefox). It works straight from
+the file system because the game is pre-bundled into `dist/game.js`. Click to capture the mouse.
+
+| Key | Action |
+| --- | --- |
+| WASD / mouse | Move / look |
+| Shift | Sprint (loud) |
+| C | Crouch (quiet) |
+| E (hold where shown) | Interact |
+| F | Flashlight (drains battery) |
+| J | Journal (notes and tapes) |
+| Esc | Pause |
+
+Progress is saved per chapter in your browser. Settings include difficulty, quality,
+mouse sensitivity, volume and spoken tape voices.
+
+## Chapters (about 60–90 minutes in total)
+
+1. **Clocking In**: restore the power in the lobby while Sunny the sun-lion wakes up.
+2. **The Assembly Line**: find four gears in the factory and keep away from Chompsy.
+3. **Lullaby Ward**: Lulla is blind but hears everything. Wind the music boxes in order.
+4. **Dot & Dash**: porcelain twins who only move when you aren't looking at them.
+5. **Hootsworth's Academy**: a library owl with a searchlight for eyes.
+6. **The Boiler Depths**: bleed the pressure and start the generator.
+7. **Merrymoon Meadow**: an open-air park at night. Collect star tokens and ride the carousel.
+8. **The Heart Engine**: tear out the Heart's cables and make the last choice (two endings).
+
+There are 16 collectible tapes that tell the backstory.
+
+## Build
+
+```
+npm install
+npm run build     # bundles src/ into dist/game.js
+```
+
+All mascots, props, textures, music and sound effects are generated in code; there are no external assets.
+`tools/` holds dev helpers: a map validator, a mascot previewer and a headless Playwright smoke-test bot.
