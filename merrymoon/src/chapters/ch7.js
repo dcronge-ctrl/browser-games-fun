@@ -3,8 +3,8 @@ import { RILEY, countText, slotDevice } from './helpers.js';
 
 const map = [
   '#################%%%%%%%%%%%%%%#################',
-  '#################%H...........%#################',
-  '#################%........E...%#################',
+  '#################%H.......E...%#################',
+  '#################%............%#################',
   '#################%L..........L%#################',
   '#################%............%#################',
   '#################%%%%%%G%%%%%%%#################',
@@ -80,6 +80,7 @@ export default {
   startBattery: 0.6,
   theme: {
     hedge: true,
+    lockerProp: 'parkCloset',
     wall2: { base: '#c9a0b8', alt: '#b08aa0', motif: 'bricks', wains: '#6a3a5a', trim: '#3a1a30', seed: 71 },
     floor: { kind: 'grass', opts: { a: '#1a2c1a', seed: 17 }, rough: 1 },
     ceiling: null,
@@ -111,7 +112,7 @@ export default {
     V: { type: 'prop', prop: 'mascotStatue', opts: { kind: 'chompsy' }, wall: false, yaw: Math.PI },
     A: { type: 'enemy', kind: 'sunny', id: 'sunny', patrol: 'efgjhi', stalk: true, pause: 2, cfg: { chase: 4.6, sight: 20 } },
     W: { type: 'enemy', kind: 'hoots', id: 'hoots', patrol: 'abcd', pause: 2.5 },
-    E: { type: 'exit', when: (g) => g.flags.carouselOn, fn: (g) => { g.say('The Heart House doors close behind you. Inside, something enormous is beating.', ''); for (const e of g.enemies) e.deactivate(); g.later(2.5, () => g.completeChapter()); } },
+    E: { type: 'exit', sign: 'HEART HOUSE', prompt: 'Enter the Heart House', when: (g) => g.flags.carouselOn, fn: (g) => { g.say('The Heart House doors close behind you. Inside, something enormous is beating.', ''); for (const e of g.enemies) e.deactivate(); g.later(2.5, () => g.completeChapter()); } },
     '?': { type: 'trigger', fn: (g) => g.say('The Grand Carousel. There\'s a coin slot for star tokens.', RILEY) },
     N: { type: 'note', title: 'Merrymoon Meadow — Park Map', table: true, onRead: (g) => g.flag('readMap'),
       text: '★ WELCOME TO MERRYMOON MEADOW! ★\n\nFind all <b>5 STAR TOKENS</b> hidden around the Meadow, then ride the GRAND CAROUSEL to open the magical HEART HOUSE!\n\nStar Token hiding spots:\n · Kiddie Rides (north-west)\n · Game Booth Alley (west)\n · Picnic Grove (south-west)\n · The Bandstand (south-east)\n · The Hedge Maze — right in the middle! (east)\n\nThe Heart House is at the top of the Grand Avenue (north).\n\n(Scrawled across the map in red marker:) HE WALKS THE PARK AT NIGHT. KEEP MOVING.' },

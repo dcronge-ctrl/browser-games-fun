@@ -479,7 +479,7 @@ export class Level {
       }
       if (floorN < 7 || r() > density || !decor.length) continue;
       const kind = pick(r, decor);
-      const { obj, solid } = makeProp(kind, {}, r);
+      const { obj, solid } = makeProp(kind, kind === 'pipes' ? { h: this.H } : {}, r); // pipes run floor to ceiling
       const c = this.center(x, z);
       if (wd >= 0 && solid) {
         const [dx, dz] = DIRS[wd];

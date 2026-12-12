@@ -4,7 +4,7 @@ import { POSTERS, RILEY, lampsOn, countText } from './helpers.js';
 const map = [
   '########################################',
   '#.....Q....#..............B.############',
-  '#.E........D...L.......L....############',
+  '#E.........D...L.......L....############',
   '#..........#........g.......############',
   '#..........#.H..............############',
   '###################S####################',
@@ -75,7 +75,7 @@ export default {
   },
   itemNames: { fuse: 'Fuse', maintkey: 'Maintenance Key' },
   legend: {
-    E: { type: 'exit', when: (g) => g.flags.power, blocked: 'The elevator has no power.', fn: (g) => {
+    E: { type: 'exit', sign: 'ELEVATOR', prompt: 'Take the elevator down', lift: true, when: (g) => g.flags.power, blocked: 'The elevator has no power.', fn: (g) => {
       g.say('The cargo elevator shudders and sinks into the dark…', '');
       g.audio.metalClank(g.player.pos, 0.6);
       g.later(2.2, () => g.completeChapter());
@@ -87,7 +87,7 @@ export default {
     F: { type: 'item', item: 'fuse', name: 'Fuse', prop: 'fuse' },
     Y: { type: 'item', item: 'maintkey', name: 'Maintenance Key', prop: 'key', propOpts: { color: '#c0c0c8' }, table: true },
     R: { type: 'prop', prop: 'desk', wall: false, yaw: 0 },
-    Z: { type: 'prop', prop: 'mascotStatue', id: 'statue', opts: { kind: 'sunny' }, wall: false, yaw: Math.PI },
+    Z: { type: 'prop', prop: 'mascotStatue', id: 'statue', opts: { kind: 'sunny', real: true }, wall: false, yaw: Math.PI },
     A: { type: 'enemy', kind: 'sunny', id: 'sunny', active: false, patrol: 'agbecdf', cfg: { chase: 4.1, sight: 16 } },
     1: { type: 'keypad', code: '0614', door: 'secdoor', hint: 'SECURITY OFFICE · 4 DIGITS', onSuccess: (g) => g.say('Sunny\'s birthday. Of course it was.', RILEY) },
     X: { type: 'use', prop: 'fusebox', id: 'fusebox', repeat: true, prompt: (g) => `Insert fuse (${g.flags.fusesIn || 0}/3)`,

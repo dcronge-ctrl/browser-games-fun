@@ -144,7 +144,7 @@ export class Game {
   clearWorld() {
     this.audio.stopAll();
     for (const e of this.enemies) e.dispose();
-    this.enemies = []; this.entities = []; this.dynamicBoxes = []; this.timers = [];
+    this.enemies = []; this.entities = []; this.dynamicBoxes = []; this.timers = []; this.exiting = false;
     this.chasers.clear();
     if (this.level) {
       this.level.group.traverse((o) => { if (o.isMesh && o.geometry && !o.geometry.userData.keep) { /* shared caches stay alive */ } });
@@ -248,10 +248,20 @@ export class Game {
         this.entities.push(ent);
         return ent;
       }
-      case 'trigger': case 'exit':
+      case 'trigger':
         ent.radius = def.radius || T * 0.75;
         this.entities.push(ent);
         return ent;
+      case 'exit': {
+        // A visible doorway with a sign; walk into it or press E on it.
+        ent.radius = def.radius || T * 1.1;
+        const { obj: door } = makeProp('exitDoorway', { sign: def.sign || 'EXIT', lift: !!def.lift });
+        if (!wallMount(door, 0.25, faceIdx)) door.position.copy(center);
+        lvl.group.add(door);
+        ent.obj = door; ent.interact = true; this.markInteract(ent, door);
+        this.entities.push(ent);
+        return ent;
+      }
       case 'decal': {
         const d = makeDecal(def.decal, def.a, def.b);
         const wd = lvl.wallDir(e.x, e.z, faceIdx);
@@ -450,6 +460,11 @@ export class Game {
     const e = target.ent, def = e.def;
     switch (e.type) {
       case 'locker': return { text: '<kbd>E</kbd>Hide' };
+      case 'exit': {
+        if (!e.alive) return null;
+        const ok = def.when ? def.when(this) : true;
+        return ok ? { text: `<kbd>E</kbd>${def.prompt || 'Go through'}` } : { text: def.blocked || 'Not yet — finish your objective first', disabled: true };
+      }
       case 'battery': return { text: '<kbd>E</kbd>Take battery' };
       case 'item': return { text: `<kbd>E</kbd>Take ${def.name || this.itemName(def.item)}` };
       case 'note': return { text: `<kbd>E</kbd>Read “${def.title}”` };
@@ -469,8 +484,24 @@ export class Game {
 
   itemName(id) { return (this.chapter.itemNames || {})[id] || id; }
 
+  // Leaving a chapter: final. Mascots stop, nothing can catch you, and the next chapter always loads.
+  fireExit(e) {
+    if (!e.alive || this.exiting) return;
+    e.alive = false;
+    this.exiting = true;
+    for (const en of this.enemies) en.deactivate();
+    this.audio.setChase(false);
+    if (e.def.fn) e.def.fn(this, e); else this.completeChapter();
+    this.later(6, () => { if (this.exiting && this.state === 'playing') this.completeChapter(); });
+  }
+
   activate(target) {
     const p = this.player, a = this.audio;
+    if (target.ent && target.ent.type === 'exit') {
+      const ok = target.ent.def.when ? target.ent.def.when(this) : true;
+      if (ok) this.fireExit(target.ent);
+      return;
+    }
     if (target.door) {
       const d = target.door;
       if (d.lock && !d.unlocked) {
@@ -571,7 +602,7 @@ export class Game {
 
   // ---------------------------------------------------------------- death & respawn
   caught(enemy, pulledOut = false) {
-    if (this.state !== 'playing' || this.flags.godMode) return;
+    if (this.state !== 'playing' || this.flags.godMode || this.exiting) return;
     this.state = 'jumpscare';
     this.save.deaths++; this.persist();
     const p = this.player;
@@ -749,13 +780,23 @@ export class Game {
         if (d < e.radius) {
           if (e.type === 'exit') {
             const ok = e.def.when ? e.def.when(this) : true;
-            if (ok) { e.alive = false; if (e.def.fn) e.def.fn(this, e); else this.completeChapter(); }
+            if (ok) this.fireExit(e);
             else if (!e.warned || this.time - e.warned > 5) { e.warned = this.time; if (e.def.blocked) this.ui.toast(e.def.blocked); }
           } else if (!e.def.when || e.def.when(this)) {
             if (e.def.once !== false) e.alive = false;
             e.def.fn(this, e);
           }
         }
+      }
+      if (e.type === 'exit' && e.obj) {
+        const ok = !e.def.when || e.def.when(this);
+        if (ok !== e.lit) {
+          e.lit = ok;
+          const m = e.obj.userData.signMat; m.emissiveIntensity = ok ? 1.6 : 0.15; m.color.set(ok ? '#ffffff' : '#553333');
+          e.obj.userData.glow.opacity = ok ? 0.28 : 0;
+          e.obj.userData.light.intensity = ok ? 14 : 0;
+        }
+        if (ok) e.obj.userData.glow.opacity = 0.18 + Math.sin(this.time * 3) * 0.1;
       }
       if (e.def.update) e.def.update(this, e, dt);
     }

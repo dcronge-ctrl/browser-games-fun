@@ -34,8 +34,8 @@ const map = [
   '#............###............###............#',
   '#.....L....B.###.....L......###H.....L.....#',
   '#............###.B..........###............#',
-  '#..3.........###.....E......###.........4..#',
-  '#............###...........H###...........H#',
+  '#..3.........###............###.........4..#',
+  '#............###.....E.....H###...........H#',
   '############################################',
 ];
 
@@ -98,7 +98,7 @@ export default {
     hemi: ['#6a60a0', '#140c18', 0.07],
     footstep: 'soft',
     lockerProp: 'wardrobe',
-    decor: ['toyBlocks', 'rockingHorse', 'mobile', 'plushPile', 'mobile', 'wardrobe', 'toyBlocks'],
+    decor: ['toyBlocks', 'rockingHorse', 'plushPile', 'toyBlocks'],
     decorDensity: 0.12,
     clutter: ['toyBlocks', 'rockingHorse', 'plushPile'],
     posters: [['lulla', 'Sleep tight with Lulla'], ['lulla', 'Shhh! Lulla is listening'], ['sunny', 'Sweet dreams, friend!']],
@@ -117,7 +117,7 @@ export default {
     1: musicBox('moon'), 2: musicBox('star'), 3: musicBox('cloud'), 4: musicBox('sun'),
     A: { type: 'enemy', kind: 'lulla', id: 'lulla', patrol: 'abgefdc', pause: 3 },
     Z: { type: 'enemy', kind: 'lulla', id: 'lulla2', active: false, cfg: { chase: 4.4 } },
-    E: { type: 'exit', fn: (g) => { g.say('Down the Night Stairs. Behind you, the lullaby keeps playing to empty beds.', ''); g.later(2.2, () => g.completeChapter()); } },
+    E: { type: 'exit', sign: 'NIGHT STAIRS', prompt: 'Go down the Night Stairs', fn: (g) => { g.say('Down the Night Stairs. Behind you, the lullaby keeps playing to empty beds.', ''); g.later(2.2, () => g.completeChapter()); } },
     '?': { type: 'trigger', fn: (g) => { g.flag('sawDream'); g.say('A door with no handle. Four little keyholes... a moon, a star, a cloud, a sun.', RILEY); } },
     '!': { type: 'trigger', fn: (g) => { g.flag('inPlayroom'); g.say('The playroom. This is where they all slept that night.', RILEY); } },
     W: { type: 'decal', decal: 'graffiti', a: 'MOON STAR\nCLOUD SUN', b: '#4a2a7a', y: 1.6 },

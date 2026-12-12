@@ -3,8 +3,8 @@ import { POSTERS, RILEY, countText, slotDevice, lampsOn } from './helpers.js';
 
 const map = [
   '############################################',
-  '#.......##........##.B......##.....#.......#',
-  '#.N..R..##..W...F.##..Y.....##..E..#...L...#',
+  '#.......##........##.B......##..E..#.......#',
+  '#.N..R..##..W...F.##..Y.....##.....#...L...#',
   '#...L...##...L....##...L....##..L..#.......#',
   '#.....K.##.T......##......F.##.....#..####.#',
   '#.......##........##........##.....#.......#',
@@ -82,7 +82,7 @@ export default {
   },
   itemNames: { gear: 'Drive Gear', qckey: 'QC Keycard' },
   legend: {
-    E: { type: 'exit', when: (g) => g.flags.lineOn, fn: (g) => {
+    E: { type: 'exit', sign: 'CARGO LIFT', prompt: 'Ride the cargo lift', lift: true, when: (g) => g.flags.lineOn, fn: (g) => {
       g.say('The lift cage slams shut. Teeth scrape the bars as it rises…', '');
       g.audio.metalClank(g.player.pos, 0.8);
       for (const e of g.enemies) e.deactivate();

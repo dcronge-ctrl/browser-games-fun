@@ -33,8 +33,8 @@ const map = [
   '#.........#..#.......L........#..#..I......#',
   '#....L....D..#...........##Z###..D....L....#',
   '#.B.......#..D.......g...#....#..#......T..#',
-  '#.......V.#..#....P......#..E.#..#.........#',
-  '#H........#..#H..........#...H#..#........H#',
+  '#.......V.#..#....P......#....#..#.........#',
+  '#H........#..#H..........#..EH#..#........H#',
   '############################################',
 ];
 
@@ -99,7 +99,7 @@ export default {
       text: 'To the night staff,\n\nThe Headmaster\'s eyes are lamps — if his LIGHT touches you, he sees you. Outside the beam he is nearly blind.\n\nHe turns his head in sharp steps. Watch the rhythm, wait for the beam to pass, then move.\n\nHe hears well. Walk, don\'t run. If he hoots twice, he is coming.\n\nThe library books he loves most are kept out of reach in the Restricted Section. Put them back and the door opens — but he will hear it.\n\n— Ms. Delgado (I am not coming back.)' },
     A: { type: 'enemy', kind: 'hoots', id: 'hoots', patrol: 'abfcgdeh', pause: 2.5 },
     '@': { type: 'enemy', kind: 'hoots', id: 'hoots2', active: false, patrol: 'egfa', pause: 2 },
-    E: { type: 'exit', when: (g) => g.door('boilerdoor').unlocked, fn: (g) => { g.say('The stairs go down, and down. It gets hot. The air tastes like rust.', ''); for (const e of g.enemies) e.deactivate(); g.later(2.2, () => g.completeChapter()); } },
+    E: { type: 'exit', sign: 'BOILER STAIRS', prompt: 'Go down to the Boiler Room', when: (g) => g.door('boilerdoor').unlocked, fn: (g) => { g.say('The stairs go down, and down. It gets hot. The air tastes like rust.', ''); for (const e of g.enemies) e.deactivate(); g.later(2.2, () => g.completeChapter()); } },
     '?': { type: 'trigger', fn: (g) => { g.flag('sawRestricted'); g.say('RESTRICTED SECTION. The door is wired to this shelf — three empty gaps. Red, blue, green.', RILEY); } },
   },
   map,

@@ -118,6 +118,44 @@ const builders = {
     for (let i = 0; i < 4; i++) add(g, box(0.12, 0.03, 0.03), mats.chrome(), 0, 0.3 + i * 0.3, 0.31);
     return [0.5, 0.6];
   },
+  // Chapter exit: a doorway with a glowing sign. Visual only (sits flush against a wall).
+  exitDoorway(g, o) {
+    const W = 2.0, H = 2.45, frameM = mats.darkWood();
+    add(g, box(0.18, H, 0.24), frameM, -W / 2, H / 2, 0);
+    add(g, box(0.18, H, 0.24), frameM, W / 2, H / 2, 0);
+    add(g, box(W + 0.18, 0.2, 0.24), frameM, 0, H + 0.1, 0);
+    const voidM = mat('exitVoid', () => new THREE.MeshBasicMaterial({ color: '#000000' }));
+    add(g, box(W - 0.1, H, 0.02), voidM, 0, H / 2, -0.06);
+    // half-open double doors so it reads as "a way through"
+    const doorM = o.lift ? mats.metal() : mats.paint('#3a2a22');
+    const l = add(g, box(W / 2 - 0.08, H - 0.05, 0.05), doorM, -W / 2 + 0.3, H / 2, 0.02, 0, o.lift ? 0 : 0.5);
+    const r = add(g, box(W / 2 - 0.08, H - 0.05, 0.05), doorM, W / 2 - 0.3, H / 2, 0.02, 0, o.lift ? 0 : -0.5);
+    if (o.lift) { l.position.x = -W / 2 + 0.25; r.position.x = W / 2 - 0.25; l.scale.x = r.scale.x = 0.55; }
+    const signMat = new THREE.MeshStandardMaterial({ map: labelTexture(o.sign || 'EXIT', { bg: '#0b2a14', fg: '#9dffb0', font: 'bold 64px Impact, sans-serif' }), emissive: '#ffffff', emissiveMap: null, emissiveIntensity: 0.0, color: '#ffffff' });
+    signMat.emissiveMap = signMat.map;
+    add(g, box(2.2, 0.6, 0.06), signMat, 0, H + 0.55, 0.05);
+    g.userData.signMat = signMat;
+    // green light over the doorway (switched on by the game when the exit is open)
+    const light = new THREE.PointLight('#5aff80', 0, 11, 1.6);
+    light.position.set(0, H + 0.2, 0.9);
+    g.add(light);
+    g.userData.light = light;
+    // floor glow strip
+    const glowM = new THREE.MeshBasicMaterial({ color: '#3aff6a', transparent: true, opacity: 0.25, depthWrite: false });
+    const strip = add(g, new THREE.PlaneGeometry(W - 0.2, 0.9), glowM, 0, 0.012, 0.55, -Math.PI / 2, 0, 0, false);
+    g.userData.glow = glowM;
+    return [W + 0.2, 0.25];
+  },
+  // Outdoor hiding cabinet (Chapter 7): a park maintenance closet.
+  parkCloset(g) {
+    add(g, box(1.0, 2.2, 0.75), mats.paint('#2f4a2a'), 0, 1.1, 0);
+    add(g, box(1.1, 0.12, 0.85), mats.paint('#1d2e1a'), 0, 2.26, 0);
+    const door = add(g, box(0.9, 2.0, 0.03), mats.paint('#3f6a38'), 0, 1.05, 0.39);
+    add(g, box(0.6, 0.2, 0.02), new THREE.MeshBasicMaterial({ map: labelTexture('STAFF', { bg: '#e8d8a0', fg: '#2a2a10', font: 'bold 54px Impact' }) }), 0, 1.8, 0.41);
+    add(g, box(0.04, 0.22, 0.04), mats.chrome(), 0.33, 1.1, 0.42);
+    g.userData.door = door;
+    return [1.0, 0.75];
+  },
   locker(g) {
     add(g, box(0.9, 2.1, 0.7), mats.paint('#3d5a73'), 0, 1.05, 0);
     const door = add(g, box(0.82, 1.95, 0.03), mats.paint('#4a6b88'), 0, 1.05, 0.36);
@@ -230,6 +268,13 @@ const builders = {
   mascotStatue(g, o) {
     const m = buildMascot(o.kind || 'sunny');
     add(g, cyl(0.9, 1.0, 0.4, 32), mats.paint('#6b1f2a'), 0, 0.2, 0);
+    // Cast in bronze so a statue can't be mistaken for the real (hunting) mascot.
+    // opts.real keeps the costume colours (Chapter 1's "statue" is Sunny himself).
+    if (!o.real) {
+      const bronze = mat('bronze', () => new THREE.MeshStandardMaterial({ color: '#7a5a34', metalness: 0.85, roughness: 0.38 }));
+      m.root.traverse((c) => { if (c.isMesh) c.material = bronze; });
+      add(g, box(1.0, 0.18, 0.04), new THREE.MeshBasicMaterial({ map: labelTexture((o.kind || 'sunny').toUpperCase(), { bg: '#2a1a0a', fg: '#d8b070', font: 'bold 56px Georgia' }) }), 0, 0.22, 0.96);
+    }
     m.root.position.y = 0.4;
     if (m.animate) m.animate(0.016, 0, 0, 'idle');
     g.add(m.root);
