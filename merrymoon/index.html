@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merrymoon After Hours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --accent: #ffcf3f; --blood: #a0101a; --ui: rgba(240, 230, 210, 0.92); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: Rubik, system-ui, sans-serif; color: var(--ui); user-select: none; }
+  canvas { display: block; }
+  .hidden { display: none !important; }
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #crosshair { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: rgba(255,255,255,0.7); box-shadow: 0 0 4px #000; }
+  #prompt { position: absolute; left: 50%; top: 56%; transform: translateX(-50%); font-size: 18px; text-shadow: 0 0 6px #000, 0 0 2px #000; opacity: 0; transition: opacity .15s; white-space: nowrap; }
+  #prompt kbd { display: inline-block; border: 1px solid rgba(255,255,255,.6); border-radius: 4px; padding: 0 6px; margin-right: 6px; font-family: inherit; background: rgba(0,0,0,.4); }
+  #holdring { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; opacity: 0;
+    background: conic-gradient(var(--accent) var(--p, 0%), rgba(255,255,255,0.12) 0); -webkit-mask: radial-gradient(circle, transparent 17px, #000 18px); mask: radial-gradient(circle, transparent 17px, #000 18px); }
+  #objective { position: absolute; left: 24px; top: 20px; max-width: 420px; font-size: 17px; line-height: 1.35; text-shadow: 0 0 6px #000; }
+  #objective .obj-label { display: block; font-size: 11px; letter-spacing: 3px; color: var(--accent); margin-bottom: 2px; }
+  #objective.flash { animation: objflash 1.4s; }
+  @keyframes objflash { 0% { color: var(--accent); transform: scale(1.06); transform-origin: left; } 100% { color: inherit; transform: scale(1); } }
+  #subtitle { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); max-width: 820px; width: 90%; text-align: center; font-size: 19px; line-height: 1.4; text-shadow: 0 0 6px #000, 0 0 3px #000; opacity: 0; transition: opacity .3s; background: rgba(0,0,0,0.35); padding: 6px 12px; border-radius: 6px; }
+  #subtitle b { color: var(--accent); }
+  #toast { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-size: 16px; opacity: 0; transition: opacity .3s; text-shadow: 0 0 5px #000; background: rgba(0,0,0,.45); padding: 6px 14px; border-radius: 6px; }
+  #bars { position: absolute; left: 24px; bottom: 22px; width: 200px; }
+  .barwrap { height: 6px; background: rgba(255,255,255,0.12); border-radius: 3px; margin-top: 8px; overflow: hidden; transition: opacity .4s; }
+  .bar { height: 100%; background: rgba(240,230,210,0.85); }
+  .bar.low { background: #d24030; }
+  .barlabel { font-size: 11px; letter-spacing: 2px; opacity: .7; margin-top: 8px; }
+  #batterywrap.off .bar { background: rgba(240,230,210,0.3); }
+  #inventory { position: absolute; right: 24px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .inv { background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,0.15); padding: 3px 10px; border-radius: 4px; font-size: 14px; }
+  #detect { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); font-size: 34px; opacity: 0; filter: drop-shadow(0 0 6px #f00); transition: opacity .15s; }
+  #crouchicon { position: absolute; left: 24px; bottom: 100px; font-size: 12px; letter-spacing: 2px; opacity: 0; }
+  #tapes { position: absolute; right: 24px; top: 20px; font-size: 13px; opacity: .7; text-shadow: 0 0 4px #000; }
+  #hideoverlay { position: fixed; inset: 0; pointer-events: none; background:
+      repeating-linear-gradient(180deg, #000 0 26px, transparent 26px 40px);
+      -webkit-mask: radial-gradient(ellipse 34% 30% at 50% 45%, transparent 60%, #000 100%); }
+  #hideoverlay::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 20%, #000 70%); }
+  #fade { position: fixed; inset: 0; background: #000; opacity: 1; pointer-events: none; z-index: 20; }
+  #redflash { position: fixed; inset: 0; background: radial-gradient(circle, rgba(255,0,0,0.0), rgba(140,0,0,0.85)); opacity: 0; pointer-events: none; z-index: 19; }
+  #redflash.go { animation: red 1.6s; }
+  @keyframes red { 0% { opacity: 1; } 100% { opacity: 0; } }
+  #titlecard { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; opacity: 0; z-index: 21; }
+  #titlecard.play { animation: tcard 6s ease-in-out; }
+  @keyframes tcard { 0% { opacity: 0; } 15% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+  #tc-num { font-size: 16px; letter-spacing: 8px; color: var(--accent); }
+  #tc-title { font-family: Creepster, Impact, cursive; font-size: 76px; letter-spacing: 3px; text-shadow: 0 0 20px #000, 0 0 4px var(--blood); text-align: center; }
+  #tc-sub { font-family: 'Special Elite', monospace; font-size: 18px; opacity: .8; margin-top: 6px; }
+  .screen { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(0,0,0,0.35), rgba(0,0,0,0.92)); }
+  .screen h1 { font-family: Creepster, Impact, cursive; font-weight: normal; font-size: clamp(48px, 9vw, 110px); margin: 0; color: var(--accent); text-shadow: 0 0 30px rgba(255,120,0,0.35), 0 4px 0 #3a1a00; text-align: center; letter-spacing: 2px; }
+  .screen h2 { font-family: 'Special Elite', monospace; font-weight: normal; margin: 4px 0 28px; opacity: .85; text-align: center; }
+  .screen button, #choicebtns button { font-family: Rubik, sans-serif; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; background: rgba(0,0,0,.55); color: var(--ui); border: 1px solid rgba(255,255,255,.2); padding: 11px 26px; margin: 5px; min-width: 260px; border-radius: 4px; cursor: pointer; transition: all .15s; }
+  .screen button:hover, #choicebtns button:hover { background: var(--accent); color: #1a0d00; border-color: var(--accent); }
+  .screen button:disabled { opacity: .3; pointer-events: none; }
+  .panel { background: rgba(10,8,6,0.88); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 22px 28px; max-width: 640px; width: 92%; max-height: 82vh; overflow: auto; }
+  .panel label { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 10px 0; }
+  .panel input[type=range] { width: 220px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+  .grid button { min-width: 0; text-align: left; text-transform: none; letter-spacing: 0; }
+  .grid button small { display: block; opacity: .6; font-size: 12px; }
+  table.keys td { padding: 4px 12px; } table.keys td:first-child { color: var(--accent); text-align: right; white-space: nowrap; }
+  .modal { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); }
+  #note .paper { background: #e9e1c9; color: #2a2118; font-family: 'Special Elite', 'Courier New', monospace; width: min(620px, 92%); max-height: 84vh; overflow: auto; padding: 30px 38px; box-shadow: 0 10px 50px #000; transform: rotate(-0.6deg); line-height: 1.55; font-size: 17px;
+    background-image: radial-gradient(circle at 20% 30%, rgba(120,90,40,0.15), transparent 40%), radial-gradient(circle at 80% 70%, rgba(120,90,40,0.12), transparent 35%); }
+  #note.tape .paper { background: #0d0f12; color: #c8f0d0; font-family: 'Special Elite', monospace; border: 2px solid #2a3a2e; text-shadow: 0 0 4px rgba(120,255,160,0.4); }
+  #note.tape .paper::before { content: '▶ PLAYING TAPE'; display: block; color: #f33; font-size: 12px; letter-spacing: 3px; margin-bottom: 8px; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  #notetitle { font-size: 22px; margin: 0 0 14px; border-bottom: 1px dashed currentColor; padding-bottom: 8px; }
+  .hint { font-size: 13px; opacity: .6; margin-top: 18px; text-align: right; font-family: Rubik, sans-serif; }
+  #keypad .pad { background: #2a2d31; border: 2px solid #555; border-radius: 10px; padding: 18px; width: 270px; box-shadow: 0 10px 40px #000; }
+  #kpdisplay { background: #061008; color: #4f6; font-family: 'Courier New', monospace; font-size: 34px; text-align: center; letter-spacing: 10px; padding: 8px; border-radius: 4px; margin-bottom: 12px; text-shadow: 0 0 8px #4f6; }
+  #kpdisplay.ok { color: #4f6; } #kpdisplay.bad { color: #f44; text-shadow: 0 0 8px #f44; }
+  #kpkeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #kpkeys button { font-size: 22px; padding: 12px 0; background: #ddd; border: none; border-radius: 6px; cursor: pointer; font-family: Rubik; }
+  #kpkeys button:hover { background: #fff; }
+  #kpkeys button.c { background: #d9a03a; } #kpkeys button.ok { background: #4c4; }
+  #kphint { font-size: 12px; opacity: .7; margin-top: 10px; text-align: center; font-family: 'Special Elite', monospace; }
+  #choice .panel { text-align: center; }
+  #choicetitle { font-family: Creepster, cursive; font-size: 48px; color: var(--accent); margin: 0 0 10px; font-weight: normal; }
+  #choicetext { font-family: 'Special Elite', monospace; line-height: 1.6; margin-bottom: 18px; }
+  #death h1 { color: #d01a1a; text-shadow: 0 0 30px #600; }
+  #credits { white-space: pre-line; text-align: center; font-family: 'Special Elite', monospace; line-height: 1.7; }
+  #loading { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; align-items: center; justify-content: center; font-family: 'Special Elite', monospace; letter-spacing: 3px; }
+  #clicktoplay { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 26; background: rgba(0,0,0,.7); padding: 14px 24px; border-radius: 6px; cursor: pointer; font-size: 18px; border: 1px solid rgba(255,255,255,.3); }
+  .small { font-size: 13px; opacity: .65; }
+  .warn { font-size: 13px; opacity: .6; max-width: 520px; text-align: center; margin-top: 20px; font-family: 'Special Elite', monospace; }
+</style>
+</head>
+<body>
+<div id="loading">LOADING MERRYMOON…</div>
+
+<div id="hud" class="hidden">
+  <div id="crosshair"></div>
+  <div id="holdring"></div>
+  <div id="prompt"></div>
+  <div id="objective"></div>
+  <div id="tapes"></div>
+  <div id="detect">👁</div>
+  <div id="toast"></div>
+  <div id="subtitle"></div>
+  <div id="crouchicon">CROUCHING · QUIET</div>
+  <div id="bars">
+    <div class="barlabel">FLASHLIGHT [F]</div>
+    <div class="barwrap" id="batterywrap"><div class="bar" id="battery"></div></div>
+    <div class="barwrap" id="staminawrap"><div class="bar" id="stamina"></div></div>
+  </div>
+  <div id="inventory"></div>
+</div>
+<div id="hideoverlay" class="hidden"></div>
+<div id="redflash"></div>
+<div id="fade"></div>
+<div id="titlecard"><div id="tc-num"></div><div id="tc-title"></div><div id="tc-sub"></div></div>
+<div id="clicktoplay" class="hidden">Click to resume</div>
+
+<div id="menu" class="screen hidden">
+  <h1>Merrymoon<br>After Hours</h1>
+  <h2>“Where every dream comes true… every night.”</h2>
+  <button id="btn-new">New Game</button>
+  <button id="btn-continue">Continue</button>
+  <button id="btn-chapters">Chapter Select</button>
+  <button id="btn-settings">Settings</button>
+  <button id="btn-controls">How to Play</button>
+  <div class="warn">A first-person horror story in eight chapters. Contains jump scares, flashing lights and loud sounds. Best played with headphones, in the dark.</div>
+</div>
+
+<div id="chapters" class="screen hidden">
+  <h1 style="font-size:60px">Chapters</h1>
+  <div class="panel"><div class="grid" id="chaptergrid"></div></div>
+  <button data-back>Back</button>
+</div>
+
+<div id="settings" class="screen hidden">
+  <h1 style="font-size:60px">Settings</h1>
+  <div class="panel">
+    <label>Mouse sensitivity <input type="range" id="set-sens" min="0.2" max="3" step="0.05"></label>
+    <label>Master volume <input type="range" id="set-vol" min="0" max="1" step="0.05"></label>
+    <label>Music volume <input type="range" id="set-mus" min="0" max="1" step="0.05"></label>
+    <label>Brightness <input type="range" id="set-bright" min="0.6" max="2.2" step="0.05"></label>
+    <label>Graphics quality <select id="set-quality"><option value="high">High (bloom, shadows)</option><option value="medium">Medium</option><option value="low">Low (fast)</option></select></label>
+    <label>Difficulty <select id="set-diff"><option value="normal">Normal</option><option value="easy">Story (easier)</option></select></label>
+    <label>Narrated tapes &amp; voices (speech synthesis) <input type="checkbox" id="set-voice"></label>
+    <label>Invert mouse Y <input type="checkbox" id="set-invert"></label>
+  </div>
+  <button data-back>Back</button>
+</div>
+
+<div id="controls" class="screen hidden">
+  <h1 style="font-size:60px">How to Play</h1>
+  <div class="panel">
+    <table class="keys">
+      <tr><td>Mouse</td><td>Look around</td></tr>
+      <tr><td>W A S D</td><td>Move</td></tr>
+      <tr><td>Shift</td><td>Sprint (loud, uses stamina)</td></tr>
+      <tr><td>C</td><td>Crouch (quiet, harder to spot)</td></tr>
+      <tr><td>E / Click</td><td>Interact · pick up · open doors · hide in lockers (hold for some actions)</td></tr>
+      <tr><td>F</td><td>Toggle flashlight (battery drains; find batteries)</td></tr>
+      <tr><td>J</td><td>Journal — re-read notes and tapes you found</td></tr>
+      <tr><td>Esc</td><td>Pause</td></tr>
+    </table>
+    <p class="small">The mascots hunt in different ways. Some see you, some only hear you, some only move when you aren't looking. Read notes and tapes for clues — codes and puzzle answers are hidden in them. Lockers and wardrobes let you hide, but not if they see you get in.</p>
+  </div>
+  <button data-back>Back</button>
+</div>
+
+<div id="pause" class="screen hidden">
+  <h1 style="font-size:70px">Paused</h1>
+  <h2 id="pausechapter"></h2>
+  <button id="btn-resume">Resume</button>
+  <button id="btn-journal">Journal</button>
+  <button id="btn-psettings">Settings</button>
+  <button id="btn-restartch">Restart Chapter</button>
+  <button id="btn-quit">Quit to Menu</button>
+</div>
+
+<div id="journal" class="screen hidden">
+  <h1 style="font-size:60px">Journal</h1>
+  <div class="panel"><div class="grid" id="journalgrid"></div></div>
+  <button data-back>Back</button>
+</div>
+
+<div id="death" class="screen hidden">
+  <h1>Caught</h1>
+  <h2 id="deathtext"></h2>
+  <button id="btn-retry">Try Again</button>
+  <button id="btn-dquit">Quit to Menu</button>
+</div>
+
+<div id="ending" class="screen hidden">
+  <h1 id="endtitle"></h1>
+  <div class="panel"><div id="credits"></div></div>
+  <button id="btn-endmenu">Return to Menu</button>
+</div>
+
+<div id="note" class="modal hidden"><div class="paper"><h3 id="notetitle"></h3><div id="notebody"></div><div class="hint">[E] / [Esc] / Click to close</div></div></div>
+<div id="keypad" class="modal hidden"><div class="pad"><div id="kpdisplay">____</div><div id="kpkeys"></div><div id="kphint"></div></div></div>
+<div id="choice" class="modal hidden"><div class="panel"><h3 id="choicetitle"></h3><div id="choicetext"></div><div id="choicebtns"></div></div></div>
+
+<script src="dist/game.js"></script>
+</body>
+</html>
