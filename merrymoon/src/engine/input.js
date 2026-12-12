@@ -8,6 +8,8 @@ export class Input {
     this.mouseDown = false;
     this.sensitivity = 1;
     this.locked = false;
+    this.touch = false;
+    this.moveX = 0; this.moveY = 0; // analog stick (touch)
     addEventListener('keydown', (e) => {
       if (e.repeat) return;
       this.keys.add(e.code); this.pressed.add(e.code);
@@ -26,8 +28,10 @@ export class Input {
       if (this.onLockChange) this.onLockChange(this.locked);
     });
   }
-  lock() { try { const p = this.canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-  unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
+  lock() {
+    if (this.touch) { if (!this.locked) { this.locked = true; if (this.onLockChange) this.onLockChange(true); } return; }
+    try { const p = this.canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  unlock() { if (this.touch) { this.locked = false; return; } if (document.pointerLockElement) document.exitPointerLock(); }
   down(code) { return this.keys.has(code); }
   hit(code) { return this.pressed.has(code); }
   consumeMouse() { const r = [this.mdx, this.mdy]; this.mdx = this.mdy = 0; return r; }

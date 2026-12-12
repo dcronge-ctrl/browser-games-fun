@@ -85,6 +85,7 @@ export class Player {
       if (input.down('KeyS') || input.down('ArrowDown')) fz -= 1;
       if (input.down('KeyA') || input.down('ArrowLeft')) fx -= 1;
       if (input.down('KeyD') || input.down('ArrowRight')) fx += 1;
+      fx += input.moveX || 0; fz += input.moveY || 0;
     }
     const crouchKey = input.down('KeyC');
     if (crouchKey !== this.crouching) {
@@ -96,7 +97,7 @@ export class Player {
     this.sprinting = wantSprint && !this.exhausted && this.stamina > 0;
     const base = g.settings.difficulty === 'easy' ? 1.08 : 1;
     const speed = (this.sprinting ? 5.7 : this.crouching ? 1.6 : 3.1) * base;
-    const len = Math.hypot(fx, fz) || 1;
+    const len = Math.max(1, Math.hypot(fx, fz)); // analog stick can walk slower than full speed
     const fwd = this.forward;
     const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
     const wish = new THREE.Vector3().addScaledVector(fwd, fz / len).addScaledVector(right, fx / len).multiplyScalar(speed);

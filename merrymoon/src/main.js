@@ -124,3 +124,15 @@ if (params.has('chapter')) {
   if (params.has('god')) game.flags.godMode = true;
   game.startChapter(n - 1).then(() => { if (params.has('god')) game.flags.godMode = true; });
 } else enterMenu();
+
+// Android back button (called from the app wrapper): pause / resume / close overlays.
+window.__mmBack = () => {
+  if (game.ui.modal === 'keypad') { game.ui.closeKeypad(); return true; }
+  if (game.ui.modal === 'note') { $('note').click(); return true; }
+  if (game.state === 'playing') { game.openPause(); return true; }
+  if (game.state === 'paused' && !$('pause').classList.contains('hidden')) { $('btn-resume').click(); return true; }
+  for (const id of ['chapters', 'settings', 'controls', 'journal']) {
+    if (!$(id).classList.contains('hidden')) { const b = $(id).querySelector('[data-back]'); if (b) { b.click(); return true; } }
+  }
+  return false;
+};

@@ -10,6 +10,7 @@ import { Level, T } from './level.js';
 import { Player } from './player.js';
 import { Enemy } from './enemy.js';
 import { Input } from './input.js';
+import { TouchControls, isTouchDevice } from './touch.js';
 import { UI } from './ui.js';
 import { AudioEngine } from './audio.js';
 import { makeProp, makeDecal } from './props.js';
@@ -53,7 +54,7 @@ const FXShader = {
 export class Game {
   constructor(chapters) {
     this.chapters = chapters;
-    this.settings = Object.assign({ sens: 1, vol: 0.8, music: 0.7, bright: 1.15, quality: 'high', difficulty: 'normal', voice: true, invert: false }, safeParse(store.get(SET_KEY)));
+    this.settings = Object.assign({ sens: 1, vol: 0.8, music: 0.7, bright: 1.15, quality: isTouchDevice() ? 'medium' : 'high', difficulty: 'normal', voice: true, invert: false }, safeParse(store.get(SET_KEY)));
     this.save = Object.assign({ unlocked: 1, current: 0, tapes: {}, journal: [], deaths: 0, playTime: 0, endings: {} }, safeParse(store.get(SAVE_KEY)));
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }));
     r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -70,6 +71,7 @@ export class Game {
     this.envTex = this.pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.audio = new AudioEngine();
     this.input = new Input(r.domElement);
+    if (isTouchDevice()) this.touchUI = new TouchControls(this);
     this.ui = new UI(this);
     this.player = new Player(this);
     this.lightPool = [];
@@ -702,6 +704,7 @@ export class Game {
     else if (this.state === 'playing') this.update(dt);
     else if (this.state === 'jumpscare') { this.updateJumpscare(dt); this.updateEnemiesVisual(dt); }
     else if (this.state === 'paused' && this.ui.modal) this.modalInput();
+    if (this.touchUI) this.touchUI.update();
     this.shake = Math.max(0, this.shake - dt * 1.5);
     this.hurt = Math.max(0, this.hurt - dt * 0.8);
     this.fx.uniforms.time.value = this.time;

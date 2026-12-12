@@ -23,6 +23,30 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## Android
+
+Download the APK from the repository's Releases page and install it (allow installs from
+unknown sources when asked). It runs fully offline in landscape with touch controls:
+
+- **Left thumb:** drag anywhere on the left half to move.
+- **Right thumb:** drag to look; tap to interact.
+- **Buttons:** USE (hold where shown), RUN, CROUCH, LIGHT, LOG (journal) and II (pause).
+- **Back button:** pauses, or closes the open note or menu.
+
+Touch controls also turn on in phone browsers. Phones default to Medium quality; if it
+stutters, set Quality to Low in Settings.
+
+To build the APK yourself (JDK 17+ and the Android SDK with `platforms;android-34` and
+`build-tools;35.0.0`):
+
+```
+ANDROID_HOME=/path/to/sdk ./android/build.sh   # -> android/build/merrymoon-after-hours-<version>.apk
+```
+
+The script creates `android/merrymoon.keystore` the first time. Keep that file, because Android
+only installs an update over an existing install if it's signed with the same key. The
+keystore is git-ignored.
+
 ## Chapters (about 60–90 minutes in total)
 
 1. **Clocking In**: restore the power in the lobby while Sunny the sun-lion wakes up.
