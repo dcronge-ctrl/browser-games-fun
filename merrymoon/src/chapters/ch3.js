@@ -99,6 +99,7 @@ export default {
     footstep: 'soft',
     lockerProp: 'wardrobe',
     decor: ['toyBlocks', 'rockingHorse', 'plushPile', 'toyBlocks'],
+    furnish: ['wallClock','crtTV','fireExtinguisher','bulletinBoard','partyTable','wallClock'],
     decorDensity: 0.12,
     clutter: ['toyBlocks', 'rockingHorse', 'plushPile'],
     posters: [['lulla', 'Sleep tight with Lulla'], ['lulla', 'Shhh! Lulla is listening'], ['sunny', 'Sweet dreams, friend!']],

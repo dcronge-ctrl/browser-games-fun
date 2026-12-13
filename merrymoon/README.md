@@ -23,9 +23,31 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.2
+
+- **Ultra quality:** 4K-class textures (walls up to 2048×4096, floors up to 4096²), rendering at up
+  to 4K, ambient occlusion (GTAO), SMAA, eight shadow-casting light slots, light shafts and
+  drifting dust. High gets 2K textures, light shafts and bloom. Changing texture detail takes
+  effect the next time a chapter loads.
+- **Architecture:** rooms and halls are no longer bare boxes. They have skirting, chair rails, crown
+  moulding, ceiling beams, corner guards, ducts and pipe runs in corridors, vents, conduit,
+  outlets and electrical boxes. The industrial levels have their own trim.
+- **Remodelled mascots:** built like real walk-around costumes and animatronics. They have
+  glass eyes with veined sclera, fibrous irises, corneas and eyelids set in sockets. They also
+  have elbows and knees, hands with fingers, a sculpted muzzle and a hinged jaw, stitched seams,
+  and worn, stained faux fur. Other details: Chompsy's latex skin is scaled with chipped paint,
+  Lulla has curly fleece, Dot & Dash are crazed porcelain with real hair and tulle tutus, and
+  Hootsworth has layered feathers.
+- **World building:** each building is furnished with everyday things suited to it:
+  - vending machines, water coolers and arcade cabinets (the high score is still THEO's);
+  - abandoned party tables, notice boards and stopped clocks;
+  - fire extinguishers, CRT TVs showing snow, trash cans, wet-floor signs and mop buckets.
+- **More story:** each chapter has three new pieces of lore: 24 new notes and tapes in all, 8 of them tapes, so
+  the tape total is now 24. The building's PA system also makes announcements while you explore.
+
 ## Android
 
-Download the APK from the repository's Releases page and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.2.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.

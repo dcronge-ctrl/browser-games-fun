@@ -57,6 +57,7 @@ export default {
     hemi: ['#70806a', '#140f08', 0.07],
     footstep: 'hard',
     decor: ['schoolDesk', 'chair', 'bookshelf', 'schoolDesk', 'filing', 'schoolDesk'],
+    furnish: ['bulletinBoard','wallClock','crtTV','fireExtinguisher','waterCooler','trashCan','bulletinBoard'],
     decorDensity: 0.13,
     clutter: ['schoolDesk', 'chair'],
     posters: [['hoots', 'Learn with Hootsworth'], ['hoots', 'Quiet in the library!'], ['hoots', 'Eyes on your work!'], ['sunny', 'Reading is fun!']],

@@ -5,6 +5,8 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Level, T } from './level.js';
 import { Player } from './player.js';
@@ -14,11 +16,20 @@ import { TouchControls, isTouchDevice } from './touch.js';
 import { UI } from './ui.js';
 import { AudioEngine } from './audio.js';
 import { makeProp, makeDecal } from './props.js';
-import { setAnisotropy, skyTexture } from './textures.js';
+import { setAnisotropy, skyTexture, setTextureQuality } from './textures.js';
 import { buildMascot } from '../mascots/models.js';
+import { tickProps } from './props.js';
 import { clamp, damp } from './util.js';
 
-const POOL = 4;
+// Per-quality budgets. Ultra: 4K textures, supersampled render (up to 3840px wide), ambient occlusion,
+// SMAA, shadow-casting ceiling lights and more dynamic lights.
+const QUALITY = {
+  low: { pool: 3, flShadow: 0, ratio: 1, bloom: false, ao: false, aa: false, lampShadows: 0, volumetric: false },
+  medium: { pool: 4, flShadow: 512, ratio: 1.2, bloom: false, ao: false, aa: false, lampShadows: 0, volumetric: false },
+  high: { pool: 6, flShadow: 1024, ratio: 1.5, bloom: true, ao: false, aa: true, lampShadows: 0, volumetric: true },
+  ultra: { pool: 8, flShadow: 2048, ratio: 2, bloom: true, ao: true, aa: true, lampShadows: 2, volumetric: true },
+};
+export function qualityOf(q) { return QUALITY[q] || QUALITY.high; }
 // Storage can be blocked (sandboxed previews, strict privacy modes): never let it crash the game.
 const memStore = {};
 const store = {
@@ -64,7 +75,7 @@ export class Game {
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFSoftShadowMap;
     document.body.prepend(r.domElement);
-    setAnisotropy(Math.min(8, r.capabilities.getMaxAnisotropy()));
+    setAnisotropy(Math.min(16, r.capabilities.getMaxAnisotropy()));
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.05, 120);
     this.pmrem = new THREE.PMREMGenerator(r);
@@ -75,7 +86,6 @@ export class Game {
     this.ui = new UI(this);
     this.player = new Player(this);
     this.lightPool = [];
-    for (let i = 0; i < POOL; i++) { const l = new THREE.PointLight('#ffd9a0', 0, 16, 1.6); this.lightPool.push(l); }
     this.hemi = new THREE.HemisphereLight('#8090b0', '#201810', 0.12);
     this.moon = new THREE.DirectionalLight('#8fa6ff', 0);
     this.setupComposer();
@@ -111,13 +121,33 @@ export class Game {
     this.input.invert = s.invert;
     this.audio.setVolume(s.vol); this.audio.setMusicVolume(s.music); this.audio.voiceOn = s.voice;
     this.renderer.toneMappingExposure = s.bright;
-    const q = s.quality;
-    this.player.flashlight.castShadow = q !== 'low';
-    this.player.flashlight.shadow.mapSize.set(q === 'high' ? 1024 : 512, q === 'high' ? 1024 : 512);
-    if (this.player.flashlight.shadow.map) { this.player.flashlight.shadow.map.dispose(); this.player.flashlight.shadow.map = null; }
-    this.renderer.setPixelRatio(q === 'low' ? 1 : Math.min(devicePixelRatio, q === 'high' ? 1.5 : 1.2));
-    this.bloom.enabled = q === 'high';
+    const q = s.quality, Q = qualityOf(q);
+    this.Q = Q;
+    const fl = this.player.flashlight;
+    fl.castShadow = Q.flShadow > 0;
+    if (Q.flShadow) fl.shadow.mapSize.set(Q.flShadow, Q.flShadow);
+    if (fl.shadow.map) { fl.shadow.map.dispose(); fl.shadow.map = null; }
+    this.ratio = q === 'ultra' ? Math.max(Math.min(devicePixelRatio, 2), Math.min(2, 3840 / innerWidth)) : Math.min(devicePixelRatio, Q.ratio);
+    this.renderer.setPixelRatio(this.ratio);
+    this.bloom.enabled = Q.bloom;
+    this.gtao.enabled = Q.ao;
+    this.smaa.enabled = Q.aa;
+    this.setLightPool(Q.pool);
+    // texture resolution is applied when a chapter is (re)built
+    if (setTextureQuality(q) && this.state !== 'menu' && this.level) this.ui.toast('Texture detail changes on the next chapter load (Pause › Restart chapter).');
+    if (this.level) this.level.setVolumetric(Q.volumetric);
+    if (this.dust) this.dust.visible = Q.volumetric;
     this.resize();
+  }
+
+  setLightPool(n) {
+    while (this.lightPool.length < n) {
+      const l = new THREE.PointLight('#ffd9a0', 0, 16, 1.6);
+      l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.002; l.shadow.camera.near = 0.2;
+      this.lightPool.push(l); if (this.level) this.scene.add(l);
+    }
+    while (this.lightPool.length > n) { const l = this.lightPool.pop(); this.scene.remove(l); l.dispose(); }
+    this.lampTimer = 0;
   }
 
   setupComposer() {
@@ -125,11 +155,17 @@ export class Game {
     this.composer = new EffectComposer(r);
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.composer.addPass(this.renderPass);
+    this.gtao = new GTAOPass(this.scene, this.camera, innerWidth, innerHeight);
+    this.gtao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1.2, scale: 1.2, samples: 16 });
+    this.gtao.blendIntensity = 1;
+    this.composer.addPass(this.gtao);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.55, 0.5, 0.82);
     this.composer.addPass(this.bloom);
     this.fx = new ShaderPass(FXShader);
     this.composer.addPass(this.fx);
     this.composer.addPass(new OutputPass());
+    this.smaa = new SMAAPass(innerWidth * r.getPixelRatio(), innerHeight * r.getPixelRatio());
+    this.composer.addPass(this.smaa);
   }
 
   resize() {
@@ -197,9 +233,23 @@ export class Game {
     this.moon.intensity = th.moon || 0;
     if (th.moon) { this.moon.position.set(-40, 60, -30); s.add(this.moon); s.add(this.moon.target); }
     for (const l of this.lightPool) { l.intensity = 0; s.add(l); }
+    // floating dust motes around the player (High/Ultra)
+    if (!this.dust) {
+      const N = 700, pos = new Float32Array(N * 3);
+      for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 18; pos[i * 3 + 1] = Math.random() * 4; pos[i * 3 + 2] = (Math.random() - 0.5) * 18; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const dc = document.createElement('canvas'); dc.width = dc.height = 32;
+      const dx = dc.getContext('2d'), rg = dx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); dx.fillStyle = rg; dx.fillRect(0, 0, 32, 32);
+      this.dust = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.022, map: new THREE.CanvasTexture(dc), transparent: true, opacity: 0.22, depthWrite: false, color: '#fff3dc', blending: THREE.AdditiveBlending }));
+      this.dust.frustumCulled = false;
+    }
+    this.dust.visible = !!(this.Q && this.Q.volumetric) && th.ceiling !== null;
+    s.add(this.dust);
     this.player.attach(s);
     const level = (this.level = new Level(this, ch).build());
     s.add(level.group);
+    level.setVolumetric(!!(this.Q && this.Q.volumetric));
     // entities
     for (const e of level.entities) this.spawnEntity(e);
     if (th.moon) {
@@ -218,6 +268,7 @@ export class Game {
     this.ui.setInventory(this.inventory, ch.itemNames || {});
     this.lampTimer = 0;
     this.ambientTimer = 10;
+    this.paTimer = 40 + Math.random() * 20; this.paIdx = 0;
     this.heartTimer = 0;
   }
 
@@ -570,7 +621,7 @@ export class Game {
   }
 
   updateTapeCount() {
-    const total = this.chapters.reduce((n, c) => n + Object.values(c.legend || {}).filter((d) => d.type === 'tape').length, 0);
+    const total = this.chapters.reduce((n, c) => n + Object.values(c.legend || {}).filter((d) => d.type === 'tape').length + (c.lore || []).filter((d) => d.type === 'tape').length, 0);
     const got = Object.keys(this.save.tapes).length;
     document.getElementById('tapes').textContent = `TAPES ${got}/${total}`;
     this.totalTapes = total;
@@ -830,6 +881,16 @@ export class Game {
     }
     this.checkObjectives();
     this.updateLights(dt);
+    if (this.dust && this.dust.visible) {
+      const P = this.dust.geometry.attributes.position, arr = P.array, px = this.player.pos.x, pz = this.player.pos.z, t = this.time;
+      for (let i = 0; i < arr.length; i += 3) {
+        arr[i] += Math.sin(t * 0.3 + i) * 0.002; arr[i + 1] += 0.0015 * Math.sin(t * 0.2 + i * 0.7); arr[i + 2] += Math.cos(t * 0.25 + i) * 0.002;
+        const wx = (((arr[i] - px + 9) % 18) + 18) % 18, wz = (((arr[i + 2] - pz + 9) % 18) + 18) % 18;
+        arr[i] = px + wx - 9; arr[i + 2] = pz + wz - 9;
+        if (arr[i + 1] > 4) arr[i + 1] = 0.1; else if (arr[i + 1] < 0.05) arr[i + 1] = 3.9;
+      }
+      P.needsUpdate = true;
+    }
     this.updateAtmosphere(dt);
     this.audio.updateListener(this.camera);
     this.ui.update(dt);
@@ -842,9 +903,11 @@ export class Game {
       this.lampTimer = 0.2;
       const lit = lamps.filter((l) => l.on && l.pos.distanceToSquared(p) < 32 * 32);
       lit.sort((a, b) => a.pos.distanceToSquared(p) - b.pos.distanceToSquared(p));
-      this.assigned = lit.slice(0, POOL);
+      const n = this.lightPool.length, shadows = this.Q ? this.Q.lampShadows : 0;
+      this.assigned = lit.slice(0, n);
       this.lightPool.forEach((L, k) => {
         const l = this.assigned[k];
+        L.castShadow = !!l && k < shadows;
         if (!l) { L.intensity = 0; return; }
         L.position.copy(l.pos); L.color.copy(l.color); L.distance = this.level.theme.lampRange || 14;
       });
@@ -856,6 +919,7 @@ export class Game {
         if (l.fl <= 0) { l.fl = Math.random() * 0.25; l.fv = Math.random() < 0.18 ? Math.random() * 0.2 : 0.8 + Math.random() * 0.2; }
         f = l.fv ?? 1;
         l.bulbMat.emissiveIntensity = 3 * f;
+        if (l.beam) l.beam.material.opacity = l.beamOpacity * f;
       }
       this.lightPool[k].intensity = l.intensity * f * (l.level ?? 1);
     });
@@ -876,6 +940,21 @@ export class Game {
     if (this.fear > 0.25 && this.heartTimer <= 0) { this.heartTimer = 1.1 - this.fear * 0.65; this.audio.heartbeat(0.25 + this.fear * 0.4); }
     this.ambientTimer -= dt;
     if (this.ambientTimer <= 0) { this.ambientTimer = 14 + Math.random() * 20; this.audio.randomAmbient(p.pos, this.chapter.theme.ambientKind); }
+    // the building's PA system: chime, then a (distorted) announcement between scares
+    const pa = this.chapter.pa;
+    if (pa && pa.length && !this.exiting) {
+      this.paTimer -= dt;
+      if (this.paTimer <= 0) {
+        if (this.chasers.size || this.ui.subQueue.length || this.ui.subTimer > 0) this.paTimer = 8;
+        else {
+          this.paTimer = 80 + Math.random() * 70;
+          const line = pa[this.paIdx++ % pa.length];
+          this.audio.tone(784, 0.6, 0.07, 'sine'); this.audio.tone(622, 0.9, 0.07, 'sine', null, null, 0.45);
+          this.later(1.3, () => this.say(line, 'PA', this.settings.voice && !line.startsWith('[') ? { pitch: 0.7, rate: 0.85 } : null));
+        }
+      }
+    }
+    tickProps(dt);
   }
 
   // ---------------------------------------------------------------- menus

@@ -64,6 +64,7 @@ export default {
   subtitle: 'Factory Floor — Lines 1 & 2',
   spawnYaw: 0,
   theme: {
+    style: 'industrial',
     wall: { base: '#5a5348', alt: '#4a443a', motif: 'bricks', wains: '#33322e', trim: '#1c1b19', seed: 21 },
     floor: { kind: 'concrete', opts: { a: '#5c5a54', seed: 7 } },
     ceiling: { kind: 'metal', opts: { a: '#26282c' } },
@@ -73,6 +74,7 @@ export default {
     hemi: ['#5a6070', '#1a140c', 0.07],
     footstep: 'hard',
     decor: ['crate', 'barrel', 'boxes', 'shelf', 'pipes', 'crate', 'boxes'],
+    furnish: ['fireExtinguisher','bulletinBoard','wallClock','trashCan','mopBucket','wetFloorSign','vendingMachine','fireExtinguisher'],
     decorDensity: 0.1,
     clutter: ['crate', 'barrel', 'boxes'],
     posters: POSTERS,

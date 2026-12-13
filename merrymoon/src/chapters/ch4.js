@@ -75,6 +75,7 @@ export default {
     hemi: ['#a06080', '#1a0810', 0.07],
     footstep: 'hard',
     decor: ['displayCase', 'shelf', 'plushPile', 'shelf'],
+    furnish: ['arcadeCabinet','vendingMachine','partyTable','trashCan','wetFloorSign','wallClock','fireExtinguisher','arcadeCabinet'],
     decorDensity: 0.08,
     clutter: ['boxes', 'crate'],
     posters: [['dot', 'Dot & Dash Dance!'], ['dot', 'The Seasonal Revue'], ['dot', 'Don\'t blink!'], ['sunny', 'Smile with Sunny!']],

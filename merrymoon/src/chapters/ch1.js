@@ -68,6 +68,7 @@ export default {
     hemi: ['#6070a0', '#1a1008', 0.08],
     footstep: 'soft',
     decor: ['shelf', 'boxes', 'chair', 'plushPile', 'filing', 'chair', 'shelf'],
+    furnish: ['waterCooler','bulletinBoard','wallClock','fireExtinguisher','trashCan','vendingMachine','crtTV','wetFloorSign','bulletinBoard'],
     decorDensity: 0.14,
     posters: POSTERS,
     graffiti: ['SMILE!', 'HE SEES YOU', 'PLAY WITH US', 'THEO WAS HERE', 'FOREVER FRIENDS'],

@@ -87,6 +87,7 @@ export default {
   subtitle: 'Sub-Level B2 — Heating, Pumps & Freight',
   spawnYaw: Math.PI,
   theme: {
+    style: 'industrial',
     wall: { base: '#4a4440', alt: '#2e2a27', motif: 'pipes', wains: '#2a2420', trim: '#151210', seed: 61 },
     wall2: { base: '#6a2a1a', alt: '#4a1a10', motif: 'bricks', wains: '#3a1208', trim: '#1a0804', seed: 62 },
     floor: { kind: 'metal', opts: { a: '#3a3d42', seed: 14 }, rough: 0.5, metal: 0.4 },
@@ -97,6 +98,7 @@ export default {
     hemi: ['#804030', '#100604', 0.06],
     footstep: 'metal',
     decor: ['barrel', 'pipes', 'crate', 'barrel', 'machine', 'boxes'],
+    furnish: ['fireExtinguisher','mopBucket','wallClock','trashCan','bulletinBoard','fireExtinguisher'],
     decorDensity: 0.1,
     clutter: ['barrel', 'crate', 'boxes'],
     posters: [['warning', 'Hearing protection required'], ['warning', 'Do not open: high pressure'], ['chompsy', 'Tidy up!']],

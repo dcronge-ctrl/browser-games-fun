@@ -92,6 +92,7 @@ export default {
     hemi: ['#5a74b8', '#101a10', 0.38],
     footstep: 'grass',
     decor: ['bench', 'tree', 'boxes'],
+    furnish: ['trashCan','vendingMachine','trashCan','arcadeCabinet'],
     decorDensity: 0.03,
     decalDensity: 0,
     music: { root: 55, bright: 450, noise: 1200, noiseVol: 0.2, vol: 0.18 },

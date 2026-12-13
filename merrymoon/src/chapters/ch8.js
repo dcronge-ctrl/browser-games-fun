@@ -120,6 +120,7 @@ export default {
     hemi: ['#a03040', '#100204', 0.07],
     footstep: 'soft',
     decor: ['plushPile', 'toyBlocks', 'boxes', 'pipes'],
+    furnish: ['partyTable','arcadeCabinet','crtTV','fireExtinguisher','wallClock','bulletinBoard','partyTable'],
     decorDensity: 0.08,
     clutter: ['plushPile', 'toyBlocks', 'boxes'],
     posters: [['sunny', 'Best Friends Forever'], ['sunny', 'Stay with Sunny'], ['warning', 'Heart maintenance: authorised staff only']],

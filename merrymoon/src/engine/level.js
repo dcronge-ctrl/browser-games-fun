@@ -1,6 +1,7 @@
 // Builds a chapter's 3D world from an ASCII tile map: walls, floors, ceilings, doors, lamps,
 // decoration, collision, line of sight and A* pathfinding.
 import * as THREE from 'three';
+import { buildArchitecture } from './architecture.js';
 import { wallTexture, floorTexture, hedgeTexture, labelTexture } from './textures.js';
 import { makeProp, makeDecal, mats } from './props.js';
 import { mulberry32, pick } from './util.js';
@@ -64,9 +65,47 @@ export class Level {
         if (def.lamp) this.addLamp(x, z, def.lamp === true ? {} : def.lamp);
       } else if (c >= 'a' && c <= 'z' && c !== 'x') this.waypoints[c] = { x, z };
     }
+    this.placeLore();
     this.buildGeometry();
     this.decorate();
     return this;
+  }
+
+  // v1.2: scatter the chapter's extra notes/tapes on quiet floor tiles beside walls,
+  // spread out across the map and away from the spawn point and scripted objects.
+  placeLore() {
+    const lore = this.ch.lore || [];
+    if (!lore.length) return;
+    const r = mulberry32(this.ch.id * 7919 + 101);
+    const busy = new Set();
+    const mark = (x, z, d) => { for (let dz = -d; dz <= d; dz++) for (let dx = -d; dx <= d; dx++) busy.add(this.key(x + dx, z + dz)); };
+    for (const e of this.entities) mark(e.x, e.z, 1);
+    for (const w of Object.values(this.waypoints)) mark(w.x, w.z, 0);
+    if (this.spawn) mark(this.spawn.x, this.spawn.z, 3);
+    const cands = [];
+    for (let z = 1; z < this.h - 1; z++) for (let x = 1; x < this.w - 1; x++) {
+      const c = this.char(x, z);
+      if (c !== ' ' && c !== '.') continue;
+      if (this.isWall(x, z) || this.doorAt.has(this.key(x, z)) || busy.has(this.key(x, z))) continue;
+      if (this.wallDir(x, z) < 0) continue;
+      let n = 0;
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (!this.isWall(x + dx, z + dz)) n++;
+      if (n >= 5) cands.push([x, z]);
+    }
+    const chosen = [];
+    for (const item of lore) {
+      let best = null, bestD = -1;
+      for (let t = 0; t < 40 && cands.length; t++) {
+        const [x, z] = cands[Math.floor(r() * cands.length)];
+        let d = 1e9;
+        for (const [cx, cz] of chosen) d = Math.min(d, Math.abs(cx - x) + Math.abs(cz - z));
+        if (this.spawn) d = Math.min(d, (Math.abs(this.spawn.x - x) + Math.abs(this.spawn.z - z)) * 0.7);
+        if (d > bestD) { bestD = d; best = [x, z]; }
+      }
+      if (!best) break;
+      chosen.push(best);
+      this.entities.push({ x: best[0], z: best[1], def: { ...item, table: false, lore: true } });
+    }
   }
 
   // ----- geometry -----
@@ -153,6 +192,7 @@ export class Level {
       }
       mkf(top, wallMatA, false);
     }
+    buildArchitecture(this);
   }
 
   addBox(x, z, b) {
@@ -433,7 +473,17 @@ export class Level {
     pool.rotation.x = -Math.PI / 2; pool.position.set(pos.x, 0.02, pos.z);
     this.group.add(pool);
     this.group.add(fixture);
-    const lamp = { pos: pos.clone().setY(pos.y - 0.2), color, intensity: (def.intensity || this.theme.lampIntensity || 20) * 2.5, flicker: def.flicker ?? (this.rnd() < 0.3), on: def.on ?? (def.off ? false : (this.theme.lampsOn ?? true)), bulbMat, pool, fixture, group: def.group, level: 1 };
+    // volumetric light shaft (High/Ultra): soft additive cone from the fixture to the floor
+    let beam = null;
+    if (!outdoor) {
+      const hgt = pos.y - 0.05;
+      beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, T * 0.95, hgt, 32, 1, true), new THREE.MeshBasicMaterial({ map: beamTexture(), color, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: true }));
+      beam.position.set(pos.x, hgt / 2, pos.z);
+      beam.visible = this.volumetric !== false;
+      beam.renderOrder = 2;
+      this.group.add(beam);
+    }
+    const lamp = { pos: pos.clone().setY(pos.y - 0.2), color, intensity: (def.intensity || this.theme.lampIntensity || 20) * 2.5, flicker: def.flicker ?? (this.rnd() < 0.3), on: def.on ?? (def.off ? false : (this.theme.lampsOn ?? true)), bulbMat, pool, fixture, beam, beamOpacity: 0.07, group: def.group, level: 1 };
     this.lamps.push(lamp);
     this.setLampOn(lamp, lamp.on);
     return lamp;
@@ -443,12 +493,19 @@ export class Level {
     l.on = on;
     l.bulbMat.emissiveIntensity = on ? 3 : 0;
     l.pool.visible = on;
+    if (l.beam) l.beam.visible = on && this.volumetric !== false;
+  }
+
+  setVolumetric(on) {
+    this.volumetric = on;
+    for (const l of this.lamps) if (l.beam) l.beam.visible = on && l.on;
   }
 
   // Scatter themed props and wall decals.
   decorate() {
     const th = this.theme, r = this.rnd;
     const decor = th.decor || [];
+    const furnish = th.furnish || [];
     const density = th.decorDensity ?? 0.12;
     const reserved = new Set();
     for (const e of this.entities) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) reserved.add(this.key(e.x + dx, e.z + dz));
@@ -477,9 +534,19 @@ export class Level {
           this.group.add(dec);
         }
       }
+      // v1.2: everyday set dressing (vending machines, clocks, notice boards...) against walls
+      if (wd >= 0 && furnish.length && floorN >= 6 && r() < (th.furnishDensity ?? 0.06)) {
+        if (this.placeDecor(pick(r, furnish), x, z, wd, floorN, r)) continue;
+      }
       if (floorN < 7 || r() > density || !decor.length) continue;
-      const kind = pick(r, decor);
+      this.placeDecor(pick(r, decor), x, z, wd, floorN, r);
+    }
+  }
+
+  placeDecor(kind, x, z, wd, floorN, r) {
+    {
       const { obj, solid } = makeProp(kind, kind === 'pipes' ? { h: this.H } : {}, r); // pipes run floor to ceiling
+      if (obj.userData.wallOnly && wd < 0) return false;
       const c = this.center(x, z);
       if (wd >= 0 && solid) {
         const [dx, dz] = DIRS[wd];
@@ -487,9 +554,9 @@ export class Level {
         c.x += dx * (T / 2 - depth / 2 - 0.05); c.z += dz * (T / 2 - depth / 2 - 0.05);
         obj.rotation.y = Math.atan2(-dx, -dz);
         const half = [Math.abs(dx) ? depth / 2 : solid[0] / 2, Math.abs(dz) ? depth / 2 : solid[0] / 2];
-        this.addBox(x, z, { minX: c.x - half[0], maxX: c.x + half[0], minZ: c.z - half[1], maxZ: c.z + half[1] });
+        if (!obj.userData.wallOnly) this.addBox(x, z, { minX: c.x - half[0], maxX: c.x + half[0], minZ: c.z - half[1], maxZ: c.z + half[1] });
       } else if (solid) {
-        if (floorN < 9) continue;
+        if (floorN < 9) return false;
         obj.rotation.y = Math.floor(r() * 4) * Math.PI / 2;
         const hw = Math.max(solid[0], solid[1]) / 2;
         this.addBox(x, z, { minX: c.x - hw, maxX: c.x + hw, minZ: c.z - hw, maxZ: c.z + hw });
@@ -501,8 +568,25 @@ export class Level {
       if (kind === 'mobile') obj.position.y = this.H;
       this.group.add(obj);
       if (obj.userData.spin) (this.spinners || (this.spinners = [])).push(obj.userData.spin);
+      return true;
     }
   }
+}
+
+let _beam;
+function beamTexture() {
+  if (_beam) return _beam;
+  // brightest at the top, fading to nothing at the floor, soft at the cone's edges
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.05, 'rgba(255,255,255,1)'); g.addColorStop(0.55, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+  const h = x.createLinearGradient(0, 0, 64, 0);
+  h.addColorStop(0, 'rgba(0,0,0,1)'); h.addColorStop(0.5, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(0,0,0,1)');
+  x.globalCompositeOperation = 'destination-out'; x.fillStyle = h; x.globalAlpha = 0.6; x.fillRect(0, 0, 64, 256);
+  _beam = new THREE.CanvasTexture(c);
+  return _beam;
 }
 
 let _pool;

@@ -8,3 +8,7 @@ import ch7 from './ch7.js';
 import ch8 from './ch8.js';
 
 export const CHAPTERS = [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8];
+
+// v1.2: extra scattered lore + PA announcements per chapter
+import LORE from './lore.js';
+for (const c of CHAPTERS) { const l = LORE[c.id]; if (l) { c.lore = c.lore || l.lore; c.pa = c.pa || l.pa; } }

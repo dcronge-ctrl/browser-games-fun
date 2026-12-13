@@ -518,3 +518,233 @@ export function makeDecal(type, a, b) {
   mesh.receiveShadow = true;
   return mesh;
 }
+
+// ---------------------------------------------------------------------------------------
+// v1.2 set dressing: everyday objects that make the spaces read as a real, abandoned
+// family-entertainment building rather than a level.
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+const texCache = new Map();
+const ctex = (k, w, h, f) => { if (!texCache.has(k)) texCache.set(k, canvasTex(w, h, f)); return texCache.get(k); };
+const emissiveTex = (t, i = 1) => new THREE.MeshStandardMaterial({ color: '#000', map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: i, roughness: 0.25 });
+
+function staticTex() {
+  return ctex('static', 128, 96, (x, w, h) => {
+    const img = x.createImageData(w, h);
+    for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 200 + 20; img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v * 1.08; img.data[i + 3] = 255; }
+    x.putImageData(img, 0, 0);
+    for (let y = 0; y < h; y += 2) { x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(0, y, w, 1); }
+  });
+}
+function clockTex(hh, mm) {
+  return ctex('clock' + hh + mm, 256, 256, (x, w) => {
+    x.fillStyle = '#efe8d6'; x.fillRect(0, 0, w, w);
+    const g = x.createRadialGradient(128, 128, 60, 128, 128, 140); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(90,70,40,0.45)');
+    x.fillStyle = g; x.fillRect(0, 0, w, w);
+    x.fillStyle = '#1a1410'; x.font = 'bold 26px Georgia'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let i = 1; i <= 12; i++) { const a = (i / 12) * Math.PI * 2 - Math.PI / 2; x.fillText(String(i), 128 + Math.cos(a) * 96, 128 + Math.sin(a) * 96); }
+    for (let i = 0; i < 60; i++) { const a = (i / 60) * Math.PI * 2; x.fillRect(128 + Math.cos(a) * 116 - 1, 128 + Math.sin(a) * 116 - 1, i % 5 ? 2 : 4, i % 5 ? 2 : 4); }
+    x.font = 'italic 14px Georgia'; x.fillText('Merrymoon', 128, 168);
+    x.strokeStyle = '#120c08'; x.lineCap = 'round';
+    const ha = ((hh % 12) + mm / 60) / 12 * Math.PI * 2 - Math.PI / 2, ma = mm / 60 * Math.PI * 2 - Math.PI / 2;
+    x.lineWidth = 7; x.beginPath(); x.moveTo(128, 128); x.lineTo(128 + Math.cos(ha) * 55, 128 + Math.sin(ha) * 55); x.stroke();
+    x.lineWidth = 4; x.beginPath(); x.moveTo(128, 128); x.lineTo(128 + Math.cos(ma) * 85, 128 + Math.sin(ma) * 85); x.stroke();
+    x.strokeStyle = 'rgba(60,40,20,0.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(40, 30); x.lineTo(110, 120); x.lineTo(90, 200); x.stroke(); // crack in the glass
+  });
+}
+function vendTex() {
+  return ctex('vend', 256, 512, (x, w, h) => {
+    x.fillStyle = '#120806'; x.fillRect(0, 0, w, h);
+    const cols = ['#c81e1e', '#e8b020', '#2a7ac8', '#30a050', '#e86a10', '#8a2ac8'];
+    for (let r = 0; r < 6; r++) {
+      x.fillStyle = '#3a3a3a'; x.fillRect(8, 70 + r * 72, w - 16, 6);
+      for (let c = 0; c < 5; c++) {
+        if ((r * 5 + c) % 7 === 3) continue; // sold out slots
+        x.fillStyle = cols[(r + c * 2) % cols.length]; x.fillRect(16 + c * 46, 20 + r * 72, 32, 50);
+        x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(19 + c * 46, 24 + r * 72, 6, 42);
+        x.fillStyle = '#eee'; x.font = '9px monospace'; x.fillText('A' + r + c, 20 + c * 46, 86 + r * 72);
+      }
+    }
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(255,255,255,0.12)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  });
+}
+function arcadeTex() {
+  return ctex('arcade', 256, 192, (x, w, h) => {
+    x.fillStyle = '#05030a'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#ffb020'; x.beginPath(); x.arc(128, 60, 22, 0, 7); x.fill();
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; x.fillRect(128 + Math.cos(a) * 30 - 2, 60 + Math.sin(a) * 30 - 2, 4, 4); }
+    x.fillStyle = '#ffffff'; x.font = 'bold 16px monospace'; x.textAlign = 'center';
+    x.fillText('SUN CATCHER', 128, 118); x.fillStyle = '#ff4040'; x.fillText('INSERT COIN', 128, 150);
+    x.fillStyle = '#40ff80'; x.font = '10px monospace'; x.fillText('HI  THEO  0099500', 128, 176);
+    for (let y = 0; y < h; y += 3) { x.fillStyle = 'rgba(0,0,0,0.3)'; x.fillRect(0, y, w, 1); }
+  });
+}
+function corkTex() {
+  return ctex('cork', 256, 192, (x, w, h) => {
+    x.fillStyle = '#9a7048'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2600; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(60,40,20,0.35)' : 'rgba(200,160,110,0.3)'; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2); }
+  });
+}
+function polaroidTex(i) {
+  return ctex('pola' + i, 96, 112, (x, w, h) => {
+    x.fillStyle = '#efeadf'; x.fillRect(0, 0, w, h);
+    const g = x.createLinearGradient(0, 8, 0, 88); g.addColorStop(0, ['#5a3a20', '#3a4a5a', '#6a4a2a'][i % 3]); g.addColorStop(1, '#1a1410');
+    x.fillStyle = g; x.fillRect(8, 8, 80, 80);
+    x.fillStyle = 'rgba(240,180,40,0.7)'; x.beginPath(); x.arc(30 + i * 12, 50, 14, 0, 7); x.fill();
+    x.fillStyle = 'rgba(250,230,200,0.6)'; x.beginPath(); x.arc(62 - i * 6, 58, 9, 0, 7); x.fill();
+    x.fillStyle = '#334'; x.font = '10px "Comic Sans MS", cursive'; x.fillText(['party rm 2', 'employee of month', 'summer \'96'][i % 3], 10, 104);
+  });
+}
+
+Object.assign(builders, {
+  vendingMachine(g) {
+    const body = mats.shiny('#7a1418');
+    add(g, box(1.0, 1.95, 0.8), body, 0, 0.975, 0);
+    add(g, box(0.62, 1.35, 0.02), emissiveTex(vendTex(), 0.55), -0.12, 1.15, 0.405, 0, 0, 0, false);
+    const glass = mat('vglass', () => new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transparent: true, opacity: 0.15, clearcoat: 1, depthWrite: false }));
+    add(g, box(0.66, 1.4, 0.01), glass, -0.12, 1.15, 0.42, 0, 0, 0, false);
+    add(g, box(0.24, 0.9, 0.03), mats.paint('#1a1a1a'), 0.36, 1.25, 0.41);
+    for (let i = 0; i < 12; i++) add(g, box(0.05, 0.035, 0.02), mats.chrome(), 0.31 + (i % 3) * 0.05, 1.55 - Math.floor(i / 3) * 0.07, 0.43, 0, 0, 0, false);
+    add(g, box(0.08, 0.12, 0.02), mats.chrome(), 0.36, 1.08, 0.43);
+    add(g, box(0.62, 0.2, 0.06), mats.black(), -0.12, 0.28, 0.4);
+    add(g, box(0.9, 0.22, 0.02), new THREE.MeshStandardMaterial({ map: labelTexture('MERRY-COLA', { bg: '#a01418', fg: '#fff0d0', font: 'italic bold 64px Georgia' }), emissive: '#ffffff', emissiveMap: labelTexture('MERRY-COLA', { bg: '#a01418', fg: '#fff0d0', font: 'italic bold 64px Georgia' }), emissiveIntensity: 0.3 }), 0, 1.98 - 0.15, 0.41, 0, 0, 0, false);
+    return [1.0, 0.8];
+  },
+  waterCooler(g) {
+    add(g, box(0.36, 1.0, 0.36), mats.paint('#d8d4cc'), 0, 0.5, 0);
+    add(g, cyl(0.15, 0.15, 0.42, 24), mat('jug', () => new THREE.MeshPhysicalMaterial({ color: '#7ab8e8', roughness: 0.08, transparent: true, opacity: 0.45, clearcoat: 1, depthWrite: false })), 0, 1.24, 0, 0, 0, 0, false);
+    add(g, cyl(0.06, 0.15, 0.08, 24), mat('jug2', () => new THREE.MeshPhysicalMaterial({ color: '#7ab8e8', roughness: 0.08, transparent: true, opacity: 0.45, depthWrite: false })), 0, 1.0, 0, 0, 0, 0, false);
+    for (const [x, c] of [[-0.07, '#2050c0'], [0.07, '#c02020']]) add(g, box(0.05, 0.06, 0.05), mats.shiny(c), x, 0.82, 0.2);
+    add(g, box(0.3, 0.03, 0.1), mats.black(), 0, 0.66, 0.2);
+    add(g, cyl(0.035, 0.035, 0.25, 12), mats.paint('#eeeeee'), 0.22, 0.75, 0.1);
+    return [0.45, 0.45];
+  },
+  arcadeCabinet(g) {
+    const sh = new THREE.Shape();
+    sh.moveTo(-0.4, 0); sh.lineTo(0.35, 0); sh.lineTo(0.35, 0.95); sh.lineTo(0.5, 1.05); sh.lineTo(0.3, 1.5); sh.lineTo(0.38, 1.85); sh.lineTo(-0.4, 1.85); sh.lineTo(-0.4, 0);
+    const side = geo('arcSide', () => new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false }));
+    const sideMat = mats.shiny('#24104a');
+    for (const x of [-0.39, 0.35]) add(g, side, sideMat, x, 0, 0, 0, Math.PI / 2, 0);
+    add(g, box(0.7, 0.95, 0.72), mats.paint('#1a0a30'), 0, 0.475, -0.03);
+    add(g, box(0.7, 0.35, 0.78), mats.paint('#1a0a30'), 0, 1.68, -0.05);
+    const scr = add(g, box(0.56, 0.42, 0.02), emissiveTex(arcadeTex(), 0.6), 0, 1.3, 0.37, -0.35, 0, 0, false);
+    scr.userData.screen = true;
+    add(g, box(0.72, 0.2, 0.02), emissiveTex(labelTexture('SUNNY\'S SUN CATCHER', { bg: '#ffb020', fg: '#3a1000', font: 'bold 44px Impact' }), 0.3), 0, 1.74, 0.36, 0, 0, 0, false);
+    add(g, box(0.7, 0.05, 0.3), mats.black(), 0, 1.0, 0.42, 0.25);
+    add(g, cyl(0.012, 0.012, 0.1, 8), mats.chrome(), -0.15, 1.08, 0.42);
+    add(g, sph(0.03), mats.shiny('#c01010'), -0.15, 1.13, 0.42);
+    for (let i = 0; i < 3; i++) add(g, cyl(0.03, 0.03, 0.02, 16), mats.shiny(['#e02020', '#2060e0', '#20c040'][i]), 0.05 + i * 0.09, 1.04, 0.45, 0.25);
+    add(g, box(0.25, 0.3, 0.02), mats.metal(), 0, 0.45, 0.34);
+    for (const x of [-0.05, 0.05]) add(g, box(0.03, 0.06, 0.01), new THREE.MeshStandardMaterial({ color: '#300', emissive: '#ff3010', emissiveIntensity: 1.2 }), x, 0.5, 0.36, 0, 0, 0, false);
+    return [0.85, 0.8];
+  },
+  partyTable(g, o, r) {
+    add(g, box(1.6, 0.05, 0.85), mats.wood(), 0, 0.74, 0);
+    for (const [x, z] of [[-0.72, -0.35], [0.72, -0.35], [-0.72, 0.35], [0.72, 0.35]]) add(g, cyl(0.03, 0.03, 0.74, 8), mats.chrome(), x, 0.37, z);
+    // paper table cloth hanging over the edge
+    const clothM = mat('cloth', () => new THREE.MeshStandardMaterial({ map: ctex('clothT', 128, 128, (x, w, h) => { x.fillStyle = '#e8e0d0'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(220,60,60,0.75)'; for (let i = 0; i < w; i += 16) { x.fillRect(i, 0, 8, h); } x.fillStyle = 'rgba(120,80,30,0.25)'; x.beginPath(); x.arc(40, 60, 18, 0, 7); x.fill(); }), roughness: 0.9, side: THREE.DoubleSide }));
+    add(g, box(1.66, 0.01, 0.91), clothM, 0, 0.77, 0, 0, 0, 0, false);
+    for (const z of [-0.455, 0.455]) add(g, box(1.66, 0.18, 0.005), clothM, 0, 0.68, z, 0, 0, 0, false);
+    // cake with candles (one bite missing, long gone stale)
+    add(g, cyl(0.17, 0.17, 0.14, 32), mats.paint('#d8c0a0'), 0.1, 0.85, 0);
+    add(g, cyl(0.172, 0.172, 0.03, 32), mats.paint('#f2e8f0'), 0.1, 0.93, 0);
+    add(g, cyl(0.2, 0.2, 0.01, 32), mats.paint('#f2f2f2'), 0.1, 0.78, 0);
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; add(g, cyl(0.007, 0.007, 0.07, 6), mats.paint(['#e04040', '#4080e0', '#f0c030'][i % 3]), 0.1 + Math.cos(a) * 0.11, 0.98, Math.sin(a) * 0.11, 0, 0, 0, false); }
+    // party hats, plates, cups
+    for (let i = 0; i < 5; i++) {
+      const x = -0.65 + i * 0.32, z = (i % 2 ? 0.25 : -0.25);
+      if (i !== 2) add(g, cyl(0.1, 0.1, 0.01, 20), mats.paint('#f4f4f0'), x, 0.775, z, 0, 0, 0, false);
+      if (r() < 0.7) { const c = add(g, cyl(0.035, 0.03, 0.09, 12), mats.paint(['#3aa0e0', '#e05080', '#f0c030'][i % 3]), x + 0.12, 0.82, z * 0.6); if (r() < 0.3) { c.rotation.z = Math.PI / 2; c.position.y = 0.8; } }
+      if (r() < 0.6) { const h = add(g, geo('phat', () => new THREE.ConeGeometry(0.06, 0.18, 16)), mats.paint(['#e04040', '#4080e0', '#30b050', '#f0c030'][i % 4]), x - 0.05, 0.87, -z * 0.5); if (r() < 0.5) { h.rotation.z = 1.4; h.position.y = 0.81; } }
+    }
+    return [1.6, 0.9];
+  },
+  bulletinBoard(g) {
+    g.userData.wallOnly = true;
+    add(g, box(1.4, 0.9, 0.03), new THREE.MeshStandardMaterial({ map: corkTex(), roughness: 0.95 }), 0, 1.6, 0);
+    for (const [w, h, x, y] of [[1.46, 0.04, 0, 2.06], [1.46, 0.04, 0, 1.14], [0.04, 0.96, -0.71, 1.6], [0.04, 0.96, 0.71, 1.6]]) add(g, box(w, h, 0.05), mats.darkWood(), x, y, 0.01);
+    const paperM = mat('bpaper', () => new THREE.MeshStandardMaterial({ map: paperTexture(), roughness: 0.9, side: THREE.DoubleSide }));
+    const items = [[-0.45, 1.75, 0.3, 0.38, 0.05], [-0.1, 1.82, 0.26, 0.32, -0.08], [0.35, 1.7, 0.36, 0.26, 0.03], [-0.38, 1.35, 0.3, 0.22, -0.04], [0.05, 1.42, 0.22, 0.3, 0.1]];
+    for (const [x, y, w, h, rz] of items) { add(g, geo('bp' + w + h, () => new THREE.PlaneGeometry(w, h)), paperM, x, y, 0.02, 0, 0, rz, false); add(g, sph(0.012, 8, 6), mats.shiny('#d02020'), x, y + h / 2 - 0.03, 0.03, 0, 0, 0, false); }
+    for (let i = 0; i < 2; i++) add(g, geo('pola', () => new THREE.PlaneGeometry(0.16, 0.19)), new THREE.MeshStandardMaterial({ map: polaroidTex(i), roughness: 0.6 }), 0.38 + i * 0.18, 1.35, 0.022, 0, 0, (i - 0.5) * 0.2, false);
+    return [1.4, 0.06];
+  },
+  fireExtinguisher(g) {
+    g.userData.wallOnly = true;
+    add(g, box(0.12, 0.06, 0.04), mats.black(), 0, 0.95, -0.06);
+    add(g, cyl(0.08, 0.08, 0.5, 20), mats.shiny('#b01010'), 0, 0.7, 0);
+    add(g, sph(0.08, 20, 10), mats.shiny('#b01010'), 0, 0.95, 0);
+    add(g, cyl(0.025, 0.03, 0.08, 10), mats.black(), 0, 1.04, 0);
+    add(g, box(0.12, 0.015, 0.03), mats.chrome(), 0.03, 1.08, 0);
+    add(g, tubeGeo([[0.02, 1.06, 0.02], [0.1, 1.0, 0.06], [0.1, 0.75, 0.08], [0.08, 0.6, 0.07]], 0.012), mats.black(), 0, 0, 0, 0, 0, 0, false);
+    add(g, box(0.1, 0.14, 0.005), mats.paint('#f0f0e0'), 0, 0.7, 0.081, 0, 0, 0, false);
+    add(g, box(0.3, 0.3, 0.01), new THREE.MeshStandardMaterial({ map: labelTexture('FIRE\nEXTINGUISHER', { bg: '#b01010', fg: '#fff', w: 256, h: 256, font: 'bold 34px Arial' }) }), 0, 1.45, -0.07, 0, 0, 0, false);
+    return [0.3, 0.2];
+  },
+  wallClock(g, o, r) {
+    g.userData.wallOnly = true;
+    const hh = 3 + Math.floor(r() * 9), mm = Math.floor(r() * 60);
+    add(g, geo('clockRim', () => new THREE.TorusGeometry(0.21, 0.025, 12, 48)), mats.darkWood(), 0, 2.15, 0.02);
+    add(g, geo('clockFace', () => new THREE.CircleGeometry(0.21, 48)), new THREE.MeshStandardMaterial({ map: clockTex(hh, mm), roughness: 0.4 }), 0, 2.15, 0.01, 0, 0, 0, false);
+    add(g, cyl(0.21, 0.21, 0.04, 32), mats.darkWood(), 0, 2.15, -0.01, Math.PI / 2);
+    return [0.45, 0.06];
+  },
+  trashCan(g, o, r) {
+    const can = add(g, cyl(0.24, 0.21, 0.7, 28, true), mats.metal(), 0, 0.35, 0);
+    for (const y of [0.12, 0.35, 0.58]) add(g, geo('tcr', () => new THREE.TorusGeometry(0.235, 0.012, 6, 28)), mats.metal(), 0, y, 0, Math.PI / 2);
+    const lid = add(g, cyl(0.25, 0.25, 0.04, 28), mats.metal(), 0, 0.72, 0);
+    if (r() < 0.5) { lid.position.set(0.32, 0.02, 0.1); lid.rotation.x = 0.1; }
+    for (let i = 0; i < 4; i++) add(g, sph(0.05 + r() * 0.03, 8, 6), mats.paint('#e8e2d2'), (r() - 0.5) * 0.25, 0.66 + r() * 0.05, (r() - 0.5) * 0.25, r(), r(), r());
+    return [0.5, 0.5];
+  },
+  wetFloorSign(g) {
+    const m = new THREE.MeshStandardMaterial({ map: labelTexture('⚠\nCAUTION\nWET FLOOR', { bg: '#f0c010', fg: '#1a1a1a', w: 256, h: 384, font: 'bold 44px Arial' }), roughness: 0.5, side: THREE.DoubleSide });
+    for (const s of [-1, 1]) add(g, box(0.32, 0.62, 0.01), m, 0, 0.3, s * 0.1, s * 0.3, 0, 0);
+    return [0.4, 0.35];
+  },
+  crtTV(g) {
+    add(g, box(0.75, 0.04, 0.55), mats.black(), 0, 0.75, 0);
+    add(g, box(0.75, 0.04, 0.55), mats.black(), 0, 0.3, 0);
+    for (const [x, z] of [[-0.35, -0.25], [0.35, -0.25], [-0.35, 0.25], [0.35, 0.25]]) { add(g, cyl(0.012, 0.012, 0.75, 8), mats.chrome(), x, 0.42, z); add(g, sph(0.035, 10, 8), mats.black(), x, 0.035, z); }
+    add(g, box(0.5, 0.09, 0.35), mats.paint('#202020'), 0, 0.37, 0);
+    add(g, box(0.2, 0.012, 0.01), new THREE.MeshStandardMaterial({ color: '#000', emissive: '#30ff60', emissiveIntensity: 1 }), 0.1, 0.38, 0.18, 0, 0, 0, false);
+    add(g, box(0.66, 0.52, 0.48), mats.paint('#3a3530'), 0, 1.03, -0.02);
+    add(g, box(0.4, 0.38, 0.2), mats.paint('#3a3530'), 0, 1.03, -0.3);
+    const scr = add(g, geo('crtScr', () => { const s = new THREE.SphereGeometry(1.2, 24, 16, Math.PI / 2 - 0.22, 0.44, Math.PI / 2 - 0.17, 0.34); s.translate(0, 0, -1.2); s.rotateY(0); return s; }), emissiveTex(staticTex(), 0.7), 0, 1.06, 0.235, 0, 0, 0, false);
+    scr.userData.static = true;
+    for (const x of [0.25, 0.25]) add(g, cyl(0.02, 0.02, 0.02, 10), mats.chrome(), x, 0.86, 0.23, Math.PI / 2);
+    for (const s of [-1, 1]) add(g, cyl(0.004, 0.004, 0.45, 6), mats.chrome(), s * 0.12, 1.45, -0.1, 0, 0, s * 0.5);
+    return [0.8, 0.6];
+  },
+  mopBucket(g) {
+    add(g, cyl(0.22, 0.19, 0.32, 24), mats.shiny('#e0b010'), 0, 0.2, 0);
+    add(g, cyl(0.21, 0.21, 0.01, 24), mat('dirtyw', () => new THREE.MeshStandardMaterial({ color: '#4a4030', roughness: 0.05, metalness: 0.2 })), 0, 0.33, 0, 0, 0, 0, false);
+    add(g, box(0.2, 0.18, 0.12), mats.shiny('#e0b010'), 0, 0.45, -0.17);
+    for (const [x, z] of [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]]) add(g, sph(0.03, 8, 6), mats.black(), x, 0.03, z);
+    add(g, cyl(0.015, 0.015, 1.35, 8), mats.wood(), 0.05, 0.75, 0.02, 0.15, 0, -0.18);
+    add(g, sph(0.1, 12, 8), mats.paint('#9a9080'), -0.02, 0.18, 0.0);
+    return [0.55, 0.5];
+  },
+});
+
+function tubeGeo(pts, r) {
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 24, r, 8, false);
+}
+
+// Animated CRT snow (shared texture, refreshed ~12x a second).
+let staticT = 0;
+export function tickProps(dt) {
+  staticT -= dt;
+  const t = texCache.get('static');
+  if (!t || staticT > 0) return;
+  staticT = 0.08;
+  const c = t.image, x = c.getContext('2d'), img = x.createImageData(c.width, c.height), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 200 + 20; d[i] = v; d[i + 1] = v; d[i + 2] = v * 1.08; d[i + 3] = 255; }
+  for (let y = 0; y < c.height; y += 2) for (let k = 0; k < c.width; k++) { const i = (y * c.width + k) * 4; d[i] *= 0.75; d[i + 1] *= 0.75; d[i + 2] *= 0.75; }
+  x.putImageData(img, 0, 0);
+  t.needsUpdate = true;
+}
