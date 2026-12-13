@@ -231,7 +231,7 @@ export class Cutscene {
       const l = this.lines.shift(), id = `cs:${this.def.id}:${l.i}`, info = g.tapedeck.voice.info(id);
       const who = l.who.replace('_TORN', '').replace('_', ' ');
       const name = who === 'PA' ? 'PA' : who.charAt(0) + who.slice(1).toLowerCase();
-      g.ui.say(l.text, name, info ? info.dur + 0.3 : Math.max(2.5, l.text.length * 0.065));
+      g.ui.sayNow(l.text, name, info ? info.dur + 0.3 : Math.max(2.5, l.text.length * 0.065));
       if (g.settings.voice !== false) g.tapedeck.voice.play(id, { vol: 1.0 });
     }
     // tweens

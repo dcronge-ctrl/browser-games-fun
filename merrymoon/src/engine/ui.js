@@ -35,16 +35,27 @@ export class UI {
     this.subQueue.push({ text, speaker, time: time || Math.max(2.5, text.length * 0.065), voice });
     if (this.subTimer <= 0) this.nextSub();
   }
-  nextSub() {
-    const s = this.subQueue.shift();
+  // Voiced captions are timed to audio that is already playing, so they show at once instead of
+  // waiting in the queue (an interrupted unvoiced line is resumed afterwards if it had time left).
+  sayNow(text, speaker = '', time = null) {
+    if (this.subTimer > 1 && this.subCur && !this.subCur.now) this.subQueue.unshift({ ...this.subCur, time: this.subTimer });
+    this.show1({ text, speaker, time: time || Math.max(2.5, text.length * 0.065), now: true });
+  }
+  show1(s) {
     const el = $('subtitle');
-    if (!s) { el.style.opacity = 0; this.subTimer = 0; return; }
+    this.subCur = s;
     el.innerHTML = (s.speaker ? `<b>${s.speaker}:</b> ` : '') + s.text;
     el.style.opacity = 1;
     this.subTimer = s.time;
+  }
+  nextSub() {
+    const s = this.subQueue.shift();
+    const el = $('subtitle');
+    if (!s) { el.style.opacity = 0; this.subTimer = 0; this.subCur = null; return; }
+    this.show1(s);
     if (s.voice) this.game.audio.speak(s.text, s.voice);
   }
-  clearSubs() { this.subQueue = []; this.subTimer = 0; $('subtitle').style.opacity = 0; }
+  clearSubs() { this.subQueue = []; this.subTimer = 0; this.subCur = null; $('subtitle').style.opacity = 0; }
 
   setDetect(v) { this.detect = Math.max(this.detect, Math.min(1, v)); }
 

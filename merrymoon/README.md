@@ -23,6 +23,15 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.3.1
+
+- Voiced captions (cutscenes, background tapes, PA) now appear in sync with the voice. Before,
+  they could queue behind other text and show up late or after the line had finished.
+- Closing the tape deck partway through a line shows that line's caption straight away.
+- The PA system now stays quiet during tapes, chases and dialogue. It is cut off when you pick
+  up a tape, get caught, respawn or change chapter, and no old captions come back after a
+  respawn.
+
 ## What's new in 1.3
 
 - **Cutscenes between chapters:** eight in-engine cinematics (about 30 s each) play before each
@@ -74,7 +83,7 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.3.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.3.1.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.

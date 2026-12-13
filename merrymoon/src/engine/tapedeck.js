@@ -55,6 +55,8 @@ export class TapeDeck {
     this.isOpen = true;
     this.game.ui.show('tapedeck', true);
     this.game.ui.modal = 'tape';
+    this.game.stopPA?.();
+    if (this.game.ui.subCur && this.game.ui.subCur.tape) this.game.ui.clearSubs();
     if (!(this.cur && this.cur.fromJournal)) this.game.setPaused(true, true);
     $('tapeind').classList.add('hidden');
   }
@@ -64,7 +66,12 @@ export class TapeDeck {
     this.isOpen = false;
     this.game.ui.show('tapedeck', false);
     this.game.ui.modal = null;
-    if (this.cur) { $('tapeind').classList.remove('hidden'); $('tapeindtitle').textContent = this.cur.title; }
+    if (this.cur) {
+      $('tapeind').classList.remove('hidden'); $('tapeindtitle').textContent = this.cur.title;
+      // pick the caption up mid-line instead of waiting for the next one
+      const c = this.cur, s = c.info.segs[c.seg];
+      if (s && s.who && c.handle && !c.paused) { const left = s.t1 - c.handle.time; if (left > 0.6) this.caption(s, left + 0.2); }
+    }
     if (this.cur && this.cur.fromJournal) return; // back to the journal, still paused
     if (this.lastFromJournal) { this.lastFromJournal = false; return; }
     this.game.setPaused(false, true);
@@ -86,10 +93,17 @@ export class TapeDeck {
     h.ended.then(() => { if (this.cur === c && !c.paused && c.handle === h && h.time >= c.info.dur - 0.3) this.finish(); });
   }
 
+  caption(s, time) {
+    const ui = this.game.ui;
+    ui.sayNow(s.text, s.who, time);
+    ui.subCur.tape = true;
+  }
+
   stop() {
     const c = this.cur;
     if (!c) return;
     this.cur = null;
+    if (this.game.ui.subCur && this.game.ui.subCur.tape) this.game.ui.clearSubs();
     if (c.handle) c.handle.stop();
     this.game.audio.click();
     $('tapeind').classList.add('hidden');
@@ -125,7 +139,7 @@ export class TapeDeck {
       const el = this.lines[k];
       if (el) { el.classList.add('now'); if (this.isOpen) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       const s = segs[k];
-      if (!this.isOpen && s.who) this.game.ui.say(s.text, s.who, Math.max(1.5, s.t1 - s.t0 + 0.2));
+      if (!this.isOpen && s.who) this.caption(s, Math.max(1.5, s.t1 - s.t0 + 0.2));
     }
   }
 }

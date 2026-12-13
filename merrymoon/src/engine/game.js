@@ -185,6 +185,8 @@ export class Game {
   clearWorld() {
     this.audio.stopAll();
     this.tapedeck && this.tapedeck.stop();
+    this.stopPA();
+    this.tapedeck && this.tapedeck.voice.stopAll();
     for (const e of this.enemies) e.dispose();
     this.enemies = []; this.entities = []; this.dynamicBoxes = []; this.timers = []; this.exiting = false;
     this.chasers.clear();
@@ -426,6 +428,12 @@ export class Game {
   setCheckpoint(pos) {
     const p = pos || this.player.pos;
     this.checkpoint = { x: p.x, z: p.z, yaw: this.player.yaw };
+  }
+
+  // cut the PA off (tape started, caught, chapter change, respawn)
+  stopPA() {
+    this.paToken = (this.paToken || 0) + 1;
+    if (this.paHandle) { this.paHandle.stop(); this.paHandle = null; if (this.ui.subCur && this.ui.subCur.speaker === 'PA') this.ui.clearSubs(); }
   }
 
   later(sec, fn) { this.timers.push({ t: sec, fn }); }
@@ -679,8 +687,9 @@ export class Game {
     if (p.hidden) { p.hidden = null; this.ui.show('hideoverlay', false); }
     this.ui.prompt(null);
     this.audio.setChase(false);
-    this.ui.clearSubs?.();
+    this.stopPA();
     if (this.tapedeck.cur) this.tapedeck.stop();
+    this.ui.clearSubs();
     document.getElementById('hud').classList.add('cinematic');
     this.jump = { enemy, t: 0, seq: new Jumpscare(this, enemy) };
     this.jump.text = pulledOut ? `${enemy.cfg.name} saw where you hid.` : (this.chapter.deathLines || DEATH_LINES)[Math.floor(Math.random() * (this.chapter.deathLines || DEATH_LINES).length)];
@@ -718,6 +727,8 @@ export class Game {
     p.battery = Math.max(p.battery, 0.3);
     this.shake = 0; this.hurt = 0; this.fear = 0;
     this.chasers.clear(); this.audio.setChase(false);
+    // nothing said before the death carries over into the retry
+    this.stopPA(); this.ui.clearSubs(); this.paTimer = Math.max(this.paTimer, 30);
     for (const e of this.enemies) { e.chasing = false; e.reset(e.respawnTile); }
     if (this.chapter.onRespawn) this.chapter.onRespawn(this);
     // push enemies that start too close away from the player
@@ -997,18 +1008,25 @@ export class Game {
     if (pa && pa.length && !this.exiting) {
       this.paTimer -= dt;
       if (this.paTimer <= 0) {
-        if (this.chasers.size || this.ui.subQueue.length || this.ui.subTimer > 0) this.paTimer = 8;
+        if (this.chasers.size || this.tapedeck.cur || this.ui.subQueue.length || this.ui.subTimer > 0) this.paTimer = 8;
         else {
           this.paTimer = 80 + Math.random() * 70;
           const i = this.paIdx++ % pa.length, line = pa[i], vid = `pa:${this.chapter.id}:${i}`;
           this.audio.tone(784, 0.6, 0.07, 'sine'); this.audio.tone(622, 0.9, 0.07, 'sine', null, null, 0.45);
-          const recorded = this.settings.voice !== false && !this.tapedeck.cur && this.tapedeck.voice.has(vid);
+          const recorded = this.settings.voice !== false && this.tapedeck.voice.has(vid);
           if (recorded) this.tapedeck.voice.buffer(vid);
+          const token = (this.paToken = (this.paToken || 0) + 1);
           this.later(1.3, () => {
+            // conditions may have changed since the chime: a tape, a chase, dialogue, a death...
+            if (token !== this.paToken || this.state !== 'playing' || this.exiting || this.tapedeck.cur || this.chasers.size || this.ui.subTimer > 0 || this.ui.subQueue.length) return;
             if (recorded) {
               const info = this.tapedeck.voice.info(vid);
-              this.tapedeck.voice.play(vid, { vol: 0.9 });
-              this.ui.say(line, 'PA', info ? info.dur + 0.4 : null);
+              this.ui.sayNow(line, 'PA', info ? info.dur + 0.4 : null);
+              this.tapedeck.voice.play(vid, { vol: 0.9 }).then((h) => {
+                if (!h) return;
+                if (token !== this.paToken || this.state !== 'playing') { h.stop(); return; }
+                this.paHandle = h;
+              });
             } else this.say(line, 'PA', this.settings.voice && !line.startsWith('[') ? { pitch: 0.7, rate: 0.85 } : null);
           });
         }
