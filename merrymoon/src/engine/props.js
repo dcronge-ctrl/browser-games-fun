@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { floorTexture, labelTexture, posterTexture, graffitiTexture, paperTexture } from './textures.js';
 import { buildMascot } from '../mascots/models.js';
-import { plush, glossy, rubber } from '../mascots/common.js';
+import { plush, glossy, rubber, setDetail } from '../mascots/common.js';
 
 const G = new Map(), M = new Map();
 const geo = (k, f) => { if (!G.has(k)) G.set(k, f()); return G.get(k); };
@@ -246,7 +246,9 @@ const builders = {
     add(g, box(1.0, 0.9, 1.0), mats.paint('#e8d0d8'), 0, 0.45, 0);
     const glass = mat('glass', () => new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.05, transmission: 0, transparent: true, opacity: 0.18, metalness: 0 }));
     add(g, box(0.95, 1.0, 0.95), glass, 0, 1.4, 0, 0, 0, 0, false);
-    const doll = buildMascot(r() < 0.5 ? 'dot' : 'dash');
+    setDetail(0.4); // a half-size doll behind glass doesn't need full detail
+    let doll;
+    try { doll = buildMascot(r() < 0.5 ? 'dot' : 'dash'); } finally { setDetail(1); }
     doll.root.scale.setScalar(0.55); doll.root.position.y = 0.9;
     if (doll.nextPose) doll.nextPose();
     g.add(doll.root);
@@ -748,3 +750,8 @@ export function tickProps(dt) {
   x.putImageData(img, 0, 0);
   t.needsUpdate = true;
 }
+
+// v1.4: shared helpers for the furniture library (furniture.js) so new props can be
+// registered without growing this file further.
+export const kit = { add, box, cyl, sph, geo, mat, ctex, canvasTex, emissiveTex, tubeGeo, toyHead, itemMat };
+export function registerProps(o) { Object.assign(builders, o); }

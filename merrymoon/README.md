@@ -23,6 +23,35 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.4 (living mascots, furnished rooms)
+
+- **Mascot scouting animations:** the mascots now look like they are hunting. Each one turns
+  its head before its body, stops to scan left and right at corners, freezes and cocks its head
+  toward a noise, then creeps in low to investigate. Walks have knee bend, a counter-swinging
+  stride and a weight shift. Each mascot has its own style:
+  - Sunny makes steady sweeps; the torn Sunny twitches.
+  - Chompsy sniffs with its jaw and tail.
+  - Lulla tilts an ear toward sounds.
+  - Hootsworth's head ratchets round in clicks, sometimes almost all the way.
+  - What a mascot can see follows where its head is pointing, so a scan can catch you.
+- **Every room is furnished:** 50 new furniture pieces, dressed to fit each room:
+  - Chapter 3's corner bedrooms get beds, nightstands, dressers, toy chests, play tents,
+    rugs, sleeping bags, bean bags, tea parties, night-lights, star garlands and paper lanterns.
+  - Chapter 1's lobby gets a reception desk, sofas and armchairs, rope queues, a ticket kiosk,
+    banner stands, a photo cut-out board and planters.
+  - Offices, the factory floor, the showroom, classrooms and libraries, the boiler rooms, the
+    park and the Heart House get their own furniture.
+  - Corridors get framed pictures, children's drawings, safety signs and floor clutter.
+- Mascots path around furniture in the middle of rooms. Every room, door and item was checked
+  to still be reachable on foot.
+- **Faster on phones:** static scenery (the new furniture, and old props like Chapter 3's cribs)
+  is merged into a few meshes per room. The small dolls in Chapter 4's display cases are built
+  at lower detail. Even with all the new furniture, most chapters need far fewer draw calls
+  than in 1.3.2:
+  - Chapter 5 needs about a fifth as many, and Chapters 3 and 4 less than half.
+  - Chapter 4 also has about a third fewer triangles.
+  - The park and the boiler rooms are about the same as before.
+
 ## What's new in 1.3.2 (phone fixes)
 
 - **Phone layout:** the HUD, captions, menus, notes, settings, keypad, the final choice and the
@@ -99,7 +128,7 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.3.2.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.4.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.

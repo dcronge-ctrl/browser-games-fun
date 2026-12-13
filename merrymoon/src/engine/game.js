@@ -9,6 +9,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Level, T } from './level.js';
+import { mergeStaticEntities } from './dresser.js';
 import { Player } from './player.js';
 import { Enemy } from './enemy.js';
 import { Input } from './input.js';
@@ -191,7 +192,7 @@ export class Game {
     this.enemies = []; this.entities = []; this.dynamicBoxes = []; this.timers = []; this.exiting = false;
     this.chasers.clear();
     if (this.level) {
-      this.level.group.traverse((o) => { if (o.isMesh && o.geometry && !o.geometry.userData.keep) { /* shared caches stay alive */ } });
+      this.level.group.traverse((o) => { if (o.isMesh && o.geometry && o.geometry.userData.levelOwned) o.geometry.dispose(); }); // shared prop caches stay alive
     }
     while (this.scene.children.length) this.scene.remove(this.scene.children[0]);
     this.level = null;
@@ -272,6 +273,7 @@ export class Game {
     this.checkpoint = { x: c.x, z: c.z, yaw: ch.spawnYaw || 0 };
     this.objIdx = 0;
     if (ch.setup) ch.setup(this);
+    mergeStaticEntities(this); // v1.4: fewer draw calls for static scenery
     this.refreshObjective();
     this.ui.setInventory(this.inventory, ch.itemNames || {});
     this.lampTimer = 0;
@@ -490,7 +492,7 @@ export class Game {
     const targets = [];
     for (const e of this.entities) if (e.interact && e.alive && e.obj && e.obj.visible) targets.push(e.obj);
     for (const d of this.level.doors) targets.push(d.panel);
-    const walls = this.level.group.children.filter((c) => c.isMesh && c.geometry.type === 'BufferGeometry');
+    const walls = this.level.group.children.filter((c) => c.isMesh && c.geometry.type === 'BufferGeometry' && !c.userData.decor);
     const hits = rc.intersectObjects([...targets, ...walls], true);
     for (const h of hits) {
       let o = h.object;
@@ -759,7 +761,7 @@ export class Game {
     const base = this.chapters[def.theme - 1];
     const ch = {
       id: 100 + def.theme, title: def.title || '', map: def.map, legend: def.legend || {}, objectives: [], cutscene: true,
-      theme: { ...base.theme, decorDensity: 0, furnishDensity: 0.07, decalDensity: 0.05, lampColor: def.lampColor || base.theme.lampColor, ...(def.themeOverride || {}) },
+      theme: { ...base.theme, decorDensity: 0, furnishDensity: 0.07, dress: null, decalDensity: 0.05, lampColor: def.lampColor || base.theme.lampColor, ...(def.themeOverride || {}) },
     };
     const prevChapter = this.chapter;
     this.chapter = ch;

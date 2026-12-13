@@ -101,6 +101,7 @@ export default {
     decor: ['toyBlocks', 'rockingHorse', 'plushPile', 'toyBlocks'],
     furnish: ['wallClock','crtTV','fireExtinguisher','bulletinBoard','partyTable','wallClock'],
     decorDensity: 0.12,
+    dress: { room: 'ward', corridor: 'wardHall', zones: [[3, 3, 'bedroom'], [38, 3, 'bedroom'], [3, 30, 'bedroom'], [38, 30, 'bedroom'], [20, 4, 'playroom'], [20, 30, 'playroom']] },
     clutter: ['toyBlocks', 'rockingHorse', 'plushPile'],
     posters: [['lulla', 'Sleep tight with Lulla'], ['lulla', 'Shhh! Lulla is listening'], ['sunny', 'Sweet dreams, friend!']],
     graffiti: ['SHHHHH', 'SHE CAN HEAR\nYOU BREATHE', 'MOON STAR\nCLOUD SUN', 'I WANT\nMY MOM'],

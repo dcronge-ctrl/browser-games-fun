@@ -100,6 +100,7 @@ export default {
     decor: ['barrel', 'pipes', 'crate', 'barrel', 'machine', 'boxes'],
     furnish: ['fireExtinguisher','mopBucket','wallClock','trashCan','bulletinBoard','fireExtinguisher'],
     decorDensity: 0.1,
+    dress: { room: 'boiler', corridor: 'boilerHall', zones: [[3, 3, 'office']] },
     clutter: ['barrel', 'crate', 'boxes'],
     posters: [['warning', 'Hearing protection required'], ['warning', 'Do not open: high pressure'], ['chompsy', 'Tidy up!']],
     graffiti: ['TURN BACK', 'GUS WENT\nDOWN HERE', 'IT\'S WARM\nIN THE HEART', 'HE OPENS\nDOORS NOW'],

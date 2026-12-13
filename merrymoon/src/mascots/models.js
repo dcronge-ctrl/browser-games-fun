@@ -80,6 +80,7 @@ export function buildSunny({ torn = false } = {}) {
     soles.add(sphere(0.12, 20, 12), [0, -0.48, 0.1], [1.1, 0.12, 1.3]);
     soles.build(cream, knee);
     rig[sx < 0 ? 'legL' : 'legR'] = hip;
+    rig[sx < 0 ? 'kneeL' : 'kneeR'] = knee; rig.kneeBase = 0.08; rig.kneeSign = 1;
   }
 
   // torso: pelvis → belly → chest → shoulders, slightly flattened front-to-back
@@ -117,6 +118,7 @@ export function buildSunny({ torn = false } = {}) {
     L.sh.rotation.z = sx * 0.16;
     hand(L.el, yellow, { size: 1.55, curl: 0.55, pad: cream, claws: claw, pos: [0, L.end + 0.02, 0.01], rot: [0, sx * -0.2, 0] });
     rig[sx < 0 ? 'armL' : 'armR'] = L.sh;
+    rig[sx < 0 ? 'elL' : 'elR'] = L.el; rig.elBase = -0.28;
   }
 
   // ---- head
@@ -215,12 +217,18 @@ export function buildSunny({ torn = false } = {}) {
   root.scale.setScalar(torn ? 1.12 : 1.05);
   return {
     root, rig, head, eyes, height: torn ? 2.9 : 2.7, faceY: 2.45 * (torn ? 1.12 : 1.05),
-    animate(dt, t, speed, state) {
-      const amt = Math.min(1, speed / 2.5);
-      this.phase = (this.phase || 0) + dt * (2.2 + speed * 1.6);
-      animateBiped(rig, this.phase, amt, t);
-      head.rotation.y = state === 'chase' ? 0 : Math.sin(t * 0.4) * 0.35;
-      head.rotation.x = state === 'chase' ? 0.12 : Math.sin(t * 0.3) * 0.05;
+    animate(dt, t, speed, state, pose = null) {
+      const amt = Math.min(1, speed / 2.2);
+      this.phase = (this.phase || 0) + dt * speed * 3.3; // stride-locked
+      animateBiped(rig, this.phase, amt, t, pose || {});
+      if (pose) {
+        head.rotation.y = pose.lookYaw;
+        head.rotation.x = (state === 'chase' ? 0.12 : 0) + pose.lookPitch;
+        head.rotation.z += pose.lookRoll;
+      } else {
+        head.rotation.y = state === 'chase' ? 0 : Math.sin(t * 0.4) * 0.35;
+        head.rotation.x = state === 'chase' ? 0.12 : Math.sin(t * 0.3) * 0.05;
+      }
       jaw.rotation.x = (torn ? 0.22 : 0.06) + (state === 'chase' ? Math.max(0, Math.sin(t * 7)) * 0.25 : 0);
       if (state === 'chase') { rig.armL.rotation.x -= 0.9; rig.armR.rotation.x -= 0.9; }
     },
@@ -318,14 +326,23 @@ export function buildChompsy() {
   fangRow(jaw, lo, 0.1, teethMat, 1);
   return {
     root, rig, head, eyes, height: 2.0, faceY: 1.9,
-    animate(dt, t, speed, state) {
+    animate(dt, t, speed, state, pose = null) {
       for (const w of rig.wheels) w.rotation.x += dt * speed * 5.5;
       body.position.y = rig.bodyY + Math.abs(Math.sin(t * (4 + speed * 2))) * 0.05 * Math.min(1, speed);
       body.rotation.z = Math.sin(t * 3) * 0.06 * Math.min(1, speed + 0.3);
       const chompRate = state === 'chase' ? 11 : 2.5;
       jaw.rotation.x = 0.1 + Math.max(0, Math.sin(t * chompRate)) * (state === 'chase' ? 0.55 : 0.2);
-      rig.tail.forEach((s, i) => { s.rotation.y = Math.sin(t * 3 - i * 0.6) * 0.18; });
-      head.rotation.y = state === 'chase' ? 0 : Math.sin(t * 0.5) * 0.4;
+      // tail swings the opposite way to where it's looking; wags harder while hunting
+      const tailAmp = state === 'chase' ? 0.3 : state === 'search' || state === 'investigate' ? 0.24 : 0.16;
+      const tailBias = pose ? -pose.lookYaw * 0.25 : 0;
+      rig.tail.forEach((s, i) => { s.rotation.y = Math.sin(t * (state === 'chase' ? 6 : 3) - i * 0.6) * tailAmp + tailBias; });
+      if (pose) {
+        head.rotation.y = pose.lookYaw;
+        head.rotation.x = pose.lookPitch;
+        if (pose.sniff) jaw.rotation.x = 0.06 + Math.abs(Math.sin(t * 13)) * 0.06; // snuffling
+        body.rotation.x = pose.lean * 0.6;
+        body.position.y -= pose.crouch * 0.08;
+      } else head.rotation.y = state === 'chase' ? 0 : Math.sin(t * 0.5) * 0.4;
       rig.armL.rotation.x = Math.sin(t * 6) * 0.3; rig.armR.rotation.x = -Math.sin(t * 6) * 0.3;
     },
   };
@@ -350,6 +367,7 @@ export function buildLulla() {
     mesh(capsule(0.07, 0.48, 6, 16), face, hip, [0, -0.38, 0]);
     const knee = pivot(hip, 0, -0.66, 0);
     knee.rotation.x = -0.12; // backward sheep knee
+    rig[sx < 0 ? 'kneeL' : 'kneeR'] = knee; rig.kneeBase = -0.12; rig.kneeSign = -1;
     mesh(sphere(0.07, 16, 12), face, knee);
     mesh(capsule(0.055, 0.44, 6, 16), face, knee, [0, -0.26, 0]);
     mesh(new THREE.CylinderGeometry(0.065, 0.095, 0.14, 24), hoof, knee, [0, -0.58, 0.02]);
@@ -411,6 +429,7 @@ export function buildLulla() {
     L.sh.rotation.z = sx * 0.12;
     hand(L.el, face, { size: 0.7, curl: 0.35, fingers: 3, pos: [0, L.end, 0] });
     rig[sx < 0 ? 'armL' : 'armR'] = L.sh;
+    rig[sx < 0 ? 'elL' : 'elR'] = L.el; rig.elBase = -0.2;
   }
   // neck + long sheep head
   mesh(capsule(0.07, 0.3, 6, 16), face, body, [0, 2.12, 0.08], null, [0.3, 0, 0]);
@@ -443,17 +462,24 @@ export function buildLulla() {
   seam(head, [[0, 0.32, 0.12], [0, 0.2, 0.2], [0, 0.05, 0.32], [0, -0.05, 0.36]], { thread: '#d9d0e8', every: 0.03, r: 0.004 });
   return {
     root, rig, head, eyes: [], height: 2.6, faceY: 2.4,
-    animate(dt, t, speed, state) {
-      this.phase = (this.phase || 0) + dt * (1.5 + speed * 1.8);
-      animateBiped(rig, this.phase, Math.min(1, speed / 2), t);
+    animate(dt, t, speed, state, pose = null) {
+      this.phase = (this.phase || 0) + dt * speed * 3.6;
+      animateBiped(rig, this.phase, Math.min(1, speed / 1.8), t, pose || {});
       for (const w of rig.wings) {
         const flap = state === 'chase' ? Math.sin(t * 14) * 0.6 : Math.sin(t * 1.4) * 0.15;
         w.rotation.y = w.userData.base + w.userData.sx * flap;
       }
       rig.key.rotation.z += dt * (state === 'chase' ? 8 : 1.2);
-      head.rotation.z = Math.sin(t * 0.9) * 0.25;
-      head.rotation.y = Math.sin(t * 0.37) * 0.6;
-      head.rotation.x = state === 'investigate' ? -0.2 + Math.sin(t * 5) * 0.08 : 0;
+      if (pose) {
+        // blind: she steers by ear, tilting her head toward whatever she's listening to
+        head.rotation.z = Math.sin(t * 0.9) * 0.12 + pose.lookRoll;
+        head.rotation.y = pose.lookYaw;
+        head.rotation.x = pose.lookPitch + (state === 'investigate' ? Math.sin(t * 5) * 0.06 : 0);
+      } else {
+        head.rotation.z = Math.sin(t * 0.9) * 0.25;
+        head.rotation.y = Math.sin(t * 0.37) * 0.6;
+        head.rotation.x = state === 'investigate' ? -0.2 + Math.sin(t * 5) * 0.08 : 0;
+      }
     },
   };
 }
@@ -659,11 +685,15 @@ export function buildHootsworth() {
   rig.headPhase = 0;
   return {
     root, rig, head, eyes, height: 2.5, faceY: 2.0,
-    animate(dt, t, speed, state) {
-      this.phase = (this.phase || 0) + dt * (2 + speed * 2.2);
-      animateBiped(rig, this.phase, Math.min(1, speed / 2), t);
+    animate(dt, t, speed, state, pose = null) {
+      this.phase = (this.phase || 0) + dt * speed * 4.2; // short owl legs: quick waddle
+      animateBiped(rig, this.phase, Math.min(1, speed / 1.6), t, pose || {});
       body.rotation.z = Math.sin(this.phase) * 0.12 * Math.min(1, speed);
-      if (state === 'patrol' || state === 'search') {
+      if (pose) {
+        head.rotation.y = pose.lookYaw;
+        head.rotation.x = pose.lookPitch;
+        head.rotation.z = pose.lookRoll;
+      } else if (state === 'patrol' || state === 'search') {
         rig.headPhase += dt;
         const steps = [0, 0.9, 0, -0.9, 0, 1.4, -1.4];
         const target = steps[Math.floor(rig.headPhase / 1.6) % steps.length];

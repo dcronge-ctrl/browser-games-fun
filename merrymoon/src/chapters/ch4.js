@@ -77,6 +77,7 @@ export default {
     decor: ['displayCase', 'shelf', 'plushPile', 'shelf'],
     furnish: ['arcadeCabinet','vendingMachine','partyTable','trashCan','wetFloorSign','wallClock','fireExtinguisher','arcadeCabinet'],
     decorDensity: 0.08,
+    dress: { room: 'showroom', corridor: 'hall', zones: [[20, 29, 'breakroom']] },
     clutter: ['boxes', 'crate'],
     posters: [['dot', 'Dot & Dash Dance!'], ['dot', 'The Seasonal Revue'], ['dot', 'Don\'t blink!'], ['sunny', 'Smile with Sunny!']],
     graffiti: ['DON\'T BLINK', 'THEY MOVE WHEN\nYOU DON\'T LOOK', 'DANCE WITH US', 'WALK\nBACKWARDS'],

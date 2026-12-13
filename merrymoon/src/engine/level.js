@@ -5,6 +5,7 @@ import { buildArchitecture } from './architecture.js';
 import { wallTexture, floorTexture, hedgeTexture, labelTexture } from './textures.js';
 import { makeProp, makeDecal, mats } from './props.js';
 import { mulberry32, pick } from './util.js';
+import { dressLevel } from './dresser.js';
 
 export const T = 2.5; // tile size in metres
 const WALL_CHARS = new Set(['#', '%']);
@@ -28,6 +29,9 @@ export class Level {
     this.entities = []; // raw placements for game
     this.staticBoxes = new Map(); // tile key -> [boxes]
     this.occupied = new Set();
+    this.blocked = new Set(); // v1.4: tiles filled by furniture (mascots path around them)
+    this.wallUsed = new Set(); // tile*4+dir already holding something on that wall
+    this.decorObjs = [];
     this.rnd = mulberry32(chapter.id * 977 + 13);
   }
 
@@ -68,6 +72,7 @@ export class Level {
     this.placeLore();
     this.buildGeometry();
     this.decorate();
+    dressLevel(this);
     return this;
   }
 
@@ -385,6 +390,25 @@ export class Level {
     return true;
   }
 
+  // v1.4: is a straight walk clear of furniture-blocked tiles? (sight is not blocked by
+  // furniture, but a mascot can't walk through a bed, so it must path around it)
+  walkClear(ax, az, bx, bz, rad = 0.35) {
+    if (!this.blocked.size) return true;
+    const dx = bx - ax, dz = bz - az, dist = Math.hypot(dx, dz);
+    if (dist < 0.01) return true;
+    const steps = Math.ceil(dist / 0.4), px = (-dz / dist) * rad, pz = (dx / dist) * rad;
+    const [sx, sz] = this.tileOf(ax, az), [gx, gz] = this.tileOf(bx, bz);
+    const s = this.key(sx, sz), g = this.key(gx, gz);
+    for (let i = 1; i <= steps; i++) {
+      const x = ax + (dx * i) / steps, z = az + (dz * i) / steps;
+      for (const o of [0, 1, -1]) {
+        const [tx, tz] = this.tileOf(x + px * o, z + pz * o), k = this.key(tx, tz);
+        if (k !== s && k !== g && this.blocked.has(k)) return false;
+      }
+    }
+    return true;
+  }
+
   // A* on tiles. canPass(door) decides door passability.
   findPath(sx, sz, gx, gz, canPassDoor) {
     if (this.isWall(gx, gz)) return null;
@@ -416,7 +440,7 @@ export class Level {
         const nx = cx + dx, nz = cz + dz;
         if (this.isWall(nx, nz)) continue;
         const ni = nz * W + nx;
-        if (closed[ni]) continue;
+        if (closed[ni] || (ni !== goal && this.blocked.has(ni))) continue;
         const d = this.doorAt.get(ni);
         if (d) {
           if (canPassDoor && !canPassDoor(d)) continue;
@@ -532,6 +556,7 @@ export class Level {
           dec.rotation.y = Math.atan2(-dx, -dz);
           dec.rotation.z = (r() - 0.5) * 0.12;
           this.group.add(dec);
+          this.wallUsed.add(this.key(x, z) * 4 + wd);
         }
       }
       // v1.2: everyday set dressing (vending machines, clocks, notice boards...) against walls
@@ -555,6 +580,7 @@ export class Level {
         obj.rotation.y = Math.atan2(-dx, -dz);
         const half = [Math.abs(dx) ? depth / 2 : solid[0] / 2, Math.abs(dz) ? depth / 2 : solid[0] / 2];
         if (!obj.userData.wallOnly) this.addBox(x, z, { minX: c.x - half[0], maxX: c.x + half[0], minZ: c.z - half[1], maxZ: c.z + half[1] });
+        this.wallUsed.add(this.key(x, z) * 4 + wd);
       } else if (solid) {
         if (floorN < 9) return false;
         obj.rotation.y = Math.floor(r() * 4) * Math.PI / 2;
@@ -567,6 +593,7 @@ export class Level {
       obj.position.copy(c);
       if (kind === 'mobile') obj.position.y = this.H;
       this.group.add(obj);
+      this.decorObjs.push(obj);
       if (obj.userData.spin) (this.spinners || (this.spinners = [])).push(obj.userData.spin);
       return true;
     }

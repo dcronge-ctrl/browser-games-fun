@@ -122,6 +122,7 @@ export default {
     decor: ['plushPile', 'toyBlocks', 'boxes', 'pipes'],
     furnish: ['partyTable','arcadeCabinet','crtTV','fireExtinguisher','wallClock','bulletinBoard','partyTable'],
     decorDensity: 0.08,
+    dress: { room: 'heart', corridor: 'heartHall', zones: [[20, 16, 'heartArena']] },
     clutter: ['plushPile', 'toyBlocks', 'boxes'],
     posters: [['sunny', 'Best Friends Forever'], ['sunny', 'Stay with Sunny'], ['warning', 'Heart maintenance: authorised staff only']],
     graffiti: ['IT BEATS\nFOR US', 'THEO WAS\nHERE', 'STAY', 'NO ONE\nLEAVES', 'RILEY\nCAME BACK'],

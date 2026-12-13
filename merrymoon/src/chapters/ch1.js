@@ -70,6 +70,7 @@ export default {
     decor: ['shelf', 'boxes', 'chair', 'plushPile', 'filing', 'chair', 'shelf'],
     furnish: ['waterCooler','bulletinBoard','wallClock','fireExtinguisher','trashCan','vendingMachine','crtTV','wetFloorSign','bulletinBoard'],
     decorDensity: 0.14,
+    dress: { room: 'office', corridor: 'hall', zones: [[20, 10, 'lobby'], [20, 3, 'lobby'], [19, 18, 'breakroom']] },
     posters: POSTERS,
     graffiti: ['SMILE!', 'HE SEES YOU', 'PLAY WITH US', 'THEO WAS HERE', 'FOREVER FRIENDS'],
     music: { root: 49, bright: 260, noise: 300, vol: 0.2 },

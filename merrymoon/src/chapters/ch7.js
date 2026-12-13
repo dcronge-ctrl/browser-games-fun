@@ -94,6 +94,7 @@ export default {
     decor: ['bench', 'tree', 'boxes'],
     furnish: ['trashCan','vendingMachine','trashCan','arcadeCabinet'],
     decorDensity: 0.03,
+    dress: { room: 'park', corridor: 'park' },
     decalDensity: 0,
     music: { root: 55, bright: 450, noise: 1200, noiseVol: 0.2, vol: 0.18 },
     ambientKind: 'park',

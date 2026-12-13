@@ -59,6 +59,7 @@ export default {
     decor: ['schoolDesk', 'chair', 'bookshelf', 'schoolDesk', 'filing', 'schoolDesk'],
     furnish: ['bulletinBoard','wallClock','crtTV','fireExtinguisher','waterCooler','trashCan','bulletinBoard'],
     decorDensity: 0.13,
+    dress: { room: 'classroom', corridor: 'academyHall', zones: [[5, 15, 'library'], [38, 15, 'library']] },
     clutter: ['schoolDesk', 'chair'],
     posters: [['hoots', 'Learn with Hootsworth'], ['hoots', 'Quiet in the library!'], ['hoots', 'Eyes on your work!'], ['sunny', 'Reading is fun!']],
     graffiti: ['STAY IN\nYOUR SEAT', 'HE SEES\nIN THE DARK', 'NO TALKING', 'A+ FOREVER'],

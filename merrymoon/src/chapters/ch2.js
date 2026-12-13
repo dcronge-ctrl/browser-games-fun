@@ -76,6 +76,7 @@ export default {
     decor: ['crate', 'barrel', 'boxes', 'shelf', 'pipes', 'crate', 'boxes'],
     furnish: ['fireExtinguisher','bulletinBoard','wallClock','trashCan','mopBucket','wetFloorSign','vendingMachine','fireExtinguisher'],
     decorDensity: 0.1,
+    dress: { room: 'factory', corridor: 'factoryHall', zones: [[3, 3, 'office'], [13, 3, 'breakroom'], [22, 3, 'office'], [38, 10, 'office'], [38, 26, 'office'], [4, 29, 'breakroom'], [18, 29, 'office'], [26, 29, 'office']] },
     clutter: ['crate', 'barrel', 'boxes'],
     posters: POSTERS,
     graffiti: ['TIDY UP\nTIDY UP', 'CHOMP CHOMP', 'WHERE IS\nMIKEY', 'OFF THE FLOOR\nAFTER 9'],

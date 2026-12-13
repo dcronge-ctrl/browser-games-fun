@@ -68,17 +68,24 @@ export function pivot(parent, x, y, z) {
 }
 
 const geoCache = new Map();
+// v1.4: detail scale for small background copies (dolls in display cases).
+let DET = 1;
+export function setDetail(d) { DET = d; }
+const sd = (n, min = 6) => (DET === 1 ? n : Math.max(min, Math.round(n * DET)));
 export function sphere(r = 1, w = 48, h = 32) {
+  w = sd(w); h = sd(h, 4);
   const k = 's' + r + w + h;
   if (!geoCache.has(k)) geoCache.set(k, new THREE.SphereGeometry(r, w, h));
   return geoCache.get(k);
 }
 export function capsule(r, len, cap = 12, rad = 24) {
-  const k = 'c' + r + len;
+  cap = sd(cap, 3); rad = sd(rad);
+  const k = 'c' + r + len + cap + rad;
   if (!geoCache.has(k)) geoCache.set(k, new THREE.CapsuleGeometry(r, len, cap, rad));
   return geoCache.get(k);
 }
 export function cone(r, h, seg = 24) {
+  seg = sd(seg);
   const k = 'k' + r + h + seg;
   if (!geoCache.has(k)) geoCache.set(k, new THREE.ConeGeometry(r, h, seg));
   return geoCache.get(k);
@@ -87,15 +94,15 @@ export function cone(r, h, seg = 24) {
 // Smooth lathe body from [radius, height] control points.
 export function lathe(points, seg = 64) {
   const curve = new THREE.SplineCurve(points.map((p) => new THREE.Vector2(p[0], p[1])));
-  const pts = curve.getPoints(48).map((p) => new THREE.Vector2(Math.max(0.001, p.x), p.y));
-  const g = new THREE.LatheGeometry(pts, seg);
+  const pts = curve.getPoints(sd(48, 10)).map((p) => new THREE.Vector2(Math.max(0.001, p.x), p.y));
+  const g = new THREE.LatheGeometry(pts, sd(seg, 8));
   g.computeVertexNormals();
   return g;
 }
 
 export function tube(points, radius, seg = 48, closed = false) {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(p[0], p[1], p[2])), closed);
-  return new THREE.TubeGeometry(curve, seg, radius, 10, closed);
+  return new THREE.TubeGeometry(curve, sd(seg, 4), radius, sd(10, 5), closed);
 }
 
 // Glass animatronic eye: veined sclera, textured iris disc under a clear cornea dome, and
@@ -107,16 +114,16 @@ export function eye(parent, r, pos, { iris = '#3b2a1a', glowColor = null, look =
   const ball = mesh(sphere(r, 40, 28), sclera, g); ball.rotation.y = -Math.PI / 2;
   const itex = irisTexture(iris, pupilScale, slit);
   const irisMat = new THREE.MeshStandardMaterial({ map: itex, emissive: glowColor || '#000', emissiveMap: itex, emissiveIntensity: 0.0, roughness: 0.35 });
-  const capA = 0.66, capG = new THREE.SphereGeometry(r * 1.006, 48, 12, 0, Math.PI * 2, 0, capA);
+  const capA = 0.66, capG = new THREE.SphereGeometry(r * 1.006, sd(48), sd(12, 4), 0, Math.PI * 2, 0, capA);
   capG.rotateX(Math.PI / 2);
   { const p = capG.attributes.position, uv = capG.attributes.uv, R = r * 1.006 * Math.sin(capA) * 2; for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / R, 0.5 + p.getY(i) / R); }
   const ir = mesh(capG, irisMat, g);
   ir.castShadow = false;
   const cornea = cm('cornea', () => new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.02, transparent: true, opacity: 0.18, clearcoat: 1, clearcoatRoughness: 0, specularIntensity: 1, depthWrite: false }));
-  const co = mesh(new THREE.SphereGeometry(r * 0.72, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.42), cornea, g, [0, 0, r * 0.68], null, [Math.PI / 2, 0, 0]);
+  const co = mesh(new THREE.SphereGeometry(r * 0.72, sd(32), sd(16, 4), 0, Math.PI * 2, 0, Math.PI * 0.42), cornea, g, [0, 0, r * 0.68], null, [Math.PI / 2, 0, 0]);
   co.castShadow = false;
   if (lidMat) {
-    const lidGeo = new THREE.SphereGeometry(r * 1.1, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    const lidGeo = new THREE.SphereGeometry(r * 1.1, sd(36), sd(18, 4), 0, Math.PI * 2, 0, Math.PI * 0.5);
     const up = mesh(lidGeo, lidMat, g, null, null, [-lid, 0, 0]);
     const lo = mesh(lidGeo, lidMat, g, null, null, [Math.PI + 0.6, 0, 0]);
     g.userData.lids = [up, lo];
@@ -208,6 +215,7 @@ export function hand(parent, mat, { size = 1, curl = 0.5, pad = null, claws = nu
 // Tapered fabric tuft / feather / mane lock along a short bent curve.
 export function lock(points, r0, r1, seg = 16) {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+  seg = sd(seg, 4);
   const g = new THREE.TubeGeometry(curve, seg, 1, 8, false);
   const pos = g.attributes.position, n = new THREE.Vector3();
   // taper: rescale each ring around its curve point
@@ -246,18 +254,40 @@ export function teethArc(parent, cx, cy, cz, radius, from, to, count, size, mat,
 }
 
 // Generic biped walk cycle used by most mascots.
-export function animateBiped(rig, phase, amount, t) {
+// Walk cycle. `phase` advances with distance travelled (so feet don't skate); `amount` 0..1 is
+// gait strength. Knees bend in the swing phase, the pelvis shifts and twists over the planted
+// foot, arms counter-swing with a little elbow flex, and the head stays steady (counter-roll).
+// With amount ~0 the rig settles into a breathing idle.
+export function animateBiped(rig, phase, amount, t, { crouch = 0, lean = 0 } = {}) {
   const s = Math.sin(phase), c = Math.cos(phase);
-  if (rig.legL) rig.legL.rotation.x = s * 0.55 * amount;
-  if (rig.legR) rig.legR.rotation.x = -s * 0.55 * amount;
-  if (rig.armL) rig.armL.rotation.x = -s * 0.45 * amount + (rig.armRestX || 0);
-  if (rig.armR) rig.armR.rotation.x = s * 0.45 * amount + (rig.armRestX || 0);
+  const a = amount;
+  if (rig.legL) rig.legL.rotation.x = s * 0.5 * a - crouch * 0.45;
+  if (rig.legR) rig.legR.rotation.x = -s * 0.5 * a - crouch * 0.45;
+  if (rig.kneeL) {
+    const kb = rig.kneeBase || 0, ks = rig.kneeSign || 1;
+    rig.kneeL.rotation.x = kb + ks * (Math.max(0, -c) * 0.75 * a + 0.06 * a + crouch * 0.9);
+    rig.kneeR.rotation.x = kb + ks * (Math.max(0, c) * 0.75 * a + 0.06 * a + crouch * 0.9);
+  }
+  const breathe = Math.sin(t * 1.7);
+  if (rig.armL) rig.armL.rotation.x = -s * 0.42 * a + (rig.armRestX || 0) + breathe * 0.02 * (1 - a);
+  if (rig.armR) rig.armR.rotation.x = s * 0.42 * a + (rig.armRestX || 0) - breathe * 0.02 * (1 - a);
+  if (rig.elL) {
+    const eb = rig.elBase || 0;
+    rig.elL.rotation.x = eb - Math.max(0, s) * 0.45 * a - crouch * 0.3;
+    rig.elR.rotation.x = eb - Math.max(0, -s) * 0.45 * a - crouch * 0.3;
+  }
+  let roll = 0;
   if (rig.body) {
-    rig.body.position.y = (rig.bodyY || 0) + Math.abs(c) * 0.06 * amount;
-    rig.body.rotation.z = s * 0.05 * amount;
+    // two bounces per cycle, lowest at heel strike; crouch lowers the whole costume
+    rig.body.position.y = (rig.bodyY || 0) + (Math.abs(c) - 0.6) * 0.07 * a + breathe * 0.006 * (1 - a) - crouch * 0.16;
+    rig.body.position.x = s * 0.035 * a;
+    roll = s * 0.045 * a;
+    rig.body.rotation.z = roll;
+    rig.body.rotation.y = -s * 0.07 * a;
+    rig.body.rotation.x = lean + 0.05 * a;
   }
   if (rig.head) {
-    rig.head.rotation.z = Math.sin(t * 0.7) * 0.06 + s * 0.04 * amount;
+    rig.head.rotation.z = Math.sin(t * 0.7) * 0.05 - roll * 0.8;
   }
 }
 
