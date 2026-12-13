@@ -23,6 +23,33 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.3
+
+- **Cutscenes between chapters:** eight in-engine cinematics (about 30 s each) play before each
+  chapter. They have letterboxing, camera moves, voiced dialogue and scripted scares: the
+  lobby statue that isn't a statue, the elevator ride down, the spotlights in the showroom,
+  Hootsworth's head turning, the carousel, and more. Press Space / Esc / Enter (or the Android
+  back button) to skip.
+- **Jumpscare animations:** each mascot catches you its own way. All of them start the same way:
+  the mascot lunges with an overshoot, the camera FOV punches in, the screen shakes and rolls,
+  the flashlight cuts out and the face is lit from below, a voiced line plays, and then it
+  hard-cuts to black.
+  - Sunny throws his arms up and snaps his jaw.
+  - Chompsy gapes wide and then slams shut.
+  - Lulla flares her wings and her head keeps turning too far.
+  - Dot & Dash jerk closer in frozen poses.
+  - Hootsworth's head ratchets 180° around before his wings flare.
+- **Real tapes:** all 24 tapes are now recorded audio played on a cassette deck. The deck has
+  spinning reels, a time counter, pause and stop, and a transcript that highlights the line
+  being spoken. Choose **Keep listening** to close the deck and keep exploring while the tape
+  plays, with subtitles. Press T to stop it. You can replay tapes from the journal.
+- **Synthesized voices:** every tape, cutscene line, PA announcement and jumpscare line is
+  voiced, about 94 clips in all. More than 20 characters have their own voice: Riley, Gus,
+  Marlowe, Theo, the mascots, inspectors, nurses, and a radio ranger. Each is processed to suit
+  where it comes from: tape wow and flutter, animatronic crush, Lulla's chorus, phone and radio
+  bandpass. The sound effects in tapes (jingles, static, music boxes, servos, breathing) are
+  synthesized too. To fall back to the old text-only tapes, turn off *Voiced tapes, cutscenes & announcements* in Settings.
+
 ## What's new in 1.2
 
 - **Ultra quality:** 4K-class textures (walls up to 2048×4096, floors up to 4096²), rendering at up
@@ -47,7 +74,7 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.2.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.3.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.
@@ -80,7 +107,7 @@ keystore is git-ignored.
 7. **Merrymoon Meadow**: an open-air park at night. Collect star tokens and ride the carousel.
 8. **The Heart Engine**: tear out the Heart's cables and make the last choice (two endings).
 
-There are 16 collectible tapes that tell the backstory.
+There are 24 collectible tapes that tell the backstory.
 
 ## Build
 
@@ -90,5 +117,11 @@ npm run build     # bundles src/ and inlines it into index.html
 ```
 
 Edit `src/index.html` (the page template), not the generated `index.html`.
-All mascots, props, textures, music and sound effects are generated in code; there are no external assets.
+All mascots, props, textures, music and sound effects are generated in code.
+
+Voices are pre-rendered offline with [Piper](https://github.com/rhasspy/piper) TTS, using the
+`en_US-libritts_r-medium` voice model. That model is trained on the LibriTTS-R dataset, which is
+licensed CC BY 4.0. The clips are encoded as Opus and embedded in `src/generated/voice.js`. To
+regenerate them after editing any tape, cutscene or bark text, run `tools/voice/dump.mjs` and
+then `tools/voice/generate.py`; the header of `generate.py` gives the details.
 `tools/` holds dev helpers: a map validator, a mascot previewer and a headless Playwright smoke-test bot.

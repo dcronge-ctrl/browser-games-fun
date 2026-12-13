@@ -1,5 +1,6 @@
 // Entry point: menus and wiring.
 import { Game } from './engine/game.js';
+import { CUTSCENES } from './chapters/cutscenes.js';
 import { CHAPTERS } from './chapters/index.js';
 
 const $ = (id) => document.getElementById(id);
@@ -38,7 +39,7 @@ $('btn-new').onclick = () => {
   initAudio();
   game.save.journal = []; game.save.tapes = {}; game.save.deaths = 0; game.save.playTime = 0; game.save.current = 0;
   game.persist();
-  game.startChapter(0);
+  game.startChapterWithCutscene(0);
 };
 $('btn-continue').onclick = () => { initAudio(); game.startChapter(Math.min(game.save.current, CHAPTERS.length - 1)); };
 $('btn-chapters').onclick = () => {
@@ -87,12 +88,16 @@ $('btn-quit').onclick = () => { game.audio.ctx && game.audio.ctx.resume(); game.
 $('btn-retry').onclick = () => game.respawn();
 $('btn-dquit').onclick = () => game.ui.fade(1, 0.4).then(enterMenu);
 $('btn-endmenu').onclick = () => game.ui.fade(1, 0.6).then(enterMenu);
+$('csskip').onclick = () => game.cutscene && game.cutscene.skip();
 $('clicktoplay').onclick = () => { $('clicktoplay').classList.add('hidden'); game.input.lock(); };
 $('note').addEventListener('click', () => {
   if (game.journalNote) { game.journalNote = false; game.ui.show('note', false); game.ui.modal = null; return; }
   game.ui.closeNote();
 });
 addEventListener('keydown', (e) => {
+  if (game.state === 'cutscene' && ['Space', 'Escape', 'Enter'].includes(e.code)) { game.cutscene && game.cutscene.skip(); return; }
+  if (game.ui.modal === 'tape' && (e.code === 'Escape' || e.code === 'KeyE')) { game.tapedeck.close(); return; }
+  if (e.code === 'KeyT' && game.tapedeck.cur && game.ui.modal !== 'keypad') game.tapedeck.stop();
   if (e.code === 'Escape' && game.ui.modal === 'keypad') game.ui.closeKeypad();
   if (game.journalNote && (e.code === 'Escape' || e.code === 'KeyE')) { game.journalNote = false; game.ui.show('note', false); game.ui.modal = null; }
   if (game.ui.modal === 'keypad') {
@@ -118,7 +123,13 @@ game.renderer.domElement.addEventListener('click', () => { if (game.state === 'p
 // debug: ?chapter=N jumps straight in (after a click, for audio)
 const params = new URLSearchParams(location.search);
 $('loading').classList.add('hidden');
-if (params.has('chapter')) {
+if (params.has('cutscene')) {
+  // debug: ?cutscene=<id> plays one cutscene, then its chapter
+  const cs = CUTSCENES.find((c) => c.id === params.get('cutscene'));
+  if (params.has('god')) game.flags.godMode = true;
+  game.audio.init();
+  game.startChapterWithCutscene(cs ? cs.before : 0);
+} else if (params.has('chapter')) {
   const n = Math.max(1, Math.min(CHAPTERS.length, parseInt(params.get('chapter'), 10) || 1));
   game.save.unlocked = Math.max(game.save.unlocked, n);
   if (params.has('god')) game.flags.godMode = true;
@@ -127,6 +138,8 @@ if (params.has('chapter')) {
 
 // Android back button (called from the app wrapper): pause / resume / close overlays.
 window.__mmBack = () => {
+  if (game.state === 'cutscene') { game.cutscene && game.cutscene.skip(); return true; }
+  if (game.ui.modal === 'tape') { game.tapedeck.close(); return true; }
   if (game.ui.modal === 'keypad') { game.ui.closeKeypad(); return true; }
   if (game.ui.modal === 'note') { $('note').click(); return true; }
   if (game.state === 'playing') { game.openPause(); return true; }

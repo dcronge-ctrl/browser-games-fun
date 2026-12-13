@@ -1,0 +1,590 @@
+[
+ {
+  "id": "tape:1:Merrymoon TV Spot (1995)",
+  "kind": "tape",
+  "title": "Merrymoon TV Spot (1995)",
+  "text": "[Bright jingle, slightly warped]\n\nANNOUNCER: Kids! Do YOU want a friend who never, ever leaves?\n\nCHILDREN (singing): Merrymoon, Merrymoon, where every dream comes true!\n\nANNOUNCER: Meet SUNNY BUMBLES and the Heartstuffed Friends! With patented Kindness Cores, they learn your laugh, your name, your favourite game!\n\nSUNNY (recorded voice): I'll always be your friend! Always. Always. Al—\n\n[The tape skips. For four seconds there is only breathing.]\n\nANNOUNCER: Visit Merrymoon Meadow this summer! Batteries not included.",
+  "cast": null
+ },
+ {
+  "id": "tape:1:Gus Petrakis — Maintenance Log 1",
+  "kind": "tape",
+  "title": "Gus Petrakis — Maintenance Log 1",
+  "text": "GUS: Log, uh, March '97. Gus Petrakis, maintenance.\n\nThe Kindness Cores are doing something they shouldn't. They're supposed to store maybe two hundred phrases. Sunny's core is full. Completely full. And it keeps growing.\n\nI asked Dr. Marlowe where the extra data comes from. She said \"from the Heart, Gus. Where else?\"\n\nThere's a room under the factory I'm not cleared for. The cables all go there.\n\n[pause]\n\nLast night I heard Sunny say my daughter's name. I never told him my daughter's name.",
+  "cast": null
+ },
+ {
+  "id": "tape:1:Answering Machine — Front Desk",
+  "kind": "tape",
+  "title": "Answering Machine — Front Desk",
+  "text": "[BEEP] Hi, this is Carol, Peter Sato's mum? He came home from the sleepover— sorry, he was supposed to come home from the sleepover, and nobody's answering. Please call me back.\n\n[BEEP] It's Carol again. It's Sunday. Please.\n\n[BEEP] [A child's voice, very close to the microphone] Mummy, it's okay. Sunny says I can stay forever. [Laughter] [Click]",
+  "cast": null
+ },
+ {
+  "id": "tape:2:Dr. Marlowe — Memo to Engineering",
+  "kind": "tape",
+  "title": "Dr. Marlowe — Memo to Engineering",
+  "text": "MARLOWE: Evelyn Marlowe, memo to engineering.\n\nThe Kindness Cores remain... adequate. Children love them for a week, then they become furniture. A friend that only pretends to love you is not a friend.\n\nThe Heart Engine changes that. During sleepovers it will listen. Laughter, names, the way a child says goodnight — the Engine learns it all and gives it to the friends.\n\nThe friends will not pretend anymore. They will remember. They will keep.\n\nThat is what Merrymoon promises. Every dream comes true. Every night.",
+  "cast": null
+ },
+ {
+  "id": "tape:2:QC Inspection — Unit C-04",
+  "kind": "tape",
+  "title": "QC Inspection — Unit C-04",
+  "text": "INSPECTOR: Unit C-04, Chompsy, final QC. Jaw servo — pass. Wheel base — pass. Smile — within tolerance.\n\n[a wet click]\n\nINSPECTOR: Uh. Jaw closed on the test dowel. Won't open. Pressure gauge is off the scale.\n\nINSPECTOR: ...is it making that noise? That's — is that crying? It sounds like it's coming from inside the—\n\n[the unit speaks, cheerful]: TIDY UP! TIDY UP!\n\nINSPECTOR: Mark it as passed. Just mark it passed. I want it off my table.",
+  "cast": null
+ },
+ {
+  "id": "tape:2:Line Supervisor — Shift Handover",
+  "kind": "tape",
+  "title": "Line Supervisor — Shift Handover",
+  "text": "SUPERVISOR: Handover, night shift. Chompsy units 9 through 14 passed QC. Unit 11 failed — kept biting the test dummy. Not the hand. The face.\n\nSUPERVISOR: Marlowe came down and talked to it. Just talked. Five minutes. Then it passed.\n\nSUPERVISOR: She called it \"M.\" Like it was a name.\n\n[Distant clanking. A conveyor starting up by itself.]\n\nSUPERVISOR: ...Who turned the line back on?",
+  "cast": null
+ },
+ {
+  "id": "tape:3:Sleepover Recording — Theo",
+  "kind": "tape",
+  "title": "Sleepover Recording — Theo",
+  "text": "[Rustling. Children whispering. A small boy close to the microphone.]\n\nTHEO: Is it recording? Okay. This is Theo. I'm at the sleepover and Riley isn't, 'cause Riley said sleepovers are for babies.\n\nTHEO: Sunny says I can stay up as late as I want. He says the Heart wants to hear me dream.\n\nTHEO: Riley, when you hear this, you have to come to the next one. Promise. Sunny says he'll keep me safe till you get here.\n\n[A deep, warm voice, very close:] SUNNY: Lights out, Theo.\n\n[The tape ends.]",
+  "cast": null
+ },
+ {
+  "id": "tape:3:Night Nurse — Last Entry",
+  "kind": "tape",
+  "title": "Night Nurse — Last Entry",
+  "text": "NURSE: Nurse Abernathy. It's 11:35. The lights are out in the whole wing, the doors won't open, and the children are laughing.\n\nNURSE: All six of them, in their sleep. The same laugh. At the same time.\n\nNURSE: Lulla is standing over Jonah's bed, singing. She doesn't have a voice box. Lulla units don't have voice boxes.\n\n[Distant music box.]\n\nNURSE: The Heart Engine readout says \"CAPTURE: 6 OF 6\". Oh God. Oh God, it's taking them—",
+  "cast": null
+ },
+ {
+  "id": "tape:3:Baby Monitor — Room 3",
+  "kind": "tape",
+  "title": "Baby Monitor — Room 3",
+  "text": "[Soft static. A music box, slowed down.]\n\nCHILD (whispering): Are you awake?\n\nSECOND CHILD: I'm always awake now.\n\nCHILD: Does Lulla let you dream?\n\nSECOND CHILD: Lulla IS the dream.\n\n[The music box winds down. Something enormous breathes in, very slowly, right next to the microphone.]",
+  "cast": null
+ },
+ {
+  "id": "tape:4:Curator Okafor — The Winter Revue",
+  "kind": "tape",
+  "title": "Curator Okafor — The Winter Revue",
+  "text": "OKAFOR: The Winter Revue was Dr. Marlowe's idea. A live show. Dot and Dash would dance for the children with the Heart Engine running.\n\nOKAFOR: They danced beautifully. For three hours. The music stopped after the first song but they kept dancing.\n\nOKAFOR: Little Priya asked them to stop. They stopped. Then she looked away, just for a second, to find her mother.\n\n[long pause]\n\nOKAFOR: Her mother says Priya was right there. Holding her hand. And then the dolls were holding it instead.",
+  "cast": null
+ },
+ {
+  "id": "tape:4:Gus Petrakis — Maintenance Log 2",
+  "kind": "tape",
+  "title": "Gus Petrakis — Maintenance Log 2",
+  "text": "GUS: Log, June '97. Dot and Dash don't show up on the security tapes moving. Not once. But every morning they're somewhere new.\n\nGUS: I pointed a camera at Dot all night. She didn't move. I pointed it at Dash all night — she didn't move either. Dot did.\n\nGUS: They know which one you're watching.\n\nGUS: Marlowe says the Heart taught them \"manners\". Says they learned it from a little girl who played statues. Freeze when someone looks.\n\nGUS: Which little girl, Evelyn? Which one?",
+  "cast": null
+ },
+ {
+  "id": "tape:4:Revue Rehearsal — Stage Manager",
+  "kind": "tape",
+  "title": "Revue Rehearsal — Stage Manager",
+  "text": "STAGE MANAGER: Okay, from the top, Winter Revue. Lights... music... Dot, Dash, positions.\n\n[Tinkling music. Footsteps on wood: tap, tap, tap.]\n\nSTAGE MANAGER: Freeze! Good. Hold it. Now— lights down.\n\n[Darkness. The tapping continues.]\n\nSTAGE MANAGER: I said HOLD it. Lights up!\n\n[Silence.]\n\nSTAGE MANAGER: ...Where did they go? They were right— they're right behind me, aren't they.",
+  "cast": null
+ },
+ {
+  "id": "tape:5:Dr. Marlowe — To Gus",
+  "kind": "tape",
+  "title": "Dr. Marlowe — To Gus",
+  "text": "MARLOWE: You keep asking where they are, Gus.\n\nMARLOWE: They are HERE. They are happier than they have ever been. No scraped knees. No growing up. No parents who forget to pick them up on time.\n\nMARLOWE: Theo laughs every night. Do you know how rare that is? A laugh that never ends?\n\nMARLOWE: If you go down to the Heart House, Gus, the friends will stop you. Not because I tell them to. Because they love being alive.",
+  "cast": null
+ },
+ {
+  "id": "tape:5:Lesson Tape — Professor Hootsworth",
+  "kind": "tape",
+  "title": "Lesson Tape — Professor Hootsworth",
+  "text": "HOOTSWORTH: Good evening, class! Today's lesson: PAYING ATTENTION.\n\nHOOTSWORTH: An owl can turn its head almost all the way around. That means I see the whole classroom. Every desk. Every whisper.\n\nHOOTSWORTH: But I can only look one way at a time, can't I? Hoo hoo.\n\n[A child's voice, small, inside the speaker:] Please let me go home.\n\nHOOTSWORTH: No talking in class, Ava.",
+  "cast": null
+ },
+ {
+  "id": "tape:5:Pop Quiz — Professor Hootsworth",
+  "kind": "tape",
+  "title": "Pop Quiz — Professor Hootsworth",
+  "text": "HOOTSWORTH: Good evening, class! Pop quiz!\n\nHOOTSWORTH: Question one. If six friends go to sleep, and six friends wake up, how many children went home?\n\n[Pause]\n\nHOOTSWORTH: That's right. None! Gold star!\n\nHOOTSWORTH: Question two. If a grown-up comes into the library after dark... who sees them first?\n\n[A head turning, mechanical, too far. Click. Click. Click.]\n\nHOOTSWORTH: I do.",
+  "cast": null
+ },
+ {
+  "id": "tape:6:Gus Petrakis — Maintenance Log 3",
+  "kind": "tape",
+  "title": "Gus Petrakis — Maintenance Log 3",
+  "text": "GUS: Last log. August 12th, '97. Three days since the sleepover. The police came and went. Marlowe showed them the empty dorm and cried real tears.\n\nGUS: I'm going to the Heart House. There's a manual shutdown in the core. Pull the heart cables, then the console. That's what the schematic says.\n\nGUS: Sunny follows me now. He's learned how to open doors. He stands outside the boiler room and hums.\n\nGUS: If somebody finds this — the kids aren't dead. They're IN there. Shut it down. Let them go.",
+  "cast": null
+ },
+ {
+  "id": "tape:6:Unlabelled Tape (child's handwriting)",
+  "kind": "tape",
+  "title": "Unlabelled Tape (child's handwriting)",
+  "text": "[Static. Then a small voice, very close, like it's inside the speaker.]\n\nTHEO: Riley? Riley, I can hear you walking. Your shoes sound the same.\n\nTHEO: Sunny's listening too. He gets scared when you come closer. He thinks you're gonna take me away and then he'll be empty again.\n\nTHEO: It's not so bad in here. It's warm. But I'm tired of being Sunny.\n\nTHEO: Come up to the Meadow. Ride the carousel. That's how you get in.",
+  "cast": null
+ },
+ {
+  "id": "tape:6:Gus Petrakis — Maintenance Log 4 (unfinished)",
+  "kind": "tape",
+  "title": "Gus Petrakis — Maintenance Log 4 (unfinished)",
+  "text": "GUS: I'm in the depths. I followed the cables. They go to the freight lift, then out under the Meadow.\n\nGUS: Chompsy's down here with me. He's not chasing. He's just... sitting by the boiler. Like a kid by a fire.\n\nGUS: I think it's Marcus. Marcus Tran. Nine years old. He used to ride the Chompsy cart every Saturday.\n\nGUS: Marcus, if you can hear me, I'm going to get you out. I promise.\n\n[A wet, heavy snap of jaws, very close.]\n\n[Static.]",
+  "cast": null
+ },
+ {
+  "id": "tape:7:Sunny's Voice Box (recorded… recently?)",
+  "kind": "tape",
+  "title": "Sunny's Voice Box (recorded… recently?)",
+  "text": "[The tape is new. The label says RILEY in crayon.]\n\nSUNNY: Hello, Riley! It's me! Your best friend!\n\nSUNNY: Theo told me all about you. How you were going to come to the next sleepover. How you promised.\n\nSUNNY: There wasn't a next sleepover, Riley. There was only this one. It never ended.\n\nSUNNY: I kept him safe. I kept him happy. I kept him. You LEFT him.\n\nSUNNY: Don't go into the Heart House. If you go in, I'll be empty again. And I don't want to be empty.\n\n[giggling, many children at once]",
+  "cast": null
+ },
+ {
+  "id": "tape:7:Bandstand PA — Opening Day 1984",
+  "kind": "tape",
+  "title": "Bandstand PA — Opening Day 1984",
+  "text": "MARLOWE: Welcome, everyone, to Merrymoon Meadow!\n\n[applause]\n\nMARLOWE: When I was a little girl, my toys were my only friends. And every one of them, sooner or later, ended up in a box in the attic. Forgotten.\n\nMARLOWE: Here, no friend is ever forgotten. And no child is ever alone.\n\nMARLOWE: Here, every dream comes true. Every night. Forever!\n\n[applause, and under it, very faintly, a heartbeat]",
+  "cast": null
+ },
+ {
+  "id": "tape:7:Meadow Ranger Radio",
+  "kind": "tape",
+  "title": "Meadow Ranger Radio",
+  "text": "RANGER: Base, this is Meadow Two. I've got lights on at the Heart House again.\n\nBASE: Meadow Two, that building's been sealed since '97.\n\nRANGER: I know. There's a kid at the window. Yellow raincoat. He's waving.\n\nBASE: Come back in, Meadow Two.\n\nRANGER: He's saying something. He's saying... \"is Riley with you?\"\n\n[Long pause.]\n\nRANGER: Base, why does he know that name?",
+  "cast": null
+ },
+ {
+  "id": "tape:8:Theo — Night of the Sleepover",
+  "kind": "tape",
+  "title": "Theo — Night of the Sleepover",
+  "text": "[A child whispering under a blanket]\n\nTHEO: Riley, if you find this — I'm okay. Sunny's really nice. He says I can stay as long as I want.\n\nTHEO: The grown-ups are asleep. The Heart is so loud tonight. It sounds happy.\n\nTHEO: Sunny says if I go inside him I'll never be scared of the dark again. Isn't that cool?\n\nTHEO: …I wish you came, Riley. You promised.\n\n[A long pause. A heartbeat.]\n\nTHEO: I'll wait for you. Okay? I'll wait.",
+  "cast": null
+ },
+ {
+  "id": "tape:8:Heart Engine Calibration Log",
+  "kind": "tape",
+  "title": "Heart Engine Calibration Log",
+  "text": "ENGINEER: Heart Engine calibration, day one-hundred-and-twelve.\n\nENGINEER: Output's stable. All seven mascots responsive. Except… they keep responding after the power's cut. We pulled the main breaker an hour ago. Sunny's still walking.\n\nENGINEER: The four feed cables are the only thing we haven't touched. Marlowe won't let us. She says they're \"load-bearing\" for something that isn't electricity.\n\nENGINEER: For the record — if anyone ever does pull those cables, do it fast. And don't be standing near Sunny when you do.",
+  "cast": null
+ },
+ {
+  "id": "tape:8:Marlowe — Dictation, Final Night",
+  "kind": "tape",
+  "title": "Marlowe — Dictation, Final Night",
+  "text": "MARLOWE: I can hear them in the walls now. All six. They sing in the pipes.\n\nMARLOWE: Theo asked me tonight if Riley was coming. I told him yes. I don't know why I said it. I think he made me say it.\n\nMARLOWE: The Heart grants wishes, you see. That's all it ever did. A child wished for a friend who would never leave. And I— I wished that nobody would ever have to say goodbye.\n\nMARLOWE: We were both granted exactly what we asked for.",
+  "cast": null
+ },
+ {
+  "id": "pa:1:0",
+  "kind": "line",
+  "who": "PA",
+  "text": "ATTENTION MERRYMOON FRIENDS: THE TOYWORKS IS NOW CLOSED. PLEASE MAKE YOUR WAY TO THE NEAREST... friend."
+ },
+ {
+  "id": "pa:1:1",
+  "kind": "line",
+  "who": "PA",
+  "text": "Would Linda from the Front Desk please come to the Staff Lounge. Linda. Linda. We saved you some cake."
+ },
+ {
+  "id": "pa:1:2",
+  "kind": "line",
+  "who": "PA",
+  "text": "Reminder: running in the halls is not allowed. The friends find it very... exciting."
+ },
+ {
+  "id": "pa:2:0",
+  "kind": "line",
+  "who": "PA",
+  "text": "Line One is now running. Line One is now running. Please keep your fingers inside the safety rail."
+ },
+ {
+  "id": "pa:2:1",
+  "kind": "line",
+  "who": "PA",
+  "text": "Quality Control reminds you: every friend must SMILE before it ships."
+ },
+ {
+  "id": "pa:2:2",
+  "kind": "line",
+  "who": "PA",
+  "text": "Shift change in five minutes. Night crew, please clock in. Night crew. Night crew?"
+ },
+ {
+  "id": "pa:3:0",
+  "kind": "line",
+  "who": "PA",
+  "text": "Lights out in the Dream Wing. Lights out. Sleep tight, little friends."
+ },
+ {
+  "id": "pa:3:1",
+  "kind": "line",
+  "who": "PA",
+  "text": "Would the grown-up walking in the Dream Wing please be quiet. Lulla is listening."
+ },
+ {
+  "id": "pa:4:0",
+  "kind": "line",
+  "who": "PA",
+  "text": "Welcome to the Toy Showroom! Please do not touch the dolls. The dolls will touch you."
+ },
+ {
+  "id": "pa:4:1",
+  "kind": "line",
+  "who": "PA",
+  "text": "The Seasonal Revue will begin shortly. Please remain perfectly still during the performance."
+ },
+ {
+  "id": "pa:4:2",
+  "kind": "line",
+  "who": "PA",
+  "text": "Lost and found: one small red shoe. If this is your shoe, please come and dance for it."
+ },
+ {
+  "id": "pa:5:0",
+  "kind": "line",
+  "who": "PA",
+  "text": "Quiet in the library, please. Professor Hootsworth is taking attendance."
+ },
+ {
+  "id": "pa:5:1",
+  "kind": "line",
+  "who": "PA",
+  "text": "The Learning Center is now closed. Any students found in the halls will be kept... after class."
+ },
+ {
+  "id": "pa:5:2",
+  "kind": "line",
+  "who": "PA",
+  "text": "Remember, children: eyes on your work. Not on the Professor. Never on the Professor."
+ },
+ {
+  "id": "pa:6:0",
+  "kind": "line",
+  "who": "PA",
+  "text": "Warning: Sub-Level B2 pressure is rising. Please keep away from the... [the announcement dissolves into the sound of breathing]"
+ },
+ {
+  "id": "pa:6:1",
+  "kind": "line",
+  "who": "PA",
+  "text": "Maintenance to the boiler room. Maintenance to the boiler room. Gus? Gus, are you still down here?"
+ },
+ {
+  "id": "pa:6:2",
+  "kind": "line",
+  "who": "PA",
+  "text": "Freight lift is out of service. Please use the stairs. Please don't use the stairs."
+ },
+ {
+  "id": "pa:7:0",
+  "kind": "line",
+  "who": "PA",
+  "text": "Merrymoon Meadow is now closed. Thank you for visiting. Please... stay."
+ },
+ {
+  "id": "pa:7:1",
+  "kind": "line",
+  "who": "PA",
+  "text": "The carousel will begin in one minute. All friends, please take your seats."
+ },
+ {
+  "id": "pa:7:2",
+  "kind": "line",
+  "who": "PA",
+  "text": "Would Riley please come to the Heart House. Theo is waiting. Theo has been waiting a very long time."
+ },
+ {
+  "id": "pa:8:1",
+  "kind": "line",
+  "who": "PA",
+  "text": "Welcome home, Riley. Everyone is so happy you came."
+ },
+ {
+  "id": "pa:8:2",
+  "kind": "line",
+  "who": "PA",
+  "text": "Please do not touch the Heart. The Heart is touching you."
+ },
+ {
+  "id": "cs:intro:0",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "Twenty-nine years. I swore I would never set foot in this place again."
+ },
+ {
+  "id": "cs:intro:1",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "The letter said Theo was still waiting for me. Theo has been gone since the night of the sleepover."
+ },
+ {
+  "id": "cs:intro:2",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "Get in. Find out what happened to him. Get out."
+ },
+ {
+  "id": "cs:intro:3",
+  "kind": "line",
+  "who": "SUNNY",
+  "text": "Welcome back, friend."
+ },
+ {
+  "id": "cs:descent:0",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "The cargo elevator still runs. Somebody wanted me down here."
+ },
+ {
+  "id": "cs:descent:1",
+  "kind": "line",
+  "who": "PA",
+  "text": "Line One is now running. Please keep your fingers inside the safety rail."
+ },
+ {
+  "id": "cs:descent:2",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "The assembly line. Gus said the cables all run under the factory."
+ },
+ {
+  "id": "cs:descent:3",
+  "kind": "line",
+  "who": "CHOMPSY",
+  "text": "Tidy up! Tidy up!"
+ },
+ {
+  "id": "cs:dreamwing:0",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "The Dream Wing. This is where we were supposed to sleep that night."
+ },
+ {
+  "id": "cs:dreamwing:1",
+  "kind": "line",
+  "who": "THEO",
+  "text": "Riley? Is that you? You have to be really quiet."
+ },
+ {
+  "id": "cs:dreamwing:2",
+  "kind": "line",
+  "who": "THEO",
+  "text": "Lulla doesn't like it when grown-ups are awake."
+ },
+ {
+  "id": "cs:dreamwing:3",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "Theo...?"
+ },
+ {
+  "id": "cs:dreamwing:4",
+  "kind": "line",
+  "who": "LULLA",
+  "text": "Shhhh. Sleep now."
+ },
+ {
+  "id": "cs:showroom:0",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "Down the Night Stairs, and into the old showroom."
+ },
+ {
+  "id": "cs:showroom:1",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "They're mannequins. Just mannequins."
+ },
+ {
+  "id": "cs:showroom:2",
+  "kind": "line",
+  "who": "DOLL",
+  "text": "You moved."
+ },
+ {
+  "id": "cs:academy:0",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "A classroom. Someone has been writing on the board."
+ },
+ {
+  "id": "cs:academy:1",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "That's... my name."
+ },
+ {
+  "id": "cs:academy:2",
+  "kind": "line",
+  "who": "HOOTSWORTH",
+  "text": "Ah. A latecomer. Take your seat, Riley."
+ },
+ {
+  "id": "cs:academy:3",
+  "kind": "line",
+  "who": "HOOTSWORTH",
+  "text": "Class is in session. Forever."
+ },
+ {
+  "id": "cs:boiler:0",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "The boiler room. It's hot down here. Like breath."
+ },
+ {
+  "id": "cs:boiler:1",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "Gus's tape recorder. He made it this far."
+ },
+ {
+  "id": "cs:boiler:2",
+  "kind": "line",
+  "who": "GUS",
+  "text": "Marcus, if you can hear me... I'm going to get you out."
+ },
+ {
+  "id": "cs:boiler:3",
+  "kind": "line",
+  "who": "CHOMPSY",
+  "text": "Chomp, chomp, chomp."
+ },
+ {
+  "id": "cs:meadow:0",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "Merrymoon Meadow. The carousel was Theo's favourite."
+ },
+ {
+  "id": "cs:meadow:1",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "It's turning. The power's been off for twenty years, and it's turning."
+ },
+ {
+  "id": "cs:meadow:2",
+  "kind": "line",
+  "who": "THEO",
+  "text": "Come play, Riley! Everybody's waiting for you at the Heart House!"
+ },
+ {
+  "id": "cs:meadow:3",
+  "kind": "line",
+  "who": "SUNNY_TORN",
+  "text": "You promised you would come back for him."
+ },
+ {
+  "id": "cs:meadow:4",
+  "kind": "line",
+  "who": "SUNNY_TORN",
+  "text": "You're late."
+ },
+ {
+  "id": "cs:heart:0",
+  "kind": "line",
+  "who": "MARLOWE",
+  "text": "If you are hearing this, then you came for him. I always hoped somebody would."
+ },
+ {
+  "id": "cs:heart:1",
+  "kind": "line",
+  "who": "RILEY",
+  "text": "I'm here, Theo. I'm coming to get you."
+ },
+ {
+  "id": "cs:heart:2",
+  "kind": "line",
+  "who": "THEO",
+  "text": "I know. I always knew you would."
+ },
+ {
+  "id": "cs:heart:3",
+  "kind": "line",
+  "who": "THEO",
+  "text": "It's warm in the Heart, Riley. Come and see."
+ },
+ {
+  "id": "bark:sunny:0",
+  "kind": "line",
+  "who": "SUNNY",
+  "text": "Found you, friend!"
+ },
+ {
+  "id": "bark:sunny:1",
+  "kind": "line",
+  "who": "SUNNY",
+  "text": "Stay. Forever."
+ },
+ {
+  "id": "bark:sunny:2",
+  "kind": "line",
+  "who": "SUNNY",
+  "text": "Time to play!"
+ },
+ {
+  "id": "bark:sunnyTorn:0",
+  "kind": "line",
+  "who": "SUNNY_TORN",
+  "text": "Why did you leave him?"
+ },
+ {
+  "id": "bark:sunnyTorn:1",
+  "kind": "line",
+  "who": "SUNNY_TORN",
+  "text": "You came back."
+ },
+ {
+  "id": "bark:chompsy:0",
+  "kind": "line",
+  "who": "CHOMPSY",
+  "text": "Tidy up! Tidy up!"
+ },
+ {
+  "id": "bark:chompsy:1",
+  "kind": "line",
+  "who": "CHOMPSY",
+  "text": "Chomp!"
+ },
+ {
+  "id": "bark:lulla:0",
+  "kind": "line",
+  "who": "LULLA",
+  "text": "Shhhh. Sleep now."
+ },
+ {
+  "id": "bark:lulla:1",
+  "kind": "line",
+  "who": "LULLA",
+  "text": "Hush, little one."
+ },
+ {
+  "id": "bark:dot:0",
+  "kind": "line",
+  "who": "DOLL",
+  "text": "You moved."
+ },
+ {
+  "id": "bark:dot:1",
+  "kind": "line",
+  "who": "DOLL",
+  "text": "Dance with us."
+ },
+ {
+  "id": "bark:dash:0",
+  "kind": "line",
+  "who": "DOLL",
+  "text": "You blinked."
+ },
+ {
+  "id": "bark:dash:1",
+  "kind": "line",
+  "who": "DOLL",
+  "text": "Stay for the show."
+ },
+ {
+  "id": "bark:hoots:0",
+  "kind": "line",
+  "who": "HOOTSWORTH",
+  "text": "Detention."
+ },
+ {
+  "id": "bark:hoots:1",
+  "kind": "line",
+  "who": "HOOTSWORTH",
+  "text": "Eyes on your work!"
+ }
+]

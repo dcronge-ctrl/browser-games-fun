@@ -19,6 +19,10 @@ import { makeProp, makeDecal } from './props.js';
 import { setAnisotropy, skyTexture, setTextureQuality } from './textures.js';
 import { buildMascot } from '../mascots/models.js';
 import { tickProps } from './props.js';
+import { TapeDeck } from './tapedeck.js';
+import { Cutscene } from './cutscene.js';
+import { Jumpscare } from './jumpscare.js';
+import { CUTSCENES } from '../chapters/cutscenes.js';
 import { clamp, damp } from './util.js';
 
 // Per-quality budgets. Ultra: 4K textures, supersampled render (up to 3840px wide), ambient occlusion,
@@ -84,6 +88,7 @@ export class Game {
     this.input = new Input(r.domElement);
     if (isTouchDevice()) this.touchUI = new TouchControls(this);
     this.ui = new UI(this);
+    this.tapedeck = new TapeDeck(this);
     this.player = new Player(this);
     this.lightPool = [];
     this.hemi = new THREE.HemisphereLight('#8090b0', '#201810', 0.12);
@@ -179,6 +184,7 @@ export class Game {
   // ---------------------------------------------------------------- chapter loading
   clearWorld() {
     this.audio.stopAll();
+    this.tapedeck && this.tapedeck.stop();
     for (const e of this.enemies) e.dispose();
     this.enemies = []; this.entities = []; this.dynamicBoxes = []; this.timers = []; this.exiting = false;
     this.chasers.clear();
@@ -610,10 +616,23 @@ export class Game {
     const id = `${this.chapter.id}:${def.title}`;
     this.save.tapes[id] = true; this.persist(); this.updateTapeCount();
     this.addJournal({ kind: 'tape', title: def.title, text: def.text });
-    this.ui.openNote(def.title, def.text, 'tape');
     if (def.onPlay) def.onPlay(this, e);
+    this.openTape(this.chapter.id, def.title, def.text, def.voice);
+  }
+
+  // Real recorded audio through the cassette deck when available; otherwise the transcript (+ browser speech).
+  openTape(chId, title, text, voice, fromJournal = false) {
+    const id = `tape:${chId}:${title}`;
+    if (this.settings.voice !== false && this.tapedeck.available(id)) {
+      this.tapedeck.play(id, title, text, { fromJournal }).then((ok) => { if (!ok) this.tapeFallback(title, text, voice, fromJournal); });
+    } else this.tapeFallback(title, text, voice, fromJournal);
+  }
+
+  tapeFallback(title, text, voice, fromJournal) {
+    if (fromJournal) { this.ui.openNote(title, text, 'tape'); this.journalNote = true; return; }
+    this.ui.openNote(title, text, 'tape');
     this.audio.burst(null, 3000, 0.4, 0.05, 'highpass');
-    if (this.settings.voice) this.audio.speak(def.text.replace(/\[.*?\]/g, '').replace(/^[A-Z .]+:/gm, ''), def.voice || { pitch: 0.85, rate: 0.95 });
+    if (this.settings.voice) this.audio.speak(text.replace(/\[.*?\]/g, '').replace(/^[A-Z .]+:/gm, ''), voice || { pitch: 0.85, rate: 0.95 });
   }
 
   addJournal(entry) {
@@ -660,49 +679,33 @@ export class Game {
     if (p.hidden) { p.hidden = null; this.ui.show('hideoverlay', false); }
     this.ui.prompt(null);
     this.audio.setChase(false);
-    this.audio.screech(0.9);
-    this.ui.flashRed();
-    this.jump = { enemy, t: 0 };
-    // place the mascot right in the player's face
-    const toE = new THREE.Vector3(enemy.pos.x - p.pos.x, 0, enemy.pos.z - p.pos.z);
-    if (toE.length() < 0.01) toE.copy(p.forward);
-    toE.normalize();
-    const d = enemy.kind === 'dot' || enemy.kind === 'dash' ? 0.55 : 0.95;
-    enemy.pos.set(p.pos.x + toE.x * d, 0, p.pos.z + toE.z * d);
-    enemy.yaw = Math.atan2(-toE.x, -toE.z);
-    enemy.syncRoot();
-    this.jump.yaw = Math.atan2(-toE.x, -toE.z);
-    this.shake = 1.2;
-    this.hurt = 1;
+    this.ui.clearSubs?.();
+    if (this.tapedeck.cur) this.tapedeck.stop();
+    document.getElementById('hud').classList.add('cinematic');
+    this.jump = { enemy, t: 0, seq: new Jumpscare(this, enemy) };
     this.jump.text = pulledOut ? `${enemy.cfg.name} saw where you hid.` : (this.chapter.deathLines || DEATH_LINES)[Math.floor(Math.random() * (this.chapter.deathLines || DEATH_LINES).length)];
   }
 
   updateJumpscare(dt) {
-    const j = this.jump, p = this.player, e = j.enemy;
+    const j = this.jump;
     j.t += dt;
-    p.yaw += (j.yaw - p.yaw) * Math.min(1, dt * 18);
-    const faceY = (e.model.faceY || 1.8) * (e.kind === 'dot' || e.kind === 'dash' ? 1 : 0.95);
-    const look = Math.atan2(faceY - p.eye, 0.9);
-    p.pitch += (look - p.pitch) * Math.min(1, dt * 14);
-    p.eye = damp(p.eye, Math.min(1.62, faceY - 0.1), 6, dt);
-    p.updateCamera(dt);
-    e.model.animate(dt, this.time * 3, 0, 'chase');
-    if (e.model.rig.jaw) e.model.rig.jaw.rotation.x = 0.8;
-    const lunge = Math.min(1, j.t * 3);
-    e.root.position.set(e.pos.x - Math.sin(e.yaw) * -0.25 * lunge, 0, e.pos.z - Math.cos(e.yaw) * -0.25 * lunge);
-    e.root.scale.setScalar(1 + Math.sin(j.t * 30) * 0.02);
-    for (const ey of e.model.eyes) if (ey.irisMat) ey.irisMat.emissiveIntensity = 4;
-    if (j.t > 1.35 && !j.faded) {
+    if (j.seq.update(dt) && !j.faded) {
       j.faded = true;
-      this.ui.fade(1, 0.15).then(() => {
-        e.root.scale.setScalar(1);
+      // hard cut to black: no fade-out, just gone
+      this.ui.fade(1, 0.01);
+      this.audio.thud(null, 0.9);
+      setTimeout(() => {
+        if (this.jump !== j) return;
+        j.seq.restore();
+        document.getElementById('hud').classList.remove('cinematic');
+        j.enemy.syncRoot();
         this.state = 'dead';
         this.input.unlock();
         document.getElementById('deathtext').textContent = j.text;
         this.ui.show('death', true);
         this.ui.show('hud', false);
-        this.ui.fade(0, 0.5);
-      });
+        this.ui.fade(0, 0.6);
+      }, 650);
     }
   }
 
@@ -726,6 +729,53 @@ export class Game {
     this.ui.fade(0, 1);
   }
 
+  // ---------------------------------------------------------------- cutscenes
+  // Plays the cutscene that leads into chapter `idx` (if any), then starts the chapter.
+  async startChapterWithCutscene(idx) {
+    const cs = CUTSCENES.find((c) => c.before === idx);
+    if (cs && this.settings.cutscenes !== false) {
+      try { await this.playCutscene(cs); } catch (e) { console.error('cutscene failed', e); }
+    }
+    return this.startChapter(idx);
+  }
+
+  async playCutscene(def) {
+    this.state = 'loading';
+    this.input.unlock();
+    await this.ui.fade(1, 0.6);
+    for (const id of ['menu', 'chapters', 'pause', 'death', 'ending', 'settings', 'controls', 'journal']) this.ui.show(id, false);
+    this.clearWorld();
+    const base = this.chapters[def.theme - 1];
+    const ch = {
+      id: 100 + def.theme, title: def.title || '', map: def.map, legend: def.legend || {}, objectives: [], cutscene: true,
+      theme: { ...base.theme, decorDensity: 0, furnishDensity: 0.07, decalDensity: 0.05, lampColor: def.lampColor || base.theme.lampColor, ...(def.themeOverride || {}) },
+    };
+    const prevChapter = this.chapter;
+    this.chapter = ch;
+    this.buildScene(ch);
+    const cs = (this.cutscene = new Cutscene(this, def));
+    await Promise.race([cs.voiceReady, new Promise((r) => setTimeout(r, 4000))]);
+    this.renderer.compile(this.scene, this.camera);
+    this.ui.show('hud', true);
+    document.getElementById('hud').classList.add('cinematic');
+    document.getElementById('letterbox').classList.add('on');
+    const title = document.getElementById('cstitle'); title.textContent = def.title || ''; title.classList.add('on');
+    setTimeout(() => title.classList.remove('on'), 4500);
+    document.getElementById('csskip').classList.remove('hidden');
+    this.audio.startAmbience(ch.theme.music || {});
+    this.state = 'cutscene';
+    this.ui.fade(0, 1.4);
+    await cs.done;
+    this.state = 'loading';
+    cs.dispose();
+    this.cutscene = null;
+    document.getElementById('hud').classList.remove('cinematic');
+    document.getElementById('letterbox').classList.remove('on');
+    document.getElementById('csskip').classList.add('hidden');
+    title.classList.remove('on');
+    this.chapter = prevChapter;
+  }
+
   // ---------------------------------------------------------------- chapter end
   async completeChapter() {
     if (this.state !== 'playing') return;
@@ -737,7 +787,7 @@ export class Game {
     if (next < this.chapters.length) {
       this.save.unlocked = Math.max(this.save.unlocked, next + 1);
       this.persist();
-      this.startChapter(next, { keepInventory: false });
+      this.startChapterWithCutscene(next);
     }
   }
 
@@ -753,7 +803,7 @@ export class Game {
     const mins = Math.round(this.save.playTime / 60);
     const tapes = Object.keys(this.save.tapes).length;
     document.getElementById('endtitle').textContent = title;
-    document.getElementById('credits').textContent = `${text}\n\n— — —\n\nTotal play time: ${mins} min\nTapes recovered: ${tapes} / ${this.totalTapes}\nTimes caught: ${this.save.deaths}\nEndings seen: ${Object.keys(this.save.endings).length} / 2\n\nMERRYMOON AFTER HOURS\nAn original mascot horror story.\nAll characters, models, textures, music and sounds\nwere generated procedurally in code.\n\nThank you for playing.`;
+    document.getElementById('credits').textContent = `${text}\n\n— — —\n\nTotal play time: ${mins} min\nTapes recovered: ${tapes} / ${this.totalTapes}\nTimes caught: ${this.save.deaths}\nEndings seen: ${Object.keys(this.save.endings).length} / 2\n\nMERRYMOON AFTER HOURS\nAn original mascot horror story.\nAll characters, models, textures, music and sounds\nwere generated procedurally in code.\nVoices synthesized with Piper TTS (LibriTTS-R voice, CC BY 4.0).\n\nThank you for playing.`;
     this.ui.fade(0, 2);
     this.ui.show('ending', true);
   }
@@ -785,8 +835,10 @@ export class Game {
     if (this.state === 'menu' && this.menuScene) this.updateMenuScene(dt);
     else if (this.state === 'playing') this.update(dt);
     else if (this.state === 'jumpscare') { this.updateJumpscare(dt); this.updateEnemiesVisual(dt); }
+    else if (this.state === 'cutscene' && this.cutscene) this.cutscene.update(dt);
     else if (this.state === 'paused' && this.ui.modal) this.modalInput();
     if (this.touchUI) this.touchUI.update();
+    this.tapedeck.update();
     this.shake = Math.max(0, this.shake - dt * 1.5);
     this.hurt = Math.max(0, this.hurt - dt * 0.8);
     this.fx.uniforms.time.value = this.time;
@@ -948,9 +1000,17 @@ export class Game {
         if (this.chasers.size || this.ui.subQueue.length || this.ui.subTimer > 0) this.paTimer = 8;
         else {
           this.paTimer = 80 + Math.random() * 70;
-          const line = pa[this.paIdx++ % pa.length];
+          const i = this.paIdx++ % pa.length, line = pa[i], vid = `pa:${this.chapter.id}:${i}`;
           this.audio.tone(784, 0.6, 0.07, 'sine'); this.audio.tone(622, 0.9, 0.07, 'sine', null, null, 0.45);
-          this.later(1.3, () => this.say(line, 'PA', this.settings.voice && !line.startsWith('[') ? { pitch: 0.7, rate: 0.85 } : null));
+          const recorded = this.settings.voice !== false && !this.tapedeck.cur && this.tapedeck.voice.has(vid);
+          if (recorded) this.tapedeck.voice.buffer(vid);
+          this.later(1.3, () => {
+            if (recorded) {
+              const info = this.tapedeck.voice.info(vid);
+              this.tapedeck.voice.play(vid, { vol: 0.9 });
+              this.ui.say(line, 'PA', info ? info.dur + 0.4 : null);
+            } else this.say(line, 'PA', this.settings.voice && !line.startsWith('[') ? { pitch: 0.7, rate: 0.85 } : null);
+          });
         }
       }
     }
@@ -966,7 +1026,7 @@ export class Game {
     for (const j of this.save.journal) {
       const b = document.createElement('button');
       b.innerHTML = `${j.kind === 'tape' ? '📼' : '📄'} ${j.title}<small>Chapter ${j.ch}</small>`;
-      b.onclick = () => { this.ui.openNote(j.title, j.text, j.kind); this.journalNote = true; };
+      b.onclick = () => { if (j.kind === 'tape') { this.openTape(j.ch, j.title, j.text, null, true); return; } this.ui.openNote(j.title, j.text, j.kind); this.journalNote = true; };
       grid.appendChild(b);
     }
     this.ui.show('pause', false);
