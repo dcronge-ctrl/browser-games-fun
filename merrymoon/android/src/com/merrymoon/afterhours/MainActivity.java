@@ -28,6 +28,8 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);            // save games (localStorage)
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(true);
+        // The layout is sized for the screen; don't let the system font-size setting blow text out of its boxes.
+        s.setTextZoom(100);
         // Lets the page switch on its touch controls and phone-friendly defaults.
         s.setUserAgentString(s.getUserAgentString() + " MerrymoonAndroid/1.0");
         web.setWebChromeClient(new WebChromeClient());

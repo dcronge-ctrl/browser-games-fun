@@ -41,14 +41,14 @@ export class VoiceBank {
     let head = src;
     if (tape) {
       // wow (slow pitch drift) + flutter (fast wobble) on the playback rate
-      for (const [f, d] of [[0.55, 0.006], [7.3, 0.0025]]) {
+      for (const [f, d] of [[0.55, 0.003], [7.3, 0.001]]) {
         const o = ctx.createOscillator(); o.frequency.value = f;
         const g = ctx.createGain(); g.gain.value = d;
         o.connect(g); g.connect(src.playbackRate); o.start(t0); nodes.push(o, g);
       }
-      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 140;
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4800;
-      const peak = ctx.createBiquadFilter(); peak.type = 'peaking'; peak.frequency.value = 1800; peak.gain.value = 3;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 110;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
+      const peak = ctx.createBiquadFilter(); peak.type = 'peaking'; peak.frequency.value = 2500; peak.gain.value = 4;
       const ws = ctx.createWaveShaper(); ws.curve = softClip(); ws.oversample = '2x';
       head.connect(hp); hp.connect(peak); peak.connect(lp); lp.connect(ws); head = ws;
       nodes.push(hp, lp, peak, ws);
@@ -70,11 +70,13 @@ export class VoiceBank {
         if (bed) bed.stop();
         for (const n of nodes) { try { n.disconnect(); } catch (e) { /* ignore */ } }
         this.active.delete(h);
+        a.duck(this.active.size > 0);
         resolve();
       },
     };
     src.onended = () => h.stop();
     this.active.add(h);
+    a.duck(true);
     return h;
   }
 
@@ -83,14 +85,14 @@ export class VoiceBank {
     const a = this.audio, ctx = a.ctx;
     const n = a.noiseSrc(); n.loop = true;
     const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3500;
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.03, t0 + 0.15);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.018, t0 + 0.15);
     n.connect(hp); hp.connect(g); g.connect(a.master);
     const hum = ctx.createOscillator(); hum.frequency.value = 50; hum.type = 'triangle';
     const hg = ctx.createGain(); hg.gain.value = 0.006;
     hum.connect(hg); hg.connect(a.master);
     n.start(t0); hum.start(t0);
     const end = t0 + dur;
-    g.gain.setValueAtTime(0.03, end - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, end);
+    g.gain.setValueAtTime(0.018, end - 0.2); g.gain.exponentialRampToValueAtTime(0.0001, end);
     n.stop(end + 0.05); hum.stop(end + 0.05);
     return { stop: () => { try { n.stop(); hum.stop(); } catch (e) { /* ignore */ } } };
   }

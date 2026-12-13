@@ -23,6 +23,22 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.3.2 (phone fixes)
+
+- **Phone layout:** the HUD, captions, menus, notes, settings, keypad, the final choice and the
+  tape deck are all laid out for phone landscape (about 360–430 px tall). Captions sit between
+  the move stick and the action buttons. In cutscenes they sit above the letterbox bars; before,
+  they slipped underneath them.
+- **Android:** the app now ignores the phone's system font-size setting, which could blow text
+  out of its boxes.
+- **Tape captions:** the deck has a large live caption showing who is speaking and what they're
+  saying, next to the scrolling transcript. On phones the deck and transcript sit side by side.
+- **Clearer tape voices:** group lines (the children) now have one lead voice, with the others
+  time-aligned quietly underneath instead of three voices talking over each other. The tape
+  effect is gentler: less wobble, less hiss, more presence. Music and ambience duck while any
+  recorded voice plays.
+- The background-tape indicator says "tap to stop" on touch screens.
+
 ## What's new in 1.3.1
 
 - Voiced captions (cutscenes, background tapes, PA) now appear in sync with the voice. Before,
@@ -83,7 +99,7 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.3.1.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.3.2.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.

@@ -32,19 +32,62 @@ const CSS = `
   body.touch #bars { left: 50%; bottom: auto; top: 12px; width: 160px; transform: translateX(-50%); }
   body.touch .screen { overflow-y: auto; }
   body.touch #tapes { top: 66px; right: 18px; }
-  body.touch #subtitle { width: 52%; left: 46%; }
-  body.touch .screen button { min-width: 220px; }
+  body.touch #subtitle { width: 48vw; left: 47%; }
+  body.touch .tapestop { font-size: 0; }
+  body.touch .tapestop::after { content: '■ tap to stop'; font-size: 11px; }
+  body.touch #inventory { bottom: auto; top: 92px; right: 16px; }
+  body.touch #prompt { white-space: normal; max-width: 56vw; text-align: center; }
+  /* phone landscape (the Android app lives here): everything must fit ~360-430px of height and
+     stay clear of the stick (bottom-left) and the buttons (bottom-right) */
   @media (max-height: 520px) {
-    .screen { justify-content: flex-start !important; padding: 10px 0 20px; }
-    .screen h1 { font-size: 44px !important; }
-    .screen h2 { margin: 2px 0 10px !important; font-size: 14px; }
-    .screen button { padding: 8px 20px !important; font-size: 15px !important; margin: 3px !important; }
-    .panel { max-height: none !important; padding: 12px 16px !important; }
-    #note .paper { font-size: 14px !important; padding: 16px 20px !important; }
-    #objective { font-size: 13px !important; max-width: 46vw !important; left: 12px !important; top: 10px !important; }
-    #subtitle { font-size: 14px !important; bottom: 18px !important; width: 50% !important; }
-    #prompt { font-size: 15px !important; }
-    #toast { font-size: 13px !important; }
+    .screen { justify-content: flex-start !important; padding: 10px max(12px, env(safe-area-inset-right)) 20px max(12px, env(safe-area-inset-left)); }
+    .screen > * { flex-shrink: 0; }
+    .screen h1 { font-size: 40px !important; }
+    .screen h2 { margin: 2px 0 8px !important; font-size: 13px; }
+    .screen button { padding: 7px 18px !important; font-size: 14px !important; margin: 3px !important; }
+    .panel { max-height: none !important; padding: 10px 16px !important; font-size: 14px; }
+    .panel label { margin: 6px 0 !important; }
+    .panel input[type=range] { width: 160px !important; }
+    .panel select { max-width: 46vw; }
+    #note .paper { font-size: 13px !important; line-height: 1.5 !important; padding: 14px 18px !important; max-height: 90vh !important; width: min(620px, 88%) !important; }
+    #notetitle { font-size: 17px !important; margin-bottom: 8px !important; }
+    #objective { font-size: 12px !important; line-height: 1.3 !important; max-width: 34vw !important; left: max(12px, env(safe-area-inset-left)) !important; top: 8px !important; }
+    #objective .obj-label { font-size: 9px !important; }
+    #objective .small { font-size: 11px; }
+    body.touch #bars { top: 6px; width: 120px; }
+    .barlabel { font-size: 9px !important; margin-top: 4px !important; }
+    #tapeind { top: 44px !important; font-size: 11px !important; padding: 3px 10px !important; max-width: 40vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #tapes { font-size: 11px !important; top: 64px !important; }
+    #subtitle { font-size: 13px !important; line-height: 1.3 !important; bottom: max(8px, env(safe-area-inset-bottom)) !important; padding: 4px 10px !important; }
+    #hud.cinematic #subtitle { bottom: calc(11vh + 6px) !important; width: 84vw !important; left: 50% !important; font-size: 14px !important; }
+    #prompt { font-size: 14px !important; top: 58% !important; }
+    #toast { font-size: 12px !important; top: 24% !important; max-width: 60vw; text-align: center; }
+    #detect { font-size: 24px !important; }
+    #tc-num { font-size: 11px !important; letter-spacing: 5px !important; }
+    #tc-title { font-size: 42px !important; }
+    #tc-sub { font-size: 12px !important; }
+    #cstitle { font-size: 11px !important; top: calc(5.5vh - 7px) !important; }
+    #csskip { bottom: calc(5.5vh - 13px) !important; padding: 4px 10px !important; }
+    #keypad .pad { padding: 10px !important; width: 230px !important; }
+    #kpdisplay { font-size: 24px !important; padding: 4px !important; margin-bottom: 6px !important; }
+    #kpkeys { gap: 5px !important; }
+    #kpkeys button { font-size: 17px !important; padding: 6px 0 !important; }
+    #choicetitle { font-size: 30px !important; }
+    #choicetext { font-size: 13px; line-height: 1.45 !important; margin-bottom: 8px !important; }
+    #credits { font-size: 13px; line-height: 1.5 !important; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) !important; }
+    .grid button { padding: 6px 10px !important; font-size: 13px !important; }
+    /* cassette deck: deck and transcript side by side, cassette scaled down */
+    #tapedeck .deckwrap { width: 96vw !important; height: 92vh; max-height: 92vh !important; gap: 10px !important; flex-direction: row !important; }
+    #tapedeck .deck { flex: 0 0 200px !important; padding: 10px !important; gap: 8px !important; justify-content: center; }
+    #tapedeck .cassette { height: 150px !important; width: 166.7%; transform: scale(.6); transform-origin: top left; margin-bottom: -60px; }
+    #tapedeck .lcd { font-size: 15px !important; padding: 5px 8px !important; }
+    #tapedeck .btns { flex-direction: column; gap: 5px !important; }
+    #tapedeck .btns button { font-size: 12px !important; padding: 8px 4px !important; }
+    #tdnow { font-size: 15px !important; padding: 8px 12px !important; min-height: 4.6em !important; }
+    #tdnow .who { font-size: 10px !important; }
+    #tapedeck .transcript { font-size: 12px !important; line-height: 1.45 !important; padding: 8px 12px !important; }
+    #tapedeck .transcript p { margin-bottom: 6px !important; }
   }
 `;
 

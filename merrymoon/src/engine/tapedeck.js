@@ -29,6 +29,7 @@ export class TapeDeck {
     this.lastFromJournal = fromJournal;
     this.buildTranscript(info, text);
     $('tdlabel').textContent = title;
+    this.setNow(null);
     $('tdtime').textContent = `0:00 / ${fmt(info.dur)}`;
     this.open();
     g.audio.thud(null, 0.25); g.audio.click();
@@ -93,6 +94,14 @@ export class TapeDeck {
     h.ended.then(() => { if (this.cur === c && !c.paused && c.handle === h && h.time >= c.info.dur - 0.3) this.finish(); });
   }
 
+  // the big live caption in the deck
+  setNow(s) {
+    const el = $('tdnow');
+    el.classList.toggle('cue', !!s && !s.who);
+    el.querySelector('.who').textContent = s && s.who ? s.who : '';
+    el.querySelector('.txt').textContent = s ? s.text : '…';
+  }
+
   caption(s, time) {
     const ui = this.game.ui;
     ui.sayNow(s.text, s.who, time);
@@ -114,6 +123,7 @@ export class TapeDeck {
     this.game.audio.click();
     $('tapeind').classList.add('hidden');
     $('tdpause').textContent = '❚❚ PAUSE';
+    this.setNow({ who: '', text: '[End of tape]' });
     if (this.isOpen) { $('tdtime').textContent = 'END OF TAPE'; document.querySelector('#tapedeck .deck').classList.remove('spinning'); }
   }
 
@@ -139,6 +149,7 @@ export class TapeDeck {
       const el = this.lines[k];
       if (el) { el.classList.add('now'); if (this.isOpen) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       const s = segs[k];
+      this.setNow(s);
       if (!this.isOpen && s.who) this.caption(s, Math.max(1.5, s.t1 - s.t0 + 0.2));
     }
   }

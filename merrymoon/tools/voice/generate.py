@@ -59,7 +59,7 @@ rng = np.random.default_rng(7)
 
 def tts(text, who):
     spk, ls, fx = CAST.get(who, CAST['RILEY'])
-    key = hashlib.sha1(json.dumps([text, who, spk, ls, fx]).encode()).hexdigest()
+    key = hashlib.sha1(json.dumps([text, who, spk, ls, fx] + (['grp2'] if isinstance(spk, list) else [])).encode()).hexdigest()
     path = os.path.join(cache, key + '.npy')
     if os.path.exists(path):
         return np.load(path)
@@ -69,13 +69,30 @@ def tts(text, who):
         cfg = SynthesisConfig(speaker_id=s, length_scale=ls * (1 + i * 0.04), noise_scale=0.667, noise_w_scale=0.8)
         a = np.concatenate([c.audio_float_array for c in voice.synthesize(text, syn_config=cfg)])
         layers.append(a)
-    n = max(len(a) for a in layers)
-    mix = sum(np.pad(a, (0, n - len(a))) for a in layers) / len(layers)
+    if len(layers) == 1:
+        mix = layers[0]
+    else:
+        # group voices: one clear lead; the others are time-stretched onto the lead's timing and sit
+        # quietly underneath, so it reads as a crowd without the words smearing into each other
+        lead = trim(layers[0]); n = len(lead)
+        mix = lead.copy()
+        for a in layers[1:]:
+            a = trim(a)
+            r = min(2.0, max(0.5, len(a) / n))
+            a = ffmpeg_fx(a, f'atempo={r:.4f}')
+            a = np.pad(a, (0, max(0, n - len(a))))[:n]
+            mix += a * 0.28
+    n = len(mix)
     if fx:
         mix = ffmpeg_fx(mix, fx)
     mix = mix / max(1e-6, np.abs(mix).max()) * 0.85
     np.save(path, mix)
     return mix
+
+
+def trim(a, thr=0.01):
+    idx = np.nonzero(np.abs(a) > thr)[0]
+    return a[max(0, idx[0] - 200):idx[-1] + 200] if len(idx) else a
 
 
 def ffmpeg_fx(a, fx):

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Merrymoon After Hours</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
@@ -89,14 +89,20 @@
   #tapedeck .lcd .rec { color: #f44; animation: blink 1s infinite; }
   #tapedeck .btns { display: flex; gap: 8px; } #tapedeck .btns button { flex: 1; min-width: 0; padding: 10px 4px; font-size: 13px; background: linear-gradient(#4a4844, #2c2a27); border: 1px solid #111; border-radius: 4px; color: #ddd; box-shadow: 0 3px 0 #111; }
   #tapedeck .btns button:active { transform: translateY(2px); box-shadow: 0 1px 0 #111; }
-  #tapedeck .transcript { flex: 1; background: #0d0f12; color: #9fbfa8; border: 2px solid #2a3a2e; border-radius: 6px; padding: 18px 24px; overflow-y: auto; font: 16px/1.6 'Special Elite', 'Courier New', monospace; }
+  #tapedeck .tdright { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+  /* live caption: the line being spoken right now, big and clear */
+  #tdnow { background: #050806; border: 2px solid #3a5a44; border-radius: 6px; padding: 12px 16px; min-height: 4.4em; font: 20px/1.4 Rubik, sans-serif; color: #f2fff4; text-shadow: 0 0 6px rgba(120,255,160,.3); display: flex; flex-direction: column; justify-content: center; }
+  #tdnow .who { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #ffcf70; margin-bottom: 2px; }
+  #tdnow .who:empty { display: none; }
+  #tdnow.cue .txt { font-style: italic; color: #8fb39a; font-size: .85em; }
+  #tapedeck .transcript { flex: 1; min-height: 0; background: #0d0f12; color: #9fbfa8; border: 2px solid #2a3a2e; border-radius: 6px; padding: 18px 24px; overflow-y: auto; font: 16px/1.6 'Special Elite', 'Courier New', monospace; }
   #tapedeck .transcript p { margin: 0 0 10px; opacity: .45; transition: opacity .3s, color .3s; }
   #tapedeck .transcript p.cue { font-style: italic; color: #6f8a77; }
   #tapedeck .transcript p.now { opacity: 1; color: #d8ffe0; text-shadow: 0 0 6px rgba(120,255,160,.45); }
   #tapedeck .transcript b { color: #ffcf70; font-weight: normal; }
   #tapeind { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 12; background: rgba(0,0,0,.6); color: #cfe; padding: 6px 14px; border-radius: 20px; font-size: 13px; letter-spacing: 1px; border: 1px solid #355; }
   #tapeind::before { content: '● '; color: #f44; animation: blink 1s infinite; }
-  @media (max-width: 760px) { #tapedeck .deckwrap { flex-direction: column; } #tapedeck .deck { flex: 0 0 auto; } #tapedeck .cassette { height: 150px; } #tapedeck .transcript { max-height: 30vh; } }
+  @media (max-width: 760px) and (min-height: 521px) { #tapedeck .deckwrap { flex-direction: column; } #tapedeck .deck { flex: 0 0 auto; } #tapedeck .cassette { height: 150px; } #tapedeck .transcript { max-height: 30vh; } }
   /* v1.3 cutscenes */
   #hud.cinematic > *:not(#subtitle) { display: none !important; }
   #hud.cinematic #subtitle { bottom: 13vh; }
@@ -265,10 +271,10 @@ setTimeout(function () { if (!window.__game) window.__mmFail('The game script di
   <div class="deck"><div class="cassette"><div class="lbl" id="tdlabel"></div><div class="window"><div class="reel" id="tdreelL"></div><div class="reel" id="tdreelR"></div></div><div class="side">A</div><div class="screws"></div></div>
   <div class="lcd"><span id="tdtime">0:00</span><span class="rec">▶ PLAY</span></div>
   <div class="btns"><button id="tdpause">❚❚ PAUSE</button><button id="tdstop">■ STOP</button><button id="tdclose">KEEP LISTENING ⤶</button></div>
-  <div class="hint" style="margin-top:0">[E] / [Esc] keep listening while you explore · [T] stop tape</div></div>
-  <div class="transcript" id="tdtext"></div>
+  <div class="hint desktoponly" style="margin-top:0">[E] / [Esc] keep listening while you explore · [T] stop tape</div></div>
+  <div class="tdright"><div id="tdnow"><span class="who"></span><span class="txt"></span></div><div class="transcript" id="tdtext"></div></div>
 </div></div>
-<div id="tapeind" class="hidden"><span id="tapeindtitle"></span> &nbsp;·&nbsp; [T] stop</div>
+<div id="tapeind" class="hidden"><span id="tapeindtitle"></span> &nbsp;·&nbsp; <span class="tapestop">[T] stop</span></div>
 <div id="letterbox"></div><div id="cstitle"></div><button id="csskip" class="hidden">SKIP ▸▸ [Space]</button>
 
 <!-- GAME_BUNDLE -->
