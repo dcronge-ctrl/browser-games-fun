@@ -1,6 +1,11 @@
 package com.merrymoon.afterhours;
 
 import android.app.Activity;
+import android.content.Context;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.webkit.JavascriptInterface;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -32,6 +37,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         // Lets the page switch on its touch controls and phone-friendly defaults.
         s.setUserAgentString(s.getUserAgentString() + " MerrymoonAndroid/1.0");
+        web.addJavascriptInterface(new Haptics(), "MerrymoonApp");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -43,6 +49,24 @@ public class MainActivity extends Activity {
         hideSystemUi();
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** v1.5: phone vibration for jumpscares, chases and pickups. Pattern is "on,off,on,..." in ms. */
+    private class Haptics {
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public void vibrate(String pattern) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                String[] parts = pattern.split(",");
+                long[] t = new long[parts.length + 1];
+                t[0] = 0;
+                for (int i = 0; i < parts.length; i++) t[i + 1] = Math.max(0, Math.min(1000, Long.parseLong(parts[i].trim())));
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(t, -1));
+                else v.vibrate(t, -1);
+            } catch (Exception e) { /* ignore bad input */ }
+        }
     }
 
     @SuppressWarnings("deprecation")

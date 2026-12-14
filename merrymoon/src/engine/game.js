@@ -25,6 +25,8 @@ import { Cutscene } from './cutscene.js';
 import { Jumpscare } from './jumpscare.js';
 import { CUTSCENES } from '../chapters/cutscenes.js';
 import { clamp, damp } from './util.js';
+import { ExploreMap } from './map.js';
+import { buildToy, toyCount, toyCountAll, TOY_TOTAL, TOYS } from './collectibles.js';
 
 // Per-quality budgets. Ultra: 4K textures, supersampled render (up to 3840px wide), ambient occlusion,
 // SMAA, shadow-casting ceiling lights and more dynamic lights.
@@ -70,8 +72,8 @@ const FXShader = {
 export class Game {
   constructor(chapters) {
     this.chapters = chapters;
-    this.settings = Object.assign({ sens: 1, vol: 0.8, music: 0.7, bright: 1.15, quality: isTouchDevice() ? 'medium' : 'high', difficulty: 'normal', voice: true, invert: false }, safeParse(store.get(SET_KEY)));
-    this.save = Object.assign({ unlocked: 1, current: 0, tapes: {}, journal: [], deaths: 0, playTime: 0, endings: {} }, safeParse(store.get(SAVE_KEY)));
+    this.settings = Object.assign({ sens: 1, vol: 0.8, music: 0.7, bright: 1.15, quality: isTouchDevice() ? 'medium' : 'high', difficulty: 'normal', voice: true, invert: false, vibrate: true }, safeParse(store.get(SET_KEY)));
+    this.save = Object.assign({ unlocked: 1, current: 0, tapes: {}, journal: [], deaths: 0, playTime: 0, endings: {}, toys: {} }, safeParse(store.get(SAVE_KEY)));
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }));
     r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     r.setSize(innerWidth, innerHeight);
@@ -91,6 +93,7 @@ export class Game {
     this.ui = new UI(this);
     this.tapedeck = new TapeDeck(this);
     this.player = new Player(this);
+    this.map = new ExploreMap(this);
     this.lightPool = [];
     this.hemi = new THREE.HemisphereLight('#8090b0', '#201810', 0.12);
     this.moon = new THREE.DirectionalLight('#8fa6ff', 0);
@@ -202,7 +205,7 @@ export class Game {
     this.state = 'loading';
     this.input.unlock();
     await this.ui.fade(1, 0.6);
-    for (const id of ['menu', 'chapters', 'pause', 'death', 'ending', 'settings', 'controls', 'journal']) this.ui.show(id, false);
+    for (const id of ['menu', 'chapters', 'pause', 'death', 'ending', 'settings', 'controls', 'journal', 'mapscreen', 'extras']) this.ui.show(id, false);
     this.ui.show('loading', true);
     await new Promise((r) => setTimeout(r, 30));
     this.clearWorld();
@@ -271,6 +274,7 @@ export class Game {
     this.player.battery = Math.max(this.player.battery, ch.startBattery ?? 1);
     this.player.flashOn = true;
     this.checkpoint = { x: c.x, z: c.z, yaw: ch.spawnYaw || 0 };
+    this.map.reset(level);
     this.objIdx = 0;
     if (ch.setup) ch.setup(this);
     mergeStaticEntities(this); // v1.4: fewer draw calls for static scenery
@@ -340,6 +344,9 @@ export class Game {
       case 'item': ({ obj } = makeProp(def.prop || 'fuse', def.propOpts || {})); break;
       case 'note': ({ obj } = makeProp(def.prop || 'note')); break;
       case 'tape': ({ obj } = makeProp('tape')); break;
+      case 'toy':
+        if (this.save.toys[def.toyId]) return null; // already found (any playthrough)
+        obj = buildToy(def.kind, def.color); break;
       case 'prop': case 'use': case 'keypad': {
         ({ obj, solid } = makeProp(def.type === 'keypad' ? 'keypad' : def.prop, def.opts || {}, lvl.rnd));
         break;
@@ -352,7 +359,7 @@ export class Game {
       ? wallMount(obj, solid ? solid[1] : 0.1, faceIdx) : false;
     if (!mounted && def.yaw != null) obj.rotation.y = def.yaw;
     if (!mounted && def.yaw == null && ent.type === 'use' && faceIdx != null) obj.rotation.y = [Math.PI, -Math.PI / 2, 0, Math.PI / 2][faceIdx];
-    const pickup = ['battery', 'item', 'note', 'tape'].includes(def.type);
+    const pickup = ['battery', 'item', 'note', 'tape', 'toy'].includes(def.type);
     if (def.table || (pickup && def.table !== false && def.type !== 'note' && lvl.rnd() < 0.55)) {
       const t = makeProp('crate', { size: 0.75 }).obj;
       t.position.set(center.x, 0, center.z); t.rotation.y = lvl.rnd() * 6;
@@ -376,7 +383,7 @@ export class Game {
     if (pickup) {
       ent.pickup = true;
       ent.baseY = obj.position.y;
-      const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkleTex(), color: def.type === 'tape' ? '#ff6060' : def.type === 'note' ? '#fff4d0' : '#ffe080', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 }));
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkleTex(), color: def.type === 'tape' ? '#ff6060' : def.type === 'note' ? '#fff4d0' : def.type === 'toy' ? '#ff9ad8' : '#ffe080', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 }));
       spr.scale.setScalar(0.45); spr.position.y = 0.25; obj.add(spr); ent.sparkle = spr;
     }
     if (def.type !== 'prop' || def.interact) { ent.interact = true; this.markInteract(ent, obj); }
@@ -451,7 +458,7 @@ export class Game {
     d.swing = d.alongX ? (fromPos.z < c.z ? -1 : 1) : (fromPos.x < c.x ? 1 : -1);
     if (d.style === 'shutter') { this.audio.metalClank(c, 0.4); this.audio.burst(c, 400, 2.0, 0.3, 'lowpass'); }
     else this.audio.door(c, slam);
-    if (slam) this.emitNoise(c, 8, 'door');
+    if (slam) { this.emitNoise(c, 8, 'door'); if (fromPos && Math.hypot(fromPos.x - c.x, fromPos.z - c.z) < 14) this.vibrate(70); }
   }
   closeDoor(d) { if (!d.open) return; d.open = false; this.audio.door(d.center, false); }
   unlockDoor(id, open = false) {
@@ -476,7 +483,7 @@ export class Game {
 
   onChaseStart(en) {
     en.chasing = true;
-    if (!this.chasers.size) { this.audio.stinger(0.5); this.audio.setChase(true); this.shake = 0.4; }
+    if (!this.chasers.size) { this.audio.stinger(0.5); this.audio.setChase(true); this.shake = 0.4; this.vibrate([60, 90, 60]); }
     this.chasers.add(en);
   }
   onChaseEnd(en) {
@@ -536,6 +543,7 @@ export class Game {
       case 'item': return { text: `<kbd>E</kbd>Take ${def.name || this.itemName(def.item)}` };
       case 'note': return { text: `<kbd>E</kbd>Read “${def.title}”` };
       case 'tape': return { text: `<kbd>E</kbd>Play tape “${def.title}”` };
+      case 'toy': return { text: `<kbd>E</kbd>Pick up lost toy “${def.name}”` };
       case 'decal': return { text: `<kbd>E</kbd>Read` };
       case 'keypad': return { text: def.done ? 'Unlocked' : '<kbd>E</kbd>Use keypad', disabled: !!def.done };
       case 'use': case 'prop': {
@@ -596,6 +604,15 @@ export class Game {
         break;
       case 'tape':
         a.pickup(); this.playTape(def, e); this.removeEnt(e); break;
+      case 'toy': {
+        this.save.toys[def.toyId] = true; this.persist();
+        a.pickup(); a.squeak(null, 0.1); this.later(0.16, () => this.audio.squeak(null, 0.08));
+        this.vibrate([20, 40, 20]);
+        const n = toyCount(this.save, this.chapter.id), tot = (TOYS[this.chapter.id] || []).length;
+        this.ui.toast(`Lost Toy ${n}/${tot}: ${def.name}`, 5, def.tag);
+        this.removeEnt(e);
+        break;
+      }
       case 'keypad':
         this.ui.openKeypad((v) => {
           if (v === String(def.code)) { def.done = true; if (def.door) this.unlockDoor(def.door, true); if (def.onSuccess) def.onSuccess(this, e); return true; }
@@ -685,6 +702,7 @@ export class Game {
     if (this.state !== 'playing' || this.flags.godMode || this.exiting) return;
     this.state = 'jumpscare';
     this.save.deaths++; this.persist();
+    this.vibrate([250, 60, 400]);
     const p = this.player;
     if (p.hidden) { p.hidden = null; this.ui.show('hideoverlay', false); }
     this.ui.prompt(null);
@@ -756,7 +774,7 @@ export class Game {
     this.state = 'loading';
     this.input.unlock();
     await this.ui.fade(1, 0.6);
-    for (const id of ['menu', 'chapters', 'pause', 'death', 'ending', 'settings', 'controls', 'journal']) this.ui.show(id, false);
+    for (const id of ['menu', 'chapters', 'pause', 'death', 'ending', 'settings', 'controls', 'journal', 'mapscreen', 'extras']) this.ui.show(id, false);
     this.clearWorld();
     const base = this.chapters[def.theme - 1];
     const ch = {
@@ -816,7 +834,7 @@ export class Game {
     const mins = Math.round(this.save.playTime / 60);
     const tapes = Object.keys(this.save.tapes).length;
     document.getElementById('endtitle').textContent = title;
-    document.getElementById('credits').textContent = `${text}\n\n— — —\n\nTotal play time: ${mins} min\nTapes recovered: ${tapes} / ${this.totalTapes}\nTimes caught: ${this.save.deaths}\nEndings seen: ${Object.keys(this.save.endings).length} / 2\n\nMERRYMOON AFTER HOURS\nAn original mascot horror story.\nAll characters, models, textures, music and sounds\nwere generated procedurally in code.\nVoices synthesized with Piper TTS (LibriTTS-R voice, CC BY 4.0).\n\nThank you for playing.`;
+    document.getElementById('credits').textContent = `${text}\n\n— — —\n\nTotal play time: ${mins} min\nTapes recovered: ${tapes} / ${this.totalTapes}\nLost Toys found: ${toyCountAll(this.save)} / ${TOY_TOTAL}\nTimes caught: ${this.save.deaths}\nEndings seen: ${Object.keys(this.save.endings).length} / 2\n\nMERRYMOON AFTER HOURS\nAn original mascot horror story.\nAll characters, models, textures, music and sounds\nwere generated procedurally in code.\nVoices synthesized with Piper TTS (LibriTTS-R voice, CC BY 4.0).\n\nThank you for playing.`;
     this.ui.fade(0, 2);
     this.ui.show('ending', true);
   }
@@ -830,6 +848,7 @@ export class Game {
     if (this.state !== 'playing') return;
     this.setPaused(true);
     document.getElementById('pausechapter').textContent = `Chapter ${this.chapter.id}: ${this.chapter.title}`;
+    document.getElementById('pausestats').textContent = this.statLine();
     this.ui.show('pause', true);
     this.audio.ctx && this.audio.ctx.suspend();
   }
@@ -879,6 +898,7 @@ export class Game {
     for (let k = this.timers.length - 1; k >= 0; k--) { const t = this.timers[k]; t.t -= dt; if (t.t <= 0) { this.timers.splice(k, 1); t.fn(this); } }
     if (this.state !== 'playing') return;
     if (i.hit('KeyJ')) { this.openJournal(true); return; }
+    if (i.hit('KeyM')) { this.openMap(true); return; }
     p.update(dt, i);
     this.level.updateDoors(dt);
     for (const e of this.enemies) e.update(dt);
@@ -945,6 +965,7 @@ export class Game {
       } else this.ui.prompt(null);
     }
     this.checkObjectives();
+    this.map.update(dt);
     this.updateLights(dt);
     if (this.dust && this.dust.visible) {
       const P = this.dust.geometry.attributes.position, arr = P.array, px = this.player.pos.x, pz = this.player.pos.z, t = this.time;
@@ -1037,6 +1058,31 @@ export class Game {
     tickProps(dt);
   }
 
+  // ---------------------------------------------------------------- v1.5: haptics, map, stats
+  // Short buzzes on phones (Android app / mobile browsers). Off on desktop and when disabled.
+  vibrate(pattern) {
+    if (!this.settings.vibrate || !this.touchUI) return;
+    try {
+      const app = window.MerrymoonApp; // native bridge in the Android app
+      if (app && app.vibrate) app.vibrate(String([].concat(pattern)));
+      else if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (e) { /* not allowed here */ }
+  }
+
+  statLine() {
+    const id = this.chapter && this.chapter.id, tot = (TOYS[id] || []).length;
+    const pct = Math.round(this.map.explored() * 100);
+    return `Explored ${pct}%` + (tot ? `  ·  Lost Toys ${toyCount(this.save, id)}/${tot} here, ${toyCountAll(this.save)}/${TOY_TOTAL} total` : '');
+  }
+
+  openMap(fromGame) {
+    if (fromGame) { if (this.state !== 'playing') return; this.setPaused(true); this.mapFromGame = true; this.audio.ctx && this.audio.ctx.suspend(); }
+    this.ui.show('pause', false);
+    this.ui.show('mapscreen', true);
+    document.getElementById('mapinfo').textContent = `Chapter ${this.chapter.id}: ${this.chapter.title}  ·  ${this.statLine()}`;
+    requestAnimationFrame(() => this.map.draw(document.getElementById('mapcanvas')));
+  }
+
   // ---------------------------------------------------------------- menus
   openJournal(fromGame) {
     if (fromGame) { this.setPaused(true); this.journalFromGame = true; }
@@ -1072,12 +1118,47 @@ export class Game {
     s.add(new THREE.HemisphereLight('#304060', '#100808', 0.15));
     this.camera.position.set(0, 1.7, 1.5); this.camera.rotation.set(0, 0, 0);
     this.camera.lookAt(0.4, 1.9, -4);
-    this.menuScene = { sunny, spot, rim, doll };
+    this.menuScene = { sunny, spot, rim, doll, roots: [sunny.root, doll.root, chomp.root], galCache: new Map(), gal: null };
     sunny.eyes.forEach((e) => { e.irisMat.emissiveIntensity = 0.0; });
   }
+  // v1.5 Extras gallery: one mascot on a slow turntable where the menu trio usually stands.
+  showGallery(kind) {
+    const m = this.menuScene;
+    if (!m) return;
+    if (m.gal) m.gal.root.visible = false;
+    for (const r of m.roots) r.visible = !kind;
+    if (!kind) { m.gal = null; this.camera.position.set(0, 1.7, 1.5); this.camera.lookAt(0.4, 1.9, -4); return; }
+    let g = m.galCache.get(kind);
+    if (!g) {
+      g = buildMascot(kind);
+      g.root.position.set(0.6, 0, -4);
+      this.scene.add(g.root);
+      g.root.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(g.root);
+      g.h = Math.max(0.8, box.max.y);
+      m.galCache.set(kind, g);
+    }
+    g.root.visible = true;
+    g.root.rotation.y = -0.4;
+    m.gal = g;
+  }
+
   updateMenuScene(dt) {
     const m = this.menuScene;
     const t = this.time;
+    if (m.gal) {
+      const g = m.gal;
+      g.root.rotation.y += dt * 0.45;
+      try { g.animate && g.animate(dt, t, 0, 'idle'); } catch (e) { /* static pose is fine */ }
+      m.spot.intensity = 70;
+      const h = g.h, dist = (h * 0.62) / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) + 0.9;
+      // put the mascot about two-thirds across the screen, clear of the info card on the left
+      const aspect = this.camera.aspect, tanH = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * aspect;
+      const shift = aspect > 1.2 ? dist * tanH * 0.36 : 0;
+      this.camera.position.set(0.6, h * 0.55, -4 + dist);
+      this.camera.lookAt(0.6 - shift, h * 0.5, -4);
+      return;
+    }
     m.spot.intensity = Math.random() < 0.03 ? 5 : 60;
     m.sunny.rig.head.rotation.y = Math.sin(t * 0.2) * 0.15;
     m.sunny.rig.head.rotation.z = Math.sin(t * 0.33) * 0.12;

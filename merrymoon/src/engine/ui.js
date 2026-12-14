@@ -29,7 +29,11 @@ export class UI {
     else ring.style.opacity = 0;
   }
 
-  toast(text, time = 3) { const el = $('toast'); el.textContent = text; el.style.opacity = 1; this.toastTimer = time; }
+  toast(text, time = 3, sub = '') {
+    const el = $('toast'); el.textContent = text;
+    if (sub) { const sm = document.createElement('div'); sm.className = 'toastsub'; sm.textContent = sub; el.appendChild(sm); }
+    el.style.opacity = 1; this.toastTimer = time;
+  }
 
   say(text, speaker = '', time = null, voice = null) {
     this.subQueue.push({ text, speaker, time: time || Math.max(2.5, text.length * 0.065), voice });

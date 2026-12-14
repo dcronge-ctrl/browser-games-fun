@@ -2,6 +2,7 @@
 import { Game } from './engine/game.js';
 import { CUTSCENES } from './chapters/cutscenes.js';
 import { CHAPTERS } from './chapters/index.js';
+import { GALLERY, isUnlocked, renderToyShelf, renderStats } from './engine/extras.js';
 
 const $ = (id) => document.getElementById(id);
 let game;
@@ -14,7 +15,7 @@ try {
 window.__game = game; // handy for debugging from the console
 
 function show(id) {
-  for (const s of ['menu', 'chapters', 'settings', 'controls', 'pause', 'journal']) $(s).classList.add('hidden');
+  for (const s of ['menu', 'chapters', 'settings', 'controls', 'pause', 'journal', 'mapscreen', 'extras']) $(s).classList.add('hidden');
   if (id) $(id).classList.remove('hidden');
 }
 let backTo = 'menu';
@@ -56,8 +57,38 @@ $('btn-chapters').onclick = () => {
 };
 $('btn-settings').onclick = () => { backTo = 'menu'; openSettings(); };
 $('btn-controls').onclick = () => { backTo = 'menu'; show('controls'); };
+
+// v1.5 Extras: gallery / toys / records
+let galIdx = 0;
+function galShow(i) {
+  galIdx = (i + GALLERY.length) % GALLERY.length;
+  const g = GALLERY[galIdx], open = isUnlocked(game.save, g);
+  $('galname').textContent = open ? g.name : '???';
+  $('galrole').textContent = open ? g.role : `Reach Chapter ${g.ch} to meet them.`;
+  $('galbio').textContent = open ? g.bio : '';
+  $('galtip').textContent = open ? `Field notes: ${g.tip}` : '';
+  $('galidx').textContent = `${galIdx + 1} / ${GALLERY.length}`;
+  game.showGallery(open ? g.kind : null);
+}
+function exTab(tab) {
+  document.querySelectorAll('#extras .tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  for (const t of ['gallery', 'toys', 'stats']) $('ex-' + t).classList.toggle('hidden', t !== tab);
+  $('extras').classList.toggle('gal', tab === 'gallery');
+  if (tab === 'gallery') galShow(galIdx); else game.showGallery(null);
+  if (tab === 'toys') renderToyShelf($('toyshelf'), game.save, CHAPTERS);
+  if (tab === 'stats') renderStats($('statlist'), game.save, game);
+}
+document.querySelectorAll('#extras .tabs button').forEach((b) => { b.onclick = () => exTab(b.dataset.tab); });
+$('gal-prev').onclick = () => galShow(galIdx - 1);
+$('gal-next').onclick = () => galShow(galIdx + 1);
+$('btn-extras').onclick = () => { backTo = 'menu'; show('extras'); exTab('gallery'); };
+
 document.querySelectorAll('[data-back]').forEach((b) => {
   b.onclick = () => {
+    if (!$('extras').classList.contains('hidden')) game.showGallery(null);
+    if (game.state === 'paused' && game.mapFromGame && !$('mapscreen').classList.contains('hidden')) {
+      game.mapFromGame = false; show(null); game.resume(); return;
+    }
     if (game.state === 'paused' && game.journalFromGame && $('journal').classList.contains('hidden') === false) {
       game.journalFromGame = false; show(null); game.resume(); return;
     }
@@ -68,7 +99,7 @@ document.querySelectorAll('[data-back]').forEach((b) => {
 function openSettings() {
   const s = game.settings;
   $('set-sens').value = s.sens; $('set-vol').value = s.vol; $('set-mus').value = s.music; $('set-bright').value = s.bright;
-  $('set-quality').value = s.quality; $('set-diff').value = s.difficulty; $('set-voice').checked = s.voice; $('set-invert').checked = s.invert;
+  $('set-quality').value = s.quality; $('set-diff').value = s.difficulty; $('set-voice').checked = s.voice; $('set-invert').checked = s.invert; $('set-vibrate').checked = s.vibrate !== false;
   show('settings');
 }
 const bindSetting = (id, key, parse = parseFloat, ev = 'input') => $(id).addEventListener(ev, (e) => {
@@ -78,10 +109,12 @@ const bindSetting = (id, key, parse = parseFloat, ev = 'input') => $(id).addEven
 bindSetting('set-sens', 'sens'); bindSetting('set-vol', 'vol'); bindSetting('set-mus', 'music'); bindSetting('set-bright', 'bright');
 bindSetting('set-quality', 'quality', String, 'change'); bindSetting('set-diff', 'difficulty', String, 'change');
 bindSetting('set-voice', 'voice', Boolean, 'change'); bindSetting('set-invert', 'invert', Boolean, 'change');
+bindSetting('set-vibrate', 'vibrate', Boolean, 'change');
 
 // pause menu
 $('btn-resume').onclick = () => { show(null); game.resume(); };
 $('btn-journal').onclick = () => { game.journalFromGame = false; backTo = 'pause'; game.openJournal(false); };
+$('btn-map').onclick = () => { game.mapFromGame = false; backTo = 'pause'; game.openMap(false); };
 $('btn-psettings').onclick = () => { backTo = 'pause'; openSettings(); };
 $('btn-restartch').onclick = () => { show(null); game.audio.ctx && game.audio.ctx.resume(); game.startChapter(game.chIndex); };
 $('btn-quit').onclick = () => { game.audio.ctx && game.audio.ctx.resume(); game.ui.fade(1, 0.4).then(enterMenu); };
@@ -95,6 +128,7 @@ $('note').addEventListener('click', () => {
   game.ui.closeNote();
 });
 addEventListener('keydown', (e) => {
+  if (!$('mapscreen').classList.contains('hidden') && (e.code === 'KeyM' || e.code === 'Escape')) { game.input.pressed.delete(e.code); $('mapscreen').querySelector('[data-back]').click(); return; }
   if (game.state === 'cutscene' && ['Space', 'Escape', 'Enter'].includes(e.code)) { game.cutscene && game.cutscene.skip(); return; }
   if (game.ui.modal === 'tape' && (e.code === 'Escape' || e.code === 'KeyE')) { game.tapedeck.close(); return; }
   if (e.code === 'KeyT' && game.tapedeck.cur && game.ui.modal !== 'keypad') game.tapedeck.stop();
@@ -116,6 +150,8 @@ const kp = $('kpkeys');
   kp.appendChild(b);
 });
 const close = document.createElement('button'); close.textContent = 'Close'; close.style.gridColumn = 'span 3'; close.onclick = () => game.ui.keypadPress('X'); kp.appendChild(close);
+
+addEventListener('resize', () => { if (!$('mapscreen').classList.contains('hidden')) game.map.draw($('mapcanvas')); });
 
 // clicking the canvas while playing re-locks the mouse
 game.renderer.domElement.addEventListener('click', () => { if (game.state === 'playing' && !game.input.locked) game.input.lock(); });
@@ -144,7 +180,7 @@ window.__mmBack = () => {
   if (game.ui.modal === 'note') { $('note').click(); return true; }
   if (game.state === 'playing') { game.openPause(); return true; }
   if (game.state === 'paused' && !$('pause').classList.contains('hidden')) { $('btn-resume').click(); return true; }
-  for (const id of ['chapters', 'settings', 'controls', 'journal']) {
+  for (const id of ['chapters', 'settings', 'controls', 'journal', 'mapscreen', 'extras']) {
     if (!$(id).classList.contains('hidden')) { const b = $(id).querySelector('[data-back]'); if (b) { b.click(); return true; } }
   }
   return false;

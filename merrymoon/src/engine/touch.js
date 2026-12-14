@@ -109,6 +109,7 @@ export class TouchControls {
       <div class="tbtn mid" data-k="ShiftLeft" style="right:calc(4% + 96px);bottom:6%">RUN</div>
       <div class="tbtn mid" data-k="KeyC" data-toggle="1" style="right:calc(4% + 10px);bottom:calc(12% + 96px)">CROUCH</div>
       <div class="tbtn mid" data-k="KeyF" style="right:calc(4% + 92px);bottom:calc(12% + 78px)">LIGHT</div>
+      <div class="tbtn small" data-k="KeyM" style="right:136px;top:12px">MAP</div>
       <div class="tbtn small" data-k="KeyJ" style="right:76px;top:12px">LOG</div>
       <div class="tbtn small" data-act="pause" style="right:16px;top:12px">II</div>`;
     document.body.appendChild(root);
@@ -136,7 +137,7 @@ export class TouchControls {
   }
 
   releaseAll() {
-    for (const k of ['KeyE', 'ShiftLeft', 'KeyF', 'KeyJ']) this.input.keys.delete(k);
+    for (const k of ['KeyE', 'ShiftLeft', 'KeyF', 'KeyJ', 'KeyM']) this.input.keys.delete(k);
     this.input.mouseDown = false;
     this.input.moveX = 0; this.input.moveY = 0;
     this.moveId = this.lookId = null;
@@ -205,6 +206,6 @@ export class TouchControls {
     this.btnTouches.set(id, btn);
     if (btn.dataset.toggle) { if (input.keys.has(k)) input.keys.delete(k); else input.keys.add(k); return; }
     input.keys.add(k); input.pressed.add(k); btn.classList.add('on');
-    if (navigator.vibrate) navigator.vibrate(8);
+    this.game.vibrate(8);
   }
 }

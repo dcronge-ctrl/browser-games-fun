@@ -56,6 +56,7 @@
   .screen button, #choicebtns button { font-family: Rubik, sans-serif; font-size: 18px; letter-spacing: 2px; text-transform: uppercase; background: rgba(0,0,0,.55); color: var(--ui); border: 1px solid rgba(255,255,255,.2); padding: 11px 26px; margin: 5px; min-width: 260px; border-radius: 4px; cursor: pointer; transition: all .15s; }
   .screen button:hover, #choicebtns button:hover { background: var(--accent); color: #1a0d00; border-color: var(--accent); }
   .screen button:disabled { opacity: .3; pointer-events: none; }
+  @media (hover: none) { .screen button:hover:not(.on) { background: rgba(0,0,0,.55); color: var(--ui); border-color: rgba(255,255,255,.2); } }
   .panel { background: rgba(10,8,6,0.88); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 22px 28px; max-width: 640px; width: 92%; max-height: 82vh; overflow: auto; }
   .panel label { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 10px 0; }
   .panel input[type=range] { width: 220px; }
@@ -131,6 +132,57 @@
   #loading { position: fixed; inset: 0; z-index: 50; background: #000; display: flex; align-items: center; justify-content: center; font-family: 'Special Elite', monospace; letter-spacing: 3px; }
   #clicktoplay { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 26; background: rgba(0,0,0,.7); padding: 14px 24px; border-radius: 6px; cursor: pointer; font-size: 18px; border: 1px solid rgba(255,255,255,.3); }
   .small { font-size: 13px; opacity: .65; }
+  /* v1.5: map, extras, toast detail */
+  .toastsub { font-size: 12px; opacity: .75; margin-top: 3px; font-family: 'Special Elite', monospace; }
+  #mapscreen h1 { font-size: 48px; }
+  #mapscreen h2 { margin-bottom: 10px; font-size: 14px; }
+  #mapcanvas { width: min(94vw, 1000px); height: 62vh; background: #2a2218; border: 1px solid rgba(255,255,255,.15); border-radius: 6px; box-shadow: inset 0 0 40px rgba(0,0,0,.6); }
+  .maplegend { font-size: 12px; opacity: .8; margin: 8px 0 4px; display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; }
+  .maplegend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .maplegend i.sq { border-radius: 2px; }
+  #pausestats { font-size: 13px; opacity: .7; margin: -18px 0 18px; text-align: center; }
+  .tabs { display: flex; gap: 6px; margin: 6px 0 10px; }
+  .screen .tabs button { min-width: 0; padding: 8px 16px; font-size: 14px; }
+  .screen .tabs button.on { background: var(--accent); color: #1a0d00; border-color: var(--accent); }
+  #extras.gal { background: linear-gradient(90deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 42%, rgba(0,0,0,0) 64%); align-items: flex-start; padding-left: 5vw; }
+  #extras.gal h1 { text-align: left; }
+  .galcard { width: min(430px, 44vw); background: rgba(10,8,6,.7); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 16px 20px; }
+  #galname { font-family: Creepster, Impact, cursive; font-size: 40px; color: var(--accent); line-height: 1.05; }
+  #galrole { font-family: 'Special Elite', monospace; opacity: .75; margin: 4px 0 10px; }
+  #galbio { line-height: 1.5; margin: 0 0 10px; font-size: 15px; }
+  #galtip { font-size: 13px; line-height: 1.45; color: #ffd98a; margin: 0; }
+  .galnav { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .screen .galnav button { min-width: 0; padding: 8px 18px; }
+  #galidx { font-size: 13px; opacity: .6; flex: 1; text-align: center; }
+  .shelfhead { font-size: 13px; opacity: .7; margin-bottom: 10px; }
+  .shelfrow { margin-bottom: 12px; }
+  .shelfch { font-family: 'Special Elite', monospace; font-size: 13px; opacity: .8; margin-bottom: 4px; }
+  .shelfslots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .toyslot { background: rgba(255,255,255,.04); border: 1px dashed rgba(255,255,255,.15); border-radius: 6px; padding: 6px; text-align: center; font-size: 12px; min-height: 64px; }
+  .toyslot.got { background: rgba(255,154,216,.08); border: 1px solid rgba(255,154,216,.35); }
+  .toyslot .ti { display: block; font-size: 22px; line-height: 1.2; opacity: .9; }
+  .toyslot b { display: block; font-weight: 600; }
+  .toyslot small { display: block; opacity: .6; font-size: 10px; line-height: 1.3; margin-top: 2px; }
+  table.stats { width: 100%; border-collapse: collapse; }
+  table.stats td { padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  table.stats td:last-child { text-align: right; font-family: 'Special Elite', monospace; color: var(--accent); }
+  #extras .panel { max-width: 760px; }
+  @media (max-height: 520px) {
+    #mapscreen h1 { display: none; }
+    #mapcanvas { height: calc(100vh - 112px); }
+    .maplegend { margin: 4px 0 2px; font-size: 11px; }
+    #pausestats { margin: -4px 0 6px; font-size: 11px; }
+    #extras h1 { display: none; }
+    #extras.gal { padding-top: 10px; }
+    .galcard { padding: 10px 14px; width: min(400px, 48vw); }
+    #galname { font-size: 28px; }
+    #galbio { font-size: 13px; line-height: 1.4; margin-bottom: 6px; }
+    #galtip { font-size: 12px; }
+    .galnav { margin-top: 6px; }
+    .toyslot { min-height: 0; padding: 4px; }
+    .toyslot small { display: none; }
+    table.stats td { padding: 4px; }
+  }
   .warn { font-size: 13px; opacity: .6; max-width: 520px; text-align: center; margin-top: 20px; font-family: 'Special Elite', monospace; }
 </style>
 </head>
@@ -185,6 +237,7 @@ setTimeout(function () { if (!window.__game) window.__mmFail('The game script di
   <button id="btn-chapters">Chapter Select</button>
   <button id="btn-settings">Settings</button>
   <button id="btn-controls">How to Play</button>
+  <button id="btn-extras">Extras</button>
   <div class="warn">A first-person horror story in eight chapters. Contains jump scares, flashing lights and loud sounds. Best played with headphones, in the dark.</div>
 </div>
 
@@ -205,6 +258,7 @@ setTimeout(function () { if (!window.__game) window.__mmFail('The game script di
     <label>Difficulty <select id="set-diff"><option value="normal">Normal</option><option value="easy">Story (easier)</option></select></label>
     <label>Voiced tapes, cutscenes &amp; announcements <input type="checkbox" id="set-voice"></label>
     <label>Invert mouse Y <input type="checkbox" id="set-invert"></label>
+    <label>Vibration (phones) <input type="checkbox" id="set-vibrate"></label>
   </div>
   <button data-back>Back</button>
 </div>
@@ -217,7 +271,7 @@ setTimeout(function () { if (!window.__game) window.__mmFail('The game script di
       <tr><td>Right thumb</td><td>Drag to look · tap to interact</td></tr>
       <tr><td>USE</td><td>Interact · pick up · open doors · hide (hold for some actions)</td></tr>
       <tr><td>RUN / CROUCH</td><td>Run (hold, loud) · crouch (toggle, quiet)</td></tr>
-      <tr><td>LIGHT · LOG · II</td><td>Flashlight · journal · pause</td></tr>
+      <tr><td>LIGHT · MAP · LOG · II</td><td>Flashlight · map · journal · pause</td></tr>
     </table>
     <table class="keys desktoponly">
       <tr><td>Mouse</td><td>Look around</td></tr>
@@ -227,6 +281,7 @@ setTimeout(function () { if (!window.__game) window.__mmFail('The game script di
       <tr><td>E / Click</td><td>Interact · pick up · open doors · hide in lockers (hold for some actions)</td></tr>
       <tr><td>F</td><td>Toggle flashlight (battery drains; find batteries)</td></tr>
       <tr><td>J</td><td>Journal — re-read notes and tapes you found</td></tr>
+      <tr><td>M</td><td>Map of the areas you have explored</td></tr>
       <tr><td>Esc</td><td>Pause</td></tr>
     </table>
     <p class="small">The mascots hunt in different ways. Some see you, some only hear you, some only move when you aren't looking. Read notes and tapes for clues — codes and puzzle answers are hidden in them. Lockers and wardrobes let you hide, but not if they see you get in.</p>
@@ -237,7 +292,9 @@ setTimeout(function () { if (!window.__game) window.__mmFail('The game script di
 <div id="pause" class="screen hidden">
   <h1 style="font-size:70px">Paused</h1>
   <h2 id="pausechapter"></h2>
+  <div id="pausestats"></div>
   <button id="btn-resume">Resume</button>
+  <button id="btn-map">Map</button>
   <button id="btn-journal">Journal</button>
   <button id="btn-psettings">Settings</button>
   <button id="btn-restartch">Restart Chapter</button>
@@ -247,6 +304,26 @@ setTimeout(function () { if (!window.__game) window.__mmFail('The game script di
 <div id="journal" class="screen hidden">
   <h1 style="font-size:60px">Journal</h1>
   <div class="panel"><div class="grid" id="journalgrid"></div></div>
+  <button data-back>Back</button>
+</div>
+
+<div id="mapscreen" class="screen hidden">
+  <h1>Map</h1>
+  <h2 id="mapinfo"></h2>
+  <canvas id="mapcanvas"></canvas>
+  <div class="maplegend"><span><i style="background:#ffdd44"></i>You</span><span><i class="sq" style="background:#2ecc71"></i>Exit</span><span><i class="sq" style="background:#c0392b"></i>Locked door</span><span><i class="sq" style="background:#4a7fb5"></i>Hiding spot</span><span><i style="background:#ff6b6b"></i>Tape</span><span><i style="background:#ffd34d"></i>Battery</span><span><i style="background:#f4ecd8"></i>Note</span><span><i style="background:#ffb347"></i>Item</span><span><i style="background:#ff8fd0"></i>Lost Toy</span></div>
+  <button data-back>Back</button>
+</div>
+
+<div id="extras" class="screen hidden">
+  <h1 style="font-size:60px">Extras</h1>
+  <div class="tabs"><button data-tab="gallery">Mascots</button><button data-tab="toys">Lost Toys</button><button data-tab="stats">Records</button></div>
+  <div id="ex-gallery" class="expane"><div class="galcard">
+    <div id="galname"></div><div id="galrole"></div><p id="galbio"></p><p id="galtip"></p>
+    <div class="galnav"><button id="gal-prev">◀</button><span id="galidx"></span><button id="gal-next">▶</button></div>
+  </div></div>
+  <div id="ex-toys" class="panel expane hidden"><div id="toyshelf"></div></div>
+  <div id="ex-stats" class="panel expane hidden"><div id="statlist"></div></div>
   <button data-back>Back</button>
 </div>
 

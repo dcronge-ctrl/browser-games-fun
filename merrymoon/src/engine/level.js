@@ -6,6 +6,7 @@ import { wallTexture, floorTexture, hedgeTexture, labelTexture } from './texture
 import { makeProp, makeDecal, mats } from './props.js';
 import { mulberry32, pick } from './util.js';
 import { dressLevel } from './dresser.js';
+import { placeToys } from './collectibles.js';
 
 export const T = 2.5; // tile size in metres
 const WALL_CHARS = new Set(['#', '%']);
@@ -73,6 +74,7 @@ export class Level {
     this.buildGeometry();
     this.decorate();
     dressLevel(this);
+    placeToys(this); // v1.5: Lost Toys
     return this;
   }
 

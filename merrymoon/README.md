@@ -18,10 +18,27 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 | E (hold where shown) | Interact |
 | F | Flashlight (drains battery) |
 | J | Journal (notes and tapes) |
+| M | Map of the areas you have explored |
 | Esc | Pause |
 
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
+
+## What's new in 1.5 (map, Lost Toys, Extras)
+
+- **Explored-areas map:** press M, tap MAP, or choose Map in the pause menu. Rooms fill in
+  as you actually see them. The map marks doors (locked ones in red), the exit, hiding spots,
+  and pickups you have spotted but not taken. The pause menu shows how much of the chapter you
+  have explored.
+- **Lost Toys:** 40 forgotten toys, five per chapter, are tucked into quiet corners and dead
+  ends. Each has a name and a tag that adds a little to the story. Toys stay found across
+  playthroughs, even after a New Game, so you can hunt for the rest at your own pace.
+- **Extras menu:** a 3D gallery of every mascot you have met, with a bio and field notes on how
+  it hunts. There is also a shelf for your Lost Toys and a Records page with play time,
+  catches, tapes, toys and endings.
+- **Phone vibration:** the Android app buzzes when you are caught, when a chase starts, when a
+  door slams nearby and when you find a toy. It can be turned off in Settings
+  (Vibration (phones)).
 
 ## What's new in 1.4 (living mascots, furnished rooms)
 
@@ -128,12 +145,12 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.4.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.5.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.
 - **Right thumb:** drag to look; tap to interact.
-- **Buttons:** USE (hold where shown), RUN, CROUCH, LIGHT, LOG (journal) and II (pause).
+- **Buttons:** USE (hold where shown), RUN, CROUCH, LIGHT, MAP, LOG (journal) and II (pause).
 - **Back button:** pauses, or closes the open note or menu.
 
 Touch controls also turn on in phone browsers. Phones default to Medium quality; if it
@@ -161,7 +178,7 @@ keystore is git-ignored.
 7. **Merrymoon Meadow**: an open-air park at night. Collect star tokens and ride the carousel.
 8. **The Heart Engine**: tear out the Heart's cables and make the last choice (two endings).
 
-There are 24 collectible tapes that tell the backstory.
+There are 24 collectible tapes that tell the backstory, and 40 Lost Toys to find.
 
 ## Build
 
