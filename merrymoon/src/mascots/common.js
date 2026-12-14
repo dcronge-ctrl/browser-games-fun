@@ -1,9 +1,69 @@
 // Shared materials and smooth-part builders for the procedurally modelled mascots.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js';
 import { furAlbedo, furBump, irisTexture, scleraTexture, textureScale } from '../engine/textures.js';
 
 const matCache = new Map();
+
+// v1.6: procedural wear, shared by every mascot material. Computed in the part's own (scaled)
+// space so it sticks to the costume as it moves: grime blotches and stains, dirt that builds up
+// toward the floor, chipped paint showing primer on gloss/rubber, crazed glaze on porcelain.
+const WEAR_GLSL = `
+varying vec3 vWearP; varying float vWearY;
+float wHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float wNoise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(wHash(i), wHash(i + vec3(1, 0, 0)), f.x), mix(wHash(i + vec3(0, 1, 0)), wHash(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(wHash(i + vec3(0, 0, 1)), wHash(i + vec3(1, 0, 1)), f.x), mix(wHash(i + vec3(0, 1, 1)), wHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float wFbm(vec3 p) { return wNoise(p) * 0.5 + wNoise(p * 2.03 + 1.7) * 0.3 + wNoise(p * 4.1 + 3.3) * 0.2; }
+float wCraze(vec3 x) {
+  vec3 i = floor(x), f = fract(x); float d1 = 8.0, d2 = 8.0;
+  for (int k = -1; k <= 1; k++) for (int j = -1; j <= 1; j++) for (int n = -1; n <= 1; n++) {
+    vec3 g = vec3(float(n), float(j), float(k));
+    vec3 r = g + vec3(wHash(i + g), wHash(i + g + 13.1), wHash(i + g + 27.7)) - f;
+    float d = dot(r, r); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+  }
+  return 1.0 - smoothstep(0.0, 0.035, sqrt(d2) - sqrt(d1));
+}
+`;
+const WEAR_KIND = { fabric: 0, paint: 1, glaze: 2 };
+export function wear(mat, kind = 'fabric', amount = 1) {
+  const K = WEAR_KIND[kind];
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uWear = { value: amount };
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWearP; varying float vWearY;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vWearP = transformed * vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), length(modelMatrix[2].xyz));
+        vWearY = (modelMatrix * vec4(transformed, 1.0)).y;`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uWear;\n' + WEAR_GLSL)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float wSt = smoothstep(0.56, 0.82, wFbm(vWearP * 5.0));
+        float wLow = 1.0 - smoothstep(0.0, 0.75, vWearY);
+        float wGrime = clamp(wSt * 0.5 + wLow * 0.55 * wFbm(vWearP * 13.0 + 3.1), 0.0, 0.75) * uWear;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.35, 0.28), wGrime);
+        float wChip = 0.0;
+        #if ${K} == 1
+          float wc = wFbm(vWearP * 16.0 + 7.0);
+          wChip = smoothstep(0.715, 0.73, wc) * uWear;
+          float wRim = (smoothstep(0.69, 0.715, wc) - wChip) * uWear;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.58, 0.55, 0.5), wChip * 0.9);
+          diffuseColor.rgb *= 1.0 - wRim * 0.45;
+        #endif
+        #if ${K} == 2
+          float wCr = wCraze(vWearP * 46.0) * smoothstep(0.35, 0.6, wFbm(vWearP * 7.0 + 11.0)) * uWear;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.45, 0.38, 0.3), wCr * 0.75);
+          wChip = wCr * 0.5;
+        #endif`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor + wGrime * 0.35 + wChip * 0.5, 0.0, 1.0);`);
+  };
+  mat.customProgramCacheKey = () => 'wear' + K;
+  return mat;
+}
 function cm(key, fn) { key += ':' + textureScale(); if (!matCache.has(key)) matCache.set(key, fn()); return matCache.get(key); }
 
 // Worn faux-fur costume fabric: tinted strand/stain albedo, directional strand bump, soft sheen.
@@ -11,7 +71,7 @@ export function plush(color, sheen, seed = 1) {
   return cm('plush' + color + sheen + seed, () => {
     const c = new THREE.Color(color);
     const map = furAlbedo(seed).clone(); map.needsUpdate = true; map.repeat.set(3, 3);
-    return new THREE.MeshPhysicalMaterial({
+    return wear(new THREE.MeshPhysicalMaterial({
       color: c,
       map,
       roughness: 0.96,
@@ -20,20 +80,20 @@ export function plush(color, sheen, seed = 1) {
       sheenColor: sheen ? new THREE.Color(sheen).multiplyScalar(0.6) : c.clone().lerp(new THREE.Color('#ffffff'), 0.3).multiplyScalar(0.6),
       bumpMap: furBump(seed),
       bumpScale: 2.2,
-    });
+    }), 'fabric');
   });
 }
 
 export function glossy(color, rough = 0.12) {
-  return cm('glossy' + color + rough, () => new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 1, clearcoatRoughness: 0.05, metalness: 0 }));
+  return cm('glossy' + color + rough, () => wear(new THREE.MeshPhysicalMaterial({ color, roughness: rough, clearcoat: 1, clearcoatRoughness: 0.05, metalness: 0 }), 'paint'));
 }
 
 export function rubber(color) {
-  return cm('rubber' + color, () => new THREE.MeshPhysicalMaterial({ color, roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.25 }));
+  return cm('rubber' + color, () => wear(new THREE.MeshPhysicalMaterial({ color, roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.25 }), 'paint', 0.7));
 }
 
 export function porcelain(color = '#f4ebe2') {
-  return cm('porc' + color, () => new THREE.MeshPhysicalMaterial({ color, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.2 }));
+  return cm('porc' + color, () => wear(new THREE.MeshPhysicalMaterial({ color, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.2 }), 'glaze'));
 }
 
 export function matte(color, rough = 0.8, metal = 0) {
@@ -42,7 +102,7 @@ export function matte(color, rough = 0.8, metal = 0) {
 
 export function painted(color, map, rough = 0.5, extra = {}) {
   const ek = Object.entries(extra).map(([k, v]) => k + '=' + (v && v.isTexture ? v.uuid : v && v.isColor ? v.getHex() : v)).join(',');
-  return cm('paint' + color + (map ? map.uuid : '') + rough + ek, () => new THREE.MeshPhysicalMaterial({ color, map: map || null, roughness: rough, ...extra }));
+  return cm('paint' + color + (map ? map.uuid : '') + rough + ek, () => wear(new THREE.MeshPhysicalMaterial({ color, map: map || null, roughness: rough, ...extra }), 'fabric', 0.8));
 }
 
 export function glow(color, intensity = 2) {
@@ -293,4 +353,53 @@ export function animateBiped(rig, phase, amount, t, { crouch = 0, lean = 0 } = {
 
 export function setShadows(obj) {
   obj.traverse((o) => { if (o.isMesh) { o.castShadow = o.castShadow !== false; o.receiveShadow = true; } });
+}
+
+// v1.6: scatter tufts of fur (tapered cones) or overlapping feathers (flattened ellipsoids)
+// over the real surface of a part, so costumes get a shaggy, uneven silhouette instead of a
+// smooth shell. Grown in the part's own space as one merged child mesh.
+export function fur(target, mat, { n = 200, len = 0.05, rad = 0.014, droop = 0.35, seed = 1, keep = null, feathers = false, jitter = 0.5, sink = 0.2 } = {}) {
+  // phones / low settings get a lighter pelt
+  n = Math.round(n * DET * (textureScale() >= 2 ? 1 : 0.55));
+  if (n < 4) return null;
+  let a = seed >>> 0 || 1;
+  const R = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const sampler = new MeshSurfaceSampler(target).setRandomGenerator(R).build();
+  const base = feathers ? new THREE.SphereGeometry(1, 6, 3) : new THREE.ConeGeometry(1, 1, 5, 1, true);
+  if (feathers) base.translate(0, -0.85, 0); else base.translate(0, 0.5, 0);
+  const p = new THREE.Vector3(), nn = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), down = new THREE.Vector3(0, -1, 0);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), list = [];
+  let tries = 0;
+  while (list.length < n && tries++ < n * 8) {
+    sampler.sample(p, nn);
+    if (keep && !keep(p, nn)) continue;
+    const L = len * (0.6 + R() * 0.8), r = rad * (0.7 + R() * 0.6);
+    const g = base.clone();
+    if (feathers) {
+      // feather lies on the surface, pointing down the body, slightly lifted at the tip
+      const yv = down.clone().addScaledVector(nn, -down.dot(nn));
+      if (yv.lengthSq() < 1e-4) yv.set(1, 0, 0);
+      yv.normalize().negate().applyAxisAngle(nn, (R() - 0.5) * jitter);
+      const xv = new THREE.Vector3().crossVectors(yv, nn);
+      g.scale(r, L, r * 0.22);
+      g.rotateX(-0.12);
+      m.makeBasis(xv, yv, nn);
+      g.applyMatrix4(m);
+      g.translate(p.x + nn.x * r * 0.05, p.y + nn.y * r * 0.05, p.z + nn.z * r * 0.05);
+    } else {
+      const d = nn.clone().addScaledVector(down, droop).add(new THREE.Vector3(R() - 0.5, R() - 0.5, R() - 0.5).multiplyScalar(jitter)).normalize();
+      g.scale(r, L, r);
+      q.setFromUnitVectors(Y, d);
+      g.applyQuaternion(q);
+      g.translate(p.x - nn.x * L * sink, p.y - nn.y * L * sink, p.z - nn.z * L * sink);
+    }
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
+    list.push(g);
+  }
+  if (!list.length) return null;
+  const merged = mergeGeometries(list, false);
+  const fm = new THREE.Mesh(merged, mat);
+  fm.castShadow = false; fm.receiveShadow = true;
+  target.add(fm);
+  return fm;
 }

@@ -24,6 +24,28 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.6 (your own hands, realism pass)
+
+- **A body of your own.** In first person you see your hands and sleeves: a real flashlight in
+  your right fist (the beam comes out of its lens and goes where the torch points), and a
+  wristwatch on your left wrist that shows the real time. Your full body only exists as a
+  shadow, so you can see yourself in the lamplight without it ever blocking the view. The
+  hands are drawn so they never clip into walls.
+- **Hand animations for everything you do.** Your hands pick up batteries, items and toys. They
+  lift a note and hold it while you read. They take a tape, swap it into a pocket recorder and
+  press PLAY. They turn the music-box keys in chapter 3 and work the valve wheel hand over hand in
+  chapter 6. They also haul levers, rip the heart cable in chapter 8, punch keypad buttons, push
+  doors open, rattle locked ones and pull locker doors shut behind you. Your hands come up when
+  something catches you, sway and pump as you walk and run, and shake when you're scared. Your
+  thumb clicks the flashlight switch.
+- **Doors no longer clip into walls.** They hang slightly inside the frame and stop at about 83°.
+- **More realistic mascots.** Costumes have shaggy fur pile on the head, shoulders, body and
+  limbs. Hootsworth has layered feathers, and Chompsy has armour scutes down his back. Every
+  mascot also has procedural wear: grime that builds up toward the floor, stains, chipped paint
+  showing primer on Chompsy's cart, and crazed glaze on the porcelain dolls.
+- **Antique music boxes.** The chapter 3 music boxes are now lacquered cabinets with brass feet,
+  trims and bands instead of plain boxes, and they no longer flare white when lit up.
+
 ## What's new in 1.5 (map, Lost Toys, Extras)
 
 - **Explored-areas map:** press M, tap MAP, or choose Map in the pause menu. Rooms fill in
@@ -145,7 +167,7 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.5.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.6.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.

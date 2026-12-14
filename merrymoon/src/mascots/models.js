@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import {
   plush, glossy, rubber, porcelain, matte, glow, painted, mesh, pivot, sphere, capsule, cone, lathe, tube,
-  eye, stitchedEye, animateBiped, Parts, seam, hand, lock,
+  eye, stitchedEye, animateBiped, Parts, seam, hand, lock, fur, wear,
 } from './common.js';
 import { wingTexture, spotsTexture, scaleBump, wornPaint, featherTexture, porcelainTexture } from '../engine/textures.js';
 
@@ -35,14 +35,15 @@ function fangRow(parent, pts, size, mat, dir) {
   return P.build(mat, parent, false);
 }
 
-function limb(parent, mat, { x, y, z = 0, upper, lower, r1, r2, bend, cuff = null }) {
+function limb(parent, mat, { x, y, z = 0, upper, lower, r1, r2, bend, cuff = null, pile = null }) {
   const sh = pivot(parent, x, y, z);
   mesh(sphere(r1 * 1.15, 32, 20), mat, sh);
-  mesh(capsule(r1, upper, 8, 20), mat, sh, [0, -upper / 2 - r1 * 0.3, 0]);
+  const up = mesh(capsule(r1, upper, 8, 20), mat, sh, [0, -upper / 2 - r1 * 0.3, 0]);
   const el = pivot(sh, 0, -upper - r1 * 0.5, 0);
   el.rotation.x = bend;
   mesh(sphere(r2 * 1.1, 24, 16), mat, el);
-  mesh(capsule(r2, lower, 8, 20), mat, el, [0, -lower / 2 - r2 * 0.2, 0]);
+  const lo = mesh(capsule(r2, lower, 8, 20), mat, el, [0, -lower / 2 - r2 * 0.2, 0]);
+  if (pile) { fur(up, mat, { seed: 41, ...pile }); fur(lo, mat, { seed: 42, ...pile, n: Math.round(pile.n * 0.85) }); }
   if (cuff) mesh(new THREE.TorusGeometry(r2 * 1.05, r2 * 0.28, 10, 32), cuff, el, [0, -lower - r2 * 0.4, 0], null, [Math.PI / 2, 0, 0]);
   return { sh, el, end: -lower - r2 * 0.6 };
 }
@@ -86,6 +87,8 @@ export function buildSunny({ torn = false } = {}) {
   // torso: pelvis → belly → chest → shoulders, slightly flattened front-to-back
   const torso = mesh(lathe([[0.04, 0.62], [0.4, 0.68], [0.55, 0.86], [0.6, 1.1], [0.58, 1.36], [0.53, 1.58], [0.4, 1.76], [0.24, 1.88], [0.03, 1.92]]), yellow, body);
   torso.scale.set(1, 1, 0.84);
+  // v1.6: shaggy costume pile everywhere but the belly panel; matted and drooping when torn
+  fur(torso, yellow, { n: 800, len: torn ? 0.075 : 0.055, rad: 0.017, droop: torn ? 0.7 : 0.35, seed: 11, keep: (p, n) => n.z < 0.3 || Math.abs(p.x) > 0.42 });
   // belly panel (separate fabric) with seam
   mesh(sphere(0.42, 48, 32), cream, body, [0, 1.14, 0.3], [0.95, 1.2, 0.48]);
   const bellyRing = [];
@@ -100,7 +103,7 @@ export function buildSunny({ torn = false } = {}) {
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; embP.add(new THREE.BoxGeometry(0.03, 0.09, 0.012), [Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0], null, [0, 0, a - Math.PI / 2]); }
   embP.build(orange, emb);
   // shoulders / deltoids
-  for (const sx of [-1, 1]) mesh(sphere(0.22, 32, 20), yellow, body, [sx * 0.5, 1.66, 0], [1, 0.85, 0.9]);
+  for (const sx of [-1, 1]) fur(mesh(sphere(0.22, 32, 20), yellow, body, [sx * 0.5, 1.66, 0], [1, 0.85, 0.9]), yellow, { n: 140, len: 0.05, rad: 0.016, seed: 13 + sx, droop: torn ? 0.7 : 0.4 });
   // neck ruff and bowtie with knot and folds
   mesh(new THREE.TorusGeometry(0.27, 0.09, 16, 48), orange, body, [0, 1.88, 0.02], [1, 1, 0.8], [Math.PI / 2, 0, 0]);
   const bow = pivot(body, 0, 1.86, 0.3);
@@ -114,7 +117,7 @@ export function buildSunny({ torn = false } = {}) {
 
   // arms with elbows, fur cuffs and clawed hands
   for (const sx of [-1, 1]) {
-    const L = limb(body, yellow, { x: sx * 0.58, y: 1.64, upper: 0.36, lower: 0.32, r1: 0.14, r2: 0.125, bend: -0.28, cuff: cream });
+    const L = limb(body, yellow, { x: sx * 0.58, y: 1.64, upper: 0.36, lower: 0.32, r1: 0.14, r2: 0.125, bend: -0.28, cuff: cream, pile: { n: 170, len: 0.045, rad: 0.015, droop: torn ? 0.7 : 0.45 } });
     L.sh.rotation.z = sx * 0.16;
     hand(L.el, yellow, { size: 1.55, curl: 0.55, pad: cream, claws: claw, pos: [0, L.end + 0.02, 0.01], rot: [0, sx * -0.2, 0] });
     rig[sx < 0 ? 'armL' : 'armR'] = L.sh;
@@ -125,7 +128,8 @@ export function buildSunny({ torn = false } = {}) {
   const head = pivot(body, 0, 1.95, 0);
   rig.head = head;
   mesh(capsule(0.17, 0.1, 6, 20), yellow, head, [0, 0.05, 0]); // neck
-  mesh(sphere(0.5, 64, 40), yellow, head, [0, 0.5, -0.03], [1, 0.94, 0.92]); // cranium
+  const cran = mesh(sphere(0.5, 64, 40), yellow, head, [0, 0.5, -0.03], [1, 0.94, 0.92]); // cranium
+  fur(cran, yellow, { n: 520, len: 0.05, rad: 0.015, droop: torn ? 0.5 : 0.15, seed: 12, keep: (p, n) => n.z < 0.2 || n.y > 0.55 });
   // brow ridge, cheeks
   const browP = new Parts();
   for (const sx of [-1, 1]) {
@@ -267,7 +271,9 @@ export function buildChompsy() {
   mesh(spring, matte('#9a9a9a', 0.3, 0.9), cart);
   const body = pivot(root, 0, 0.72, 0);
   rig.body = body; rig.bodyY = 0.72;
-  mesh(lathe([[0.04, 0], [0.42, 0.12], [0.5, 0.45], [0.42, 0.8], [0.28, 0.98], [0.04, 1.02]]), green, body, null, [1, 1, 0.9]);
+  const cb = mesh(lathe([[0.04, 0], [0.42, 0.12], [0.5, 0.45], [0.42, 0.8], [0.28, 0.98], [0.04, 1.02]]), green, body, null, [1, 1, 0.9]);
+  // v1.6: raised armour scutes down the back and flanks
+  fur(cb, green, { n: 110, len: 0.045, rad: 0.04, droop: 0, jitter: 0.12, sink: 0.35, seed: 21, keep: (p, n) => n.z < -0.35 && p.y > 0.15 });
   // belly scutes
   const belly = new Parts();
   for (let i = 0; i < 6; i++) belly.add(sphere(0.3, 32, 12), [0, 0.12 + i * 0.13, 0.25 - Math.abs(i - 2.5) * 0.01], [1.1 - i * 0.09, 0.2, 0.5]);
@@ -503,7 +509,7 @@ export function buildDoll({ variant = 'dot' } = {}) {
   const dress = painted('#ffffff', spots, 0.55, { sheen: 0.4, sheenColor: new THREE.Color('#ffffff'), side: THREE.DoubleSide });
   const tulle = new THREE.MeshPhysicalMaterial({ color: dressCol, roughness: 0.8, transparent: true, opacity: 0.55, side: THREE.DoubleSide, sheen: 1, sheenColor: new THREE.Color('#ffdddd'), depthWrite: false });
   const shell = painted('#ffffff', spots, 0.15, { clearcoat: 1 });
-  const skin = painted('#efe2d6', porcelainTexture(variant === 'dot' ? 8 : 12), 0.2, { clearcoat: 1, clearcoatRoughness: 0.08 });
+  const skin = wear(painted('#efe2d6', porcelainTexture(variant === 'dot' ? 8 : 12), 0.2, { clearcoat: 1, clearcoatRoughness: 0.08 }), 'glaze');
   const joint = painted('#c9b8a8', null, 0.3, { clearcoat: 0.6 });
   const black = glossy('#0b0b0d', 0.1);
   const hair = painted(variant === 'dot' ? '#1c100a' : '#2a1a10', null, 0.55, { sheen: 0.5, sheenColor: new THREE.Color('#7a5a40') });
@@ -619,8 +625,10 @@ export function buildHootsworth() {
     toes.build(painted('#8a7a50', scaleBump(), 0.6), hip); tal.build(talon, hip);
     rig[sx < 0 ? 'legL' : 'legR'] = hip;
   }
-  mesh(lathe([[0.05, 0.32], [0.48, 0.48], [0.64, 0.9], [0.58, 1.32], [0.42, 1.62], [0.05, 1.76]]), brown, body);
-  mesh(sphere(0.44, 48, 32), cream, body, [0, 0.98, 0.3], [1, 1.25, 0.45]);
+  const hb = mesh(lathe([[0.05, 0.32], [0.48, 0.48], [0.64, 0.9], [0.58, 1.32], [0.42, 1.62], [0.05, 1.76]]), brown, body);
+  fur(hb, brown, { feathers: true, n: 520, len: 0.1, rad: 0.05, seed: 31, keep: (p, n) => n.z < 0.55 && p.y > 0.4 });
+  const hc = mesh(sphere(0.44, 48, 32), cream, body, [0, 0.98, 0.3], [1, 1.25, 0.45]);
+  fur(hc, cream, { feathers: true, n: 260, len: 0.06, rad: 0.035, seed: 32, keep: (p, n) => n.z > 0.25 });
   // chest bars (layered small feathers)
   const bars = new Parts();
   for (let r = 0; r < 6; r++) for (let i = -3; i <= 3; i++) bars.add(sphere(0.05, 12, 8), [i * 0.085 + (r % 2) * 0.04, 0.62 + r * 0.12, 0.49 - Math.abs(i) * 0.03 - Math.abs(r - 2.5) * 0.015], [1.1, 0.4, 0.35]);
@@ -628,7 +636,7 @@ export function buildHootsworth() {
   // wings folded at sides with long primaries
   for (const sx of [-1, 1]) {
     const sh = pivot(body, sx * 0.58, 1.36, 0);
-    mesh(sphere(0.42, 40, 28), brown, sh, [sx * 0.05, -0.38, 0], [0.24, 1, 0.62]);
+    fur(mesh(sphere(0.42, 40, 28), brown, sh, [sx * 0.05, -0.38, 0], [0.24, 1, 0.62]), brown, { feathers: true, n: 170, len: 0.12, rad: 0.05, seed: 33 + sx, keep: (p, n) => n.x * sx > 0.1 });
     const prim = new Parts();
     for (let k = 0; k < 7; k++) {
       const z = -0.2 + k * 0.06, y0 = -0.4;
