@@ -270,26 +270,29 @@ export class Level {
       hinge.position.set(cx, 0, cz);
       if (!d.alongX) hinge.rotation.y = Math.PI / 2;
     } else {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(opening - 0.04, doorH - 0.03, 0.07), pm);
+      // v1.6: the pivot sits a little inside the jamb and the door stops short of square,
+      // so the slab, insets and knobs never pass into the wall beside the frame.
+      const HINGE_IN = 0.075, pw = opening - HINGE_IN - 0.03;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(pw, doorH - 0.03, 0.07), pm);
       m.castShadow = m.receiveShadow = true;
-      m.position.set((opening - 0.04) / 2, doorH / 2, 0);
+      m.position.set(pw / 2, doorH / 2, 0);
       panel.add(m);
       // panel insets + knob
       for (const y of [0.7, 1.7]) {
         const inset = new THREE.Mesh(new THREE.BoxGeometry(opening * 0.7, 0.7, 0.09), mats.wood());
-        inset.position.set(opening / 2, y, 0); inset.castShadow = true; panel.add(inset);
+        inset.position.set(pw / 2, y, 0); inset.castShadow = true; panel.add(inset);
       }
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), mats.chrome());
-      knob.position.set(opening - 0.15, 1.05, 0.07); panel.add(knob);
+      knob.position.set(pw - 0.12, 1.05, 0.07); panel.add(knob);
       const knob2 = knob.clone(); knob2.position.z = -0.07; panel.add(knob2);
       if (d.lock) {
         const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.16), new THREE.MeshStandardMaterial({ map: labelTexture(d.lockText || 'LOCKED', { bg: '#2a1a12', fg: '#e8c070', font: 'bold 48px Georgia' }) }));
-        plate.position.set(opening / 2, 1.55, 0.05); panel.add(plate);
+        plate.position.set(pw / 2, 1.55, 0.05); panel.add(plate);
         const p2 = plate.clone(); p2.rotation.y = Math.PI; p2.position.z = -0.05; panel.add(p2);
       }
       hinge.add(panel);
-      if (d.alongX) hinge.position.set(cx - opening / 2 + 0.02, 0, cz);
-      else { hinge.position.set(cx, 0, cz + opening / 2 - 0.02); hinge.rotation.y = Math.PI / 2; }
+      if (d.alongX) hinge.position.set(cx - opening / 2 + HINGE_IN, 0, cz);
+      else { hinge.position.set(cx, 0, cz + opening / 2 - HINGE_IN); hinge.rotation.y = Math.PI / 2; }
     }
     // frame trim
     const trimM = mats.darkWood();
@@ -315,7 +318,7 @@ export class Level {
       const speed = d.slam ? 6 : d.style === 'shutter' ? 0.8 : 2.2;
       d.amount += Math.sign(target - d.amount) * Math.min(Math.abs(target - d.amount), dt * speed);
       if (d.style === 'shutter') d.panel.position.y = d.amount * 2.3;
-      else d.panel.rotation.y = -d.swing * d.amount * 1.75;
+      else d.panel.rotation.y = -d.swing * d.amount * 1.45; // ~83 degrees: stops short of the wall
       if (d.amount === target) d.slam = false;
     }
   }

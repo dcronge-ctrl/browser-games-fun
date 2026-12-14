@@ -26,6 +26,7 @@ import { Jumpscare } from './jumpscare.js';
 import { CUTSCENES } from '../chapters/cutscenes.js';
 import { clamp, damp } from './util.js';
 import { ExploreMap } from './map.js';
+import { Hands, handAnimFor, handPoint, SHADOW_LAYER } from './hands.js';
 import { buildToy, toyCount, toyCountAll, TOY_TOTAL, TOYS } from './collectibles.js';
 
 // Per-quality budgets. Ultra: 4K textures, supersampled render (up to 3840px wide), ambient occlusion,
@@ -94,6 +95,8 @@ export class Game {
     this.tapedeck = new TapeDeck(this);
     this.player = new Player(this);
     this.map = new ExploreMap(this);
+    this.hands = new Hands(this); // v1.6: first-person hands + shadow body
+    this.makeProp = makeProp; // handy for debugging/tests
     this.lightPool = [];
     this.hemi = new THREE.HemisphereLight('#8090b0', '#201810', 0.12);
     this.moon = new THREE.DirectionalLight('#8fa6ff', 0);
@@ -152,7 +155,7 @@ export class Game {
   setLightPool(n) {
     while (this.lightPool.length < n) {
       const l = new THREE.PointLight('#ffd9a0', 0, 16, 1.6);
-      l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.002; l.shadow.camera.near = 0.2;
+      l.shadow.mapSize.set(512, 512); l.shadow.bias = -0.002; l.shadow.camera.near = 0.2; l.shadow.camera.layers.enable(SHADOW_LAYER);
       this.lightPool.push(l); if (this.level) this.scene.add(l);
     }
     while (this.lightPool.length > n) { const l = this.lightPool.pop(); this.scene.remove(l); l.dispose(); }
@@ -259,6 +262,7 @@ export class Game {
     this.dust.visible = !!(this.Q && this.Q.volumetric) && th.ceiling !== null;
     s.add(this.dust);
     this.player.attach(s);
+    s.add(this.camera); // the hands ride on the camera
     const level = (this.level = new Level(this, ch).build());
     s.add(level.group);
     level.setVolumetric(!!(this.Q && this.Q.volumetric));
@@ -275,6 +279,7 @@ export class Game {
     this.player.flashOn = true;
     this.checkpoint = { x: c.x, z: c.z, yaw: ch.spawnYaw || 0 };
     this.map.reset(level);
+    this.hands.reset();
     this.objIdx = 0;
     if (ch.setup) ch.setup(this);
     mergeStaticEntities(this); // v1.4: fewer draw calls for static scenery
@@ -574,27 +579,29 @@ export class Game {
     const p = this.player, a = this.audio;
     if (target.ent && target.ent.type === 'exit') {
       const ok = target.ent.def.when ? target.ent.def.when(this) : true;
-      if (ok) this.fireExit(target.ent);
+      if (ok) { this.hands.play('push', { point: handPoint(target.ent.obj) }); this.fireExit(target.ent); }
       return;
     }
     if (target.door) {
       const d = target.door;
       if (d.lock && !d.unlocked) {
+        this.hands.play(this.has(d.lock) ? 'push' : 'rattle', { point: d.center });
         if (this.has(d.lock)) { const key = d.lock; this.unlockDoor(d); a.metalClank(d.center, 0.2); this.ui.toast(`Unlocked with ${this.itemName(key)}`); if (d.def.consume) this.take(key); if (d.def.onUnlock) d.def.onUnlock(this, d); this.openDoor(d, p.pos); }
         else { a.locked(); this.ui.toast(d.def.lockedHint || 'It won\'t budge.'); if (d.def.onLocked) d.def.onLocked(this, d); }
         return;
       }
+      this.hands.play('push', { point: d.center });
       if (d.open) this.closeDoor(d); else { this.openDoor(d, p.pos); if (d.def.onOpen) d.def.onOpen(this, d); }
       this.emitNoise(d.center, 4, 'door');
       return;
     }
     const e = target.ent, def = e.def;
     switch (e.type) {
-      case 'locker': this.hide(e); break;
+      case 'locker': this.hands.play('hide', { point: handPoint(e.obj) }); this.hide(e); break;
       case 'battery':
-        p.battery = Math.min(1, p.battery + 0.55); a.pickup(); this.ui.toast('Battery +55%'); this.removeEnt(e); break;
+        p.battery = Math.min(1, p.battery + 0.55); a.pickup(); this.ui.toast('Battery +55%'); this.grabEnt(e); break;
       case 'item':
-        this.give(def.item); a.pickup(); this.ui.toast(`Picked up ${def.name || this.itemName(def.item)}`); this.removeEnt(e);
+        this.give(def.item); a.pickup(); this.ui.toast(`Picked up ${def.name || this.itemName(def.item)}`); this.grabEnt(e);
         if (def.onPickup) def.onPickup(this, e);
         break;
       case 'note': case 'decal':
@@ -603,29 +610,48 @@ export class Game {
         if (def.onRead) def.onRead(this, e);
         break;
       case 'tape':
-        a.pickup(); this.playTape(def, e); this.removeEnt(e); break;
+        a.pickup(); this.playTape(def, e); this.grabEnt(e, 'tape'); break;
       case 'toy': {
         this.save.toys[def.toyId] = true; this.persist();
         a.pickup(); a.squeak(null, 0.1); this.later(0.16, () => this.audio.squeak(null, 0.08));
         this.vibrate([20, 40, 20]);
         const n = toyCount(this.save, this.chapter.id), tot = (TOYS[this.chapter.id] || []).length;
         this.ui.toast(`Lost Toy ${n}/${tot}: ${def.name}`, 5, def.tag);
-        this.removeEnt(e);
+        this.grabEnt(e);
         break;
       }
       case 'keypad':
-        this.ui.openKeypad((v) => {
+        this.hands.play('press', { point: handPoint(e.obj) });
+        this.afterHands(0.3, () => this.ui.openKeypad((v) => {
           if (v === String(def.code)) { def.done = true; if (def.door) this.unlockDoor(def.door, true); if (def.onSuccess) def.onSuccess(this, e); return true; }
           this.emitNoise(e.obj.position, 5, 'beep');
           return false;
-        }, String(def.code).length, def.hint || '');
+        }, String(def.code).length, def.hint || ''));
         break;
-      case 'use': case 'prop':
+      case 'use': case 'prop': {
+        const kind = handAnimFor(def, typeof def.prompt === 'function' ? def.prompt(this, e) : def.prompt);
+        if (!def.hold && e.obj) this.hands.play(kind, { point: handPoint(e.obj) });
         if (def.noise) this.emitNoise(e.obj.position, def.noise, 'use');
         e.used = true;
         if (def.onUse) def.onUse(this, e);
         break;
+      }
     }
+  }
+
+  // v1.6: pickups fly into the left hand instead of vanishing.
+  grabEnt(e, kind = 'grab') {
+    const obj = e.obj, point = obj ? obj.getWorldPosition(new THREE.Vector3()) : null;
+    if (obj) obj.updateMatrixWorld(true);
+    this.removeEnt(e);
+    if (obj && point) this.hands.play(kind, { point, obj });
+  }
+
+  // Runs fn once the hand animation has had `sec` to play (immediately for test bots).
+  afterHands(sec, fn) {
+    if (this.instantUI) { fn(); return; }
+    this.player.busy = sec + 0.1;
+    this.later(sec, () => { if (this.state === 'playing' && !this.exiting) fn(); });
   }
 
   removeEnt(e) {
@@ -636,7 +662,9 @@ export class Game {
 
   readNote(def, e) {
     this.addJournal({ kind: 'note', title: def.title, text: def.text });
-    this.ui.openNote(def.title, typeof def.text === 'function' ? def.text(this) : def.text, 'note');
+    const open = () => this.ui.openNote(def.title, typeof def.text === 'function' ? def.text(this) : def.text, 'note');
+    if (e && e.type === 'note' && e.obj) { this.hands.play('read', { point: e.obj.getWorldPosition(new THREE.Vector3()) }); this.afterHands(0.55, open); }
+    else open();
   }
 
   playTape(def, e) {
@@ -644,7 +672,7 @@ export class Game {
     this.save.tapes[id] = true; this.persist(); this.updateTapeCount();
     this.addJournal({ kind: 'tape', title: def.title, text: def.text });
     if (def.onPlay) def.onPlay(this, e);
-    this.openTape(this.chapter.id, def.title, def.text, def.voice);
+    this.afterHands(1.15, () => this.openTape(this.chapter.id, def.title, def.text, def.voice));
   }
 
   // Real recorded audio through the cassette deck when available; otherwise the transcript (+ browser speech).
@@ -869,6 +897,7 @@ export class Game {
     else if (this.state === 'jumpscare') { this.updateJumpscare(dt); this.updateEnemiesVisual(dt); }
     else if (this.state === 'cutscene' && this.cutscene) this.cutscene.update(dt);
     else if (this.state === 'paused' && this.ui.modal) this.modalInput();
+    if (this.hands) this.hands.update(dt);
     if (this.touchUI) this.touchUI.update();
     this.tapedeck.update();
     this.shake = Math.max(0, this.shake - dt * 1.5);
@@ -954,6 +983,7 @@ export class Game {
           const holding = i.down('KeyE') || i.mouseDown;
           if (holding) {
             this.holdT += dt / desc.hold;
+            if (target.ent && target.ent.obj) this.hands.setHold(handAnimFor(target.ent.def, desc.text), handPoint(target.ent.obj), this.holdT);
             if (!this.holdSound || this.time - this.holdSound > 0.4) { this.holdSound = this.time; const def = target.ent.def; if (def.holdSound) def.holdSound(this, target.ent); }
             if (this.holdT >= 1) { this.holdT = 0; this.activate(target); }
           } else this.holdT = Math.max(0, this.holdT - dt * 2);

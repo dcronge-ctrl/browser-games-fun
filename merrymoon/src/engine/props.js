@@ -392,8 +392,28 @@ const builders = {
     return [1.2, 0.6];
   },
   musicBox(g, o) {
-    add(g, box(0.6, 0.8, 0.6), mats.paint('#e8d8f0'), 0, 0.4, 0);
-    add(g, box(0.5, 0.35, 0.5), mats.paint(o.color || '#b8a6ff'), 0, 0.97, 0);
+    // v1.6: a proper antique music box — lacquered cabinet on brass ball feet, mouldings, corner
+    // trims, painted panels in the box's colour, a drum with brass bands, then the symbol on top
+    const lac = mat('mbLacquer', () => new THREE.MeshPhysicalMaterial({ color: '#3a1d30', roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.18 }));
+    const brass = mat('mbBrass', () => new THREE.MeshStandardMaterial({ color: '#a8823c', roughness: 0.32, metalness: 1 }));
+    const panel = mat('mbPanel' + (o.color || ''), () => new THREE.MeshPhysicalMaterial({ color: new THREE.Color(o.color || '#b8a6ff').multiplyScalar(0.55), roughness: 0.5, clearcoat: 0.6, clearcoatRoughness: 0.3 }));
+    for (const [x, z] of [[-0.26, -0.26], [0.26, -0.26], [-0.26, 0.26], [0.26, 0.26]]) add(g, sph(0.045, 14, 10), brass, x, 0.045, z);
+    add(g, box(0.64, 0.06, 0.64), mats.darkWood(), 0, 0.11, 0);
+    add(g, box(0.6, 0.035, 0.6), lac, 0, 0.155, 0);
+    add(g, box(0.56, 0.56, 0.56), lac, 0, 0.45, 0);
+    add(g, box(0.62, 0.04, 0.62), lac, 0, 0.75, 0);
+    add(g, box(0.64, 0.025, 0.64), mats.darkWood(), 0, 0.78, 0);
+    for (const [x, z] of [[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28]]) add(g, box(0.03, 0.56, 0.03), brass, x, 0.45, z);
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2, cx = Math.sin(a) * 0.283, cz = Math.cos(a) * 0.283;
+      add(g, box(0.4, 0.36, 0.012), panel, cx, 0.45, cz, 0, a);
+      add(g, box(0.43, 0.018, 0.016), brass, cx, 0.64, cz, 0, a);
+      add(g, box(0.43, 0.018, 0.016), brass, cx, 0.26, cz, 0, a);
+      add(g, sph(0.05, 16, 10), panel, Math.sin(a) * 0.292, 0.45, Math.cos(a) * 0.292, 0, 0, 0);
+    }
+    add(g, cyl(0.2, 0.22, 0.36, 32), panel, 0, 0.98, 0);
+    for (const y of [0.81, 1.16]) add(g, geo('mbBand', () => new THREE.TorusGeometry(0.215, 0.016, 8, 40)), brass, 0, y, 0, Math.PI / 2);
+    add(g, cyl(0.17, 0.2, 0.04, 32), lac, 0, 1.18, 0);
     const top = new THREE.Group(); top.position.y = 1.2; g.add(top);
     const sym = o.symbol || 'star';
     const m = new THREE.MeshStandardMaterial({ color: o.color || '#ffd84d', emissive: o.color || '#ffd84d', emissiveIntensity: 0.25, roughness: 0.3 });
@@ -402,7 +422,7 @@ const builders = {
     else if (sym === 'cloud') { for (const [x, y, r] of [[-0.1, 0.18, 0.09], [0.0, 0.24, 0.11], [0.11, 0.18, 0.09]]) add(top, sph(r), m, x, y, 0); }
     else if (sym === 'sun') { add(top, sph(0.11), m, 0, 0.22, 0); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(top, geo('ray', () => new THREE.ConeGeometry(0.03, 0.1, 6)), m, Math.cos(a) * 0.18, 0.22 + Math.sin(a) * 0.18, 0, 0, 0, a - Math.PI / 2); } }
     add(top, cyl(0.02, 0.02, 0.2, 8), mats.chrome(), 0, 0.05, 0);
-    const key = new THREE.Group(); key.position.set(0.32, 0.95, 0); g.add(key);
+    const key = new THREE.Group(); key.position.set(0.2, 0.95, 0); g.add(key);
     add(key, cyl(0.02, 0.02, 0.15, 8), mats.chrome(), 0.05, 0, 0, 0, 0, Math.PI / 2);
     add(key, geo('keyloop', () => new THREE.TorusGeometry(0.05, 0.015, 8, 16)), mats.chrome(), 0.14, 0.05, 0, 0, Math.PI / 2);
     add(key, geo('keyloop', () => new THREE.TorusGeometry(0.05, 0.015, 8, 16)), mats.chrome(), 0.14, -0.05, 0, 0, Math.PI / 2);

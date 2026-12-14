@@ -60,7 +60,7 @@ function windBox(g, e, sym) {
   if (ORDER[step] === sym) {
     g.flags.boxStep = step + 1;
     e.playing = true;
-    e.obj.userData.symMat.emissiveIntensity = 2.2;
+    e.obj.userData.symMat.emissiveIntensity = 1.3;
     g.audio.musicBox(e.obj.position, 0.2, 1, 0);
     if (g.flags.boxStep === 4) {
       g.later(2, () => {
