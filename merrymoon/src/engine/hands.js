@@ -429,7 +429,10 @@ export class Hands {
     // diagonal palm grip: the barrel runs from the heel of the hand out past the thumb-index web,
     // so the beam points roughly along the forearm like a real held torch
     this.flash.rotation.y = FL_ANGLE;
-    this.flash.position.set(0.006, -0.036, -0.06);
+    // held near the tail: the fist sits behind/right of the torch and the barrel runs out ahead
+    // past the thumb, instead of the back half poking out toward the camera
+    const fwdIn = V(-Math.sin(FL_ANGLE), 0, -Math.cos(FL_ANGLE));
+    this.flash.position.set(0.006, -0.036, -0.06).addScaledVector(fwdIn, 0.062);
     this.arms.R.hand.add(this.flash);
     // left wrist: watch
     this.watch = this.buildWatch(); this.arms.L.handMesh.add(this.watch);
