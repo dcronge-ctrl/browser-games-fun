@@ -24,6 +24,14 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.6.2
+
+- The flashlight now uses a proper fist grip: your fingers wrap around the barrel, the head sticks out past
+  your thumb and index finger, and the tail cap shows just below your little finger.
+- The hands look less plastic. The skin is matte with a soft, low shine and fine pores, with faint veins
+  and creases. Warm light now bleeds into the shadow side and the edges, the way real skin glows under a
+  torch. Fingertips and knuckles are slightly redder.
+
 ## What's new in 1.6.1
 
 - The flashlight is now gripped near its tail, so your fist sits on the right of the torch and the barrel
@@ -172,7 +180,7 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.6.1.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.6.2.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.

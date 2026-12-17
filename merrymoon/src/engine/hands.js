@@ -46,11 +46,21 @@ function skinTextures() {
       x.fillStyle = g; x.fillRect(px - r, py - r, r * 2, r * 2);
     }
     for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(140,90,60,${0.15 + R() * 0.2})`; x.beginPath(); x.arc(R() * w, R() * h, 0.6 + R() * 1.2, 0, 7); x.fill(); }
+    // faint bluish veins and fine darker creases
+    x.lineCap = 'round';
+    for (let i = 0; i < 14; i++) {
+      let px = R() * w, py = R() * h, a = R() * 6.3;
+      x.strokeStyle = `rgba(110,120,160,${0.06 + R() * 0.06})`; x.lineWidth = 1.5 + R() * 2.5;
+      x.beginPath(); x.moveTo(px, py);
+      for (let k = 0; k < 6; k++) { a += (R() - 0.5) * 0.8; px += Math.cos(a) * 10; py += Math.sin(a) * 10; x.lineTo(px, py); }
+      x.stroke();
+    }
+    for (let i = 0; i < 120; i++) { const px = R() * w, py = R() * h, a = R() * 6.3, l = 3 + R() * 7; x.strokeStyle = `rgba(120,70,55,${0.05 + R() * 0.07})`; x.lineWidth = 0.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
   });
   // pores and fine creases for the bump map
   const bump = ctex(256, 256, (x, w, h) => {
     x.fillStyle = '#808080'; x.fillRect(0, 0, w, h);
-    for (let i = 0; i < 5000; i++) { const v = R() < 0.5 ? 60 : 170; x.fillStyle = `rgba(${v},${v},${v},${0.25 + R() * 0.3})`; x.fillRect(R() * w, R() * h, 1, 1); }
+    for (let i = 0; i < 9000; i++) { const v = R() < 0.5 ? 60 : 170; x.fillStyle = `rgba(${v},${v},${v},${0.25 + R() * 0.3})`; x.fillRect(R() * w, R() * h, 1, 1); }
     x.strokeStyle = 'rgba(70,70,70,0.25)'; x.lineWidth = 0.8;
     for (let i = 0; i < 90; i++) { const px = R() * w, py = R() * h, a = R() * 3; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * 14, py + Math.sin(a) * 14); x.stroke(); }
   }, false);
@@ -177,14 +187,14 @@ class SkinGeo {
 }
 
 // ---------------------------------------------------------------- hand
-const FL_ANGLE = 0.72; // flashlight barrel angle across the right palm
+const FL_ANGLE = 1.35; // hammer grip: barrel runs across the palm, lens out above the thumb
 const FINGERS = [ // x (right hand, palm down, thumb at -x), knuckle z, segment lengths, radius
   { x: -0.031, z: -0.094, len: [0.046, 0.027, 0.022], r: 0.0103 },
   { x: -0.010, z: -0.098, len: [0.050, 0.031, 0.024], r: 0.0106 },
   { x: 0.011, z: -0.095, len: [0.047, 0.029, 0.023], r: 0.0101 },
   { x: 0.030, z: -0.086, len: [0.037, 0.021, 0.019], r: 0.0090 },
 ];
-const SKIN = '#c99a80', SKIN_PALM = '#d6a891', SKIN_KNUCKLE = '#bf8c76', NAIL = '#e6c6bb', NAIL_TIP = '#f2e6dc';
+const SKIN = '#c4977d', SKIN_PALM = '#d8a690', SKIN_KNUCKLE = '#b57f6c', SKIN_TIP = '#cf9282', NAIL = '#dcbcb2', NAIL_TIP = '#efe2d6';
 
 function buildHand(skinMat) {
   const bones = [];
@@ -232,7 +242,7 @@ function buildHand(skinMat) {
       const g = taper(r0, r1, len, 12, 4);
       g.scale(1, 0.9, 1);
       const parent = k === 0 ? 0 : idx(chain[k - 1]);
-      SG.add(g, M(b), idx(b), k === 0 ? SKIN : SKIN, parent, (v) => 0.5 * (1 - (-v.z) / (r0 * 1.3)));
+      SG.add(g, M(b), idx(b), k === 2 ? SKIN_TIP : SKIN, parent, (v) => 0.5 * (1 - (-v.z) / (r0 * 1.3)));
       if (k > 0) SG.add(place(new THREE.SphereGeometry(r0 * 1.02, 10, 8), null, null, [1, 0.9, 1]), M(b), idx(b), SKIN_KNUCKLE, parent, () => 0.5);
       if (k === 2) {
         const nail = place(roundBox(r1 * 1.5, 0.0024, len * 0.62, 0.0011, 2), V(0, r1 * 0.78, -len * 0.62), [-0.06, 0, 0]);
@@ -417,7 +427,18 @@ export class Hands {
     this.g = game;
     this.cam = game.camera;
     const tex = skinTextures();
-    this.skinMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', vertexColors: true, map: tex.map, bumpMap: tex.bump, bumpScale: 0.35, roughness: 0.56, sheen: 0.45, sheenRoughness: 0.55, sheenColor: new THREE.Color('#ff8a70').multiplyScalar(0.25), clearcoat: 0.06, clearcoatRoughness: 0.6 });
+    // Skin, not plastic: soft low specular, no clearcoat, finer pores, a red velvet sheen at the
+    // edges, and wrap lighting that bleeds warm red into the shadow side (light scattering
+    // under the skin, the way real hands glow at the edges under a torch).
+    this.skinMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', vertexColors: true, map: tex.map, bumpMap: tex.bump, bumpScale: 0.7, roughness: 0.66, specularIntensity: 0.32, specularColor: new THREE.Color('#ffe6dc'), sheen: 0.55, sheenRoughness: 0.85, sheenColor: new THREE.Color('#d0604a').multiplyScalar(0.3) });
+    this.skinMat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+        'vec3 irradiance = dotNL * directLight.color;',
+        `vec3 irradiance = dotNL * directLight.color;
+        float sssNL = saturate((dot(geometryNormal, directLight.direction) + 0.5) / 1.5);
+        reflectedLight.directDiffuse += (sssNL * sssNL - dotNL * 0.6) * max(0.0, 1.0 - dotNL) * directLight.color * vec3(0.5, 0.13, 0.07) * BRDF_Lambert(material.diffuseColor);`));
+    };
+    this.skinMat.customProgramCacheKey = () => 'handskin';
     const fb = fabricBump();
     this.sleeveMat = new THREE.MeshPhysicalMaterial({ color: '#3d4436', roughness: 0.92, sheen: 0.25, sheenRoughness: 0.8, sheenColor: new THREE.Color('#58604e'), bumpMap: fb, bumpScale: 1.4 });
     this.root = new THREE.Group();
@@ -431,8 +452,10 @@ export class Hands {
     this.flash.rotation.y = FL_ANGLE;
     // held near the tail: the fist sits behind/right of the torch and the barrel runs out ahead
     // past the thumb, instead of the back half poking out toward the camera
+    // fist closed round the lower barrel: head sticks out past the thumb and index finger,
+    // the tail cap just shows below the little finger
     const fwdIn = V(-Math.sin(FL_ANGLE), 0, -Math.cos(FL_ANGLE));
-    this.flash.position.set(0.006, -0.036, -0.06).addScaledVector(fwdIn, 0.062);
+    this.flash.position.set(0.002, -0.034, -0.068).addScaledVector(fwdIn, 0.025);
     this.arms.R.hand.add(this.flash);
     // left wrist: watch
     this.watch = this.buildWatch(); this.arms.L.handMesh.add(this.watch);
@@ -590,7 +613,7 @@ export class Hands {
     rp.z -= this.flashJolt * 0.012;
     R.tp.copy(rp);
     R.tq.copy(this.aimQuat(rp, run ? V(0.25, -0.6, -1) : null));
-    R.tf = [0.55 + this.thumbPress * 0.35, 0.72, 0.8, 0.84, 0.88]; R.topp = 0.75; R.tspread = 0;
+    R.tf = [0.72 + this.thumbPress * 0.25, 0.86, 0.9, 0.93, 0.96]; R.topp = 0.95; R.tspread = 0;
     // left: hanging low, swings into view when running
     const lp = V(-0.21, -0.46, -0.24);
     lp.x -= this.sway.x; lp.y += this.sway.y;
