@@ -187,7 +187,7 @@ class SkinGeo {
 }
 
 // ---------------------------------------------------------------- hand
-const FL_ANGLE = 1.35; // hammer grip: barrel runs across the palm, lens out above the thumb
+const FL_ANGLE = -Math.PI / 2; // fist round the barrel, lens out past the little finger, thumb on the tail switch
 const FINGERS = [ // x (right hand, palm down, thumb at -x), knuckle z, segment lengths, radius
   { x: -0.031, z: -0.094, len: [0.046, 0.027, 0.022], r: 0.0103 },
   { x: -0.010, z: -0.098, len: [0.050, 0.031, 0.024], r: 0.0106 },
@@ -452,10 +452,10 @@ export class Hands {
     this.flash.rotation.y = FL_ANGLE;
     // held near the tail: the fist sits behind/right of the torch and the barrel runs out ahead
     // past the thumb, instead of the back half poking out toward the camera
-    // fist closed round the lower barrel: head sticks out past the thumb and index finger,
-    // the tail cap just shows below the little finger
-    const fwdIn = V(-Math.sin(FL_ANGLE), 0, -Math.cos(FL_ANGLE));
-    this.flash.position.set(0.002, -0.034, -0.068).addScaledVector(fwdIn, 0.025);
+    // A right fist seen from behind: knuckles to the right, fingers wrapped round the barrel from
+    // the right, the head sticking out ahead past the little finger and the thumb resting on the
+    // tail switch nearest the player (so a click is a real thumb press).
+    this.flash.position.set(0.062, -0.034, -0.068);
     this.arms.R.hand.add(this.flash);
     // left wrist: watch
     this.watch = this.buildWatch(); this.arms.L.handMesh.add(this.watch);
