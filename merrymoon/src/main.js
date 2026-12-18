@@ -98,7 +98,7 @@ document.querySelectorAll('[data-back]').forEach((b) => {
 
 function openSettings() {
   const s = game.settings;
-  $('set-sens').value = s.sens; $('set-vol').value = s.vol; $('set-mus').value = s.music; $('set-bright').value = s.bright;
+  $('set-sens').value = s.sens; $('set-vol').value = s.vol; $('set-mus').value = s.music; $('set-bright').value = s.bright; $('set-res').value = s.res || 1; showRes();
   $('set-quality').value = s.quality; $('set-diff').value = s.difficulty; $('set-voice').checked = s.voice; $('set-invert').checked = s.invert; $('set-vibrate').checked = s.vibrate !== false;
   show('settings');
 }
@@ -106,7 +106,9 @@ const bindSetting = (id, key, parse = parseFloat, ev = 'input') => $(id).addEven
   game.settings[key] = e.target.type === 'checkbox' ? e.target.checked : parse(e.target.value);
   game.applySettings(); game.persistSettings();
 });
-bindSetting('set-sens', 'sens'); bindSetting('set-vol', 'vol'); bindSetting('set-mus', 'music'); bindSetting('set-bright', 'bright');
+bindSetting('set-sens', 'sens'); bindSetting('set-res', 'res');
+function showRes() { $('set-res-val').textContent = (+game.settings.res || 1).toFixed(2) + '×'; }
+$('set-res').addEventListener('input', showRes); bindSetting('set-vol', 'vol'); bindSetting('set-mus', 'music'); bindSetting('set-bright', 'bright');
 bindSetting('set-quality', 'quality', String, 'change'); bindSetting('set-diff', 'difficulty', String, 'change');
 bindSetting('set-voice', 'voice', Boolean, 'change'); bindSetting('set-invert', 'invert', Boolean, 'change');
 bindSetting('set-vibrate', 'vibrate', Boolean, 'change');

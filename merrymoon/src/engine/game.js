@@ -73,7 +73,7 @@ const FXShader = {
 export class Game {
   constructor(chapters) {
     this.chapters = chapters;
-    this.settings = Object.assign({ sens: 1, vol: 0.8, music: 0.7, bright: 1.15, quality: isTouchDevice() ? 'medium' : 'high', difficulty: 'normal', voice: true, invert: false, vibrate: true }, safeParse(store.get(SET_KEY)));
+    this.settings = Object.assign({ sens: 1, vol: 0.8, music: 0.7, bright: 1.15, res: 1, quality: isTouchDevice() ? 'medium' : 'high', difficulty: 'normal', voice: true, invert: false, vibrate: true }, safeParse(store.get(SET_KEY)));
     this.save = Object.assign({ unlocked: 1, current: 0, tapes: {}, journal: [], deaths: 0, playTime: 0, endings: {}, toys: {} }, safeParse(store.get(SAVE_KEY)));
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }));
     r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -139,8 +139,15 @@ export class Game {
     fl.castShadow = Q.flShadow > 0;
     if (Q.flShadow) fl.shadow.mapSize.set(Q.flShadow, Q.flShadow);
     if (fl.shadow.map) { fl.shadow.map.dispose(); fl.shadow.map = null; }
-    this.ratio = q === 'ultra' ? Math.max(Math.min(devicePixelRatio, 2), Math.min(2, 3840 / innerWidth)) : Math.min(devicePixelRatio, Q.ratio);
-    this.renderer.setPixelRatio(this.ratio);
+    const baseRatio = q === 'ultra' ? Math.max(Math.min(devicePixelRatio, 2), Math.min(2, 3840 / innerWidth)) : Math.min(devicePixelRatio, Q.ratio);
+    // v1.6.4: resolution scale (0.5x-2.0x) on top of the quality preset; below 1 renders fewer
+    // pixels and upscales, for weaker phones. Capped so the canvas never exceeds ~5K wide.
+    const res = Math.min(2, Math.max(0.5, +s.res || 1));
+    this.ratio = Math.max(0.25, Math.min(baseRatio * res, 5120 / Math.max(1, innerWidth), 4));
+    if (this.ratio !== this.renderer.getPixelRatio()) {
+      this.renderer.setPixelRatio(this.ratio);
+      if (this.composer) this.resize();
+    }
     this.bloom.enabled = Q.bloom;
     this.gtao.enabled = Q.ao;
     this.smaa.enabled = Q.aa;

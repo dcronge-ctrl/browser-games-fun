@@ -24,6 +24,13 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.6.4
+
+- **Resolution scale** (Settings, 0.5× to 2.0×). This multiplies the render resolution on top of the
+  graphics quality preset. Below 1.0× the game draws fewer pixels and scales them up, which gives a big
+  frame-rate boost on lower-end phones. Above 1.0× it renders sharper on strong hardware. The change
+  applies instantly and is remembered.
+
 ## What's new in 1.6.3
 
 - The flashlight hand now reads as a right hand. You see your fist from behind with the knuckles on the
@@ -186,7 +193,7 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.6.3.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.6.4.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.
