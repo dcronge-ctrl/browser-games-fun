@@ -1,9 +1,12 @@
 // Builds a chapter's 3D world from an ASCII tile map: walls, floors, ceilings, doors, lamps,
 // decoration, collision, line of sight and A* pathfinding.
 import * as THREE from 'three';
+import { buildArchitecture } from './architecture.js';
 import { wallTexture, floorTexture, hedgeTexture, labelTexture } from './textures.js';
 import { makeProp, makeDecal, mats } from './props.js';
 import { mulberry32, pick } from './util.js';
+import { dressLevel } from './dresser.js';
+import { placeToys } from './collectibles.js';
 
 export const T = 2.5; // tile size in metres
 const WALL_CHARS = new Set(['#', '%']);
@@ -27,6 +30,9 @@ export class Level {
     this.entities = []; // raw placements for game
     this.staticBoxes = new Map(); // tile key -> [boxes]
     this.occupied = new Set();
+    this.blocked = new Set(); // v1.4: tiles filled by furniture (mascots path around them)
+    this.wallUsed = new Set(); // tile*4+dir already holding something on that wall
+    this.decorObjs = [];
     this.rnd = mulberry32(chapter.id * 977 + 13);
   }
 
@@ -64,9 +70,49 @@ export class Level {
         if (def.lamp) this.addLamp(x, z, def.lamp === true ? {} : def.lamp);
       } else if (c >= 'a' && c <= 'z' && c !== 'x') this.waypoints[c] = { x, z };
     }
+    this.placeLore();
     this.buildGeometry();
     this.decorate();
+    dressLevel(this);
+    placeToys(this); // v1.5: Lost Toys
     return this;
+  }
+
+  // v1.2: scatter the chapter's extra notes/tapes on quiet floor tiles beside walls,
+  // spread out across the map and away from the spawn point and scripted objects.
+  placeLore() {
+    const lore = this.ch.lore || [];
+    if (!lore.length) return;
+    const r = mulberry32(this.ch.id * 7919 + 101);
+    const busy = new Set();
+    const mark = (x, z, d) => { for (let dz = -d; dz <= d; dz++) for (let dx = -d; dx <= d; dx++) busy.add(this.key(x + dx, z + dz)); };
+    for (const e of this.entities) mark(e.x, e.z, 1);
+    for (const w of Object.values(this.waypoints)) mark(w.x, w.z, 0);
+    if (this.spawn) mark(this.spawn.x, this.spawn.z, 3);
+    const cands = [];
+    for (let z = 1; z < this.h - 1; z++) for (let x = 1; x < this.w - 1; x++) {
+      const c = this.char(x, z);
+      if (c !== ' ' && c !== '.') continue;
+      if (this.isWall(x, z) || this.doorAt.has(this.key(x, z)) || busy.has(this.key(x, z))) continue;
+      if (this.wallDir(x, z) < 0) continue;
+      let n = 0;
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (!this.isWall(x + dx, z + dz)) n++;
+      if (n >= 5) cands.push([x, z]);
+    }
+    const chosen = [];
+    for (const item of lore) {
+      let best = null, bestD = -1;
+      for (let t = 0; t < 40 && cands.length; t++) {
+        const [x, z] = cands[Math.floor(r() * cands.length)];
+        let d = 1e9;
+        for (const [cx, cz] of chosen) d = Math.min(d, Math.abs(cx - x) + Math.abs(cz - z));
+        if (this.spawn) d = Math.min(d, (Math.abs(this.spawn.x - x) + Math.abs(this.spawn.z - z)) * 0.7);
+        if (d > bestD) { bestD = d; best = [x, z]; }
+      }
+      if (!best) break;
+      chosen.push(best);
+      this.entities.push({ x: best[0], z: best[1], def: { ...item, table: false, lore: true } });
+    }
   }
 
   // ----- geometry -----
@@ -153,6 +199,7 @@ export class Level {
       }
       mkf(top, wallMatA, false);
     }
+    buildArchitecture(this);
   }
 
   addBox(x, z, b) {
@@ -223,26 +270,29 @@ export class Level {
       hinge.position.set(cx, 0, cz);
       if (!d.alongX) hinge.rotation.y = Math.PI / 2;
     } else {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(opening - 0.04, doorH - 0.03, 0.07), pm);
+      // v1.6: the pivot sits a little inside the jamb and the door stops short of square,
+      // so the slab, insets and knobs never pass into the wall beside the frame.
+      const HINGE_IN = 0.075, pw = opening - HINGE_IN - 0.03;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(pw, doorH - 0.03, 0.07), pm);
       m.castShadow = m.receiveShadow = true;
-      m.position.set((opening - 0.04) / 2, doorH / 2, 0);
+      m.position.set(pw / 2, doorH / 2, 0);
       panel.add(m);
       // panel insets + knob
       for (const y of [0.7, 1.7]) {
         const inset = new THREE.Mesh(new THREE.BoxGeometry(opening * 0.7, 0.7, 0.09), mats.wood());
-        inset.position.set(opening / 2, y, 0); inset.castShadow = true; panel.add(inset);
+        inset.position.set(pw / 2, y, 0); inset.castShadow = true; panel.add(inset);
       }
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), mats.chrome());
-      knob.position.set(opening - 0.15, 1.05, 0.07); panel.add(knob);
+      knob.position.set(pw - 0.12, 1.05, 0.07); panel.add(knob);
       const knob2 = knob.clone(); knob2.position.z = -0.07; panel.add(knob2);
       if (d.lock) {
         const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.16), new THREE.MeshStandardMaterial({ map: labelTexture(d.lockText || 'LOCKED', { bg: '#2a1a12', fg: '#e8c070', font: 'bold 48px Georgia' }) }));
-        plate.position.set(opening / 2, 1.55, 0.05); panel.add(plate);
+        plate.position.set(pw / 2, 1.55, 0.05); panel.add(plate);
         const p2 = plate.clone(); p2.rotation.y = Math.PI; p2.position.z = -0.05; panel.add(p2);
       }
       hinge.add(panel);
-      if (d.alongX) hinge.position.set(cx - opening / 2 + 0.02, 0, cz);
-      else { hinge.position.set(cx, 0, cz + opening / 2 - 0.02); hinge.rotation.y = Math.PI / 2; }
+      if (d.alongX) hinge.position.set(cx - opening / 2 + HINGE_IN, 0, cz);
+      else { hinge.position.set(cx, 0, cz + opening / 2 - HINGE_IN); hinge.rotation.y = Math.PI / 2; }
     }
     // frame trim
     const trimM = mats.darkWood();
@@ -268,7 +318,7 @@ export class Level {
       const speed = d.slam ? 6 : d.style === 'shutter' ? 0.8 : 2.2;
       d.amount += Math.sign(target - d.amount) * Math.min(Math.abs(target - d.amount), dt * speed);
       if (d.style === 'shutter') d.panel.position.y = d.amount * 2.3;
-      else d.panel.rotation.y = -d.swing * d.amount * 1.75;
+      else d.panel.rotation.y = -d.swing * d.amount * 1.45; // ~83 degrees: stops short of the wall
       if (d.amount === target) d.slam = false;
     }
   }
@@ -345,6 +395,25 @@ export class Level {
     return true;
   }
 
+  // v1.4: is a straight walk clear of furniture-blocked tiles? (sight is not blocked by
+  // furniture, but a mascot can't walk through a bed, so it must path around it)
+  walkClear(ax, az, bx, bz, rad = 0.35) {
+    if (!this.blocked.size) return true;
+    const dx = bx - ax, dz = bz - az, dist = Math.hypot(dx, dz);
+    if (dist < 0.01) return true;
+    const steps = Math.ceil(dist / 0.4), px = (-dz / dist) * rad, pz = (dx / dist) * rad;
+    const [sx, sz] = this.tileOf(ax, az), [gx, gz] = this.tileOf(bx, bz);
+    const s = this.key(sx, sz), g = this.key(gx, gz);
+    for (let i = 1; i <= steps; i++) {
+      const x = ax + (dx * i) / steps, z = az + (dz * i) / steps;
+      for (const o of [0, 1, -1]) {
+        const [tx, tz] = this.tileOf(x + px * o, z + pz * o), k = this.key(tx, tz);
+        if (k !== s && k !== g && this.blocked.has(k)) return false;
+      }
+    }
+    return true;
+  }
+
   // A* on tiles. canPass(door) decides door passability.
   findPath(sx, sz, gx, gz, canPassDoor) {
     if (this.isWall(gx, gz)) return null;
@@ -376,7 +445,7 @@ export class Level {
         const nx = cx + dx, nz = cz + dz;
         if (this.isWall(nx, nz)) continue;
         const ni = nz * W + nx;
-        if (closed[ni]) continue;
+        if (closed[ni] || (ni !== goal && this.blocked.has(ni))) continue;
         const d = this.doorAt.get(ni);
         if (d) {
           if (canPassDoor && !canPassDoor(d)) continue;
@@ -433,7 +502,17 @@ export class Level {
     pool.rotation.x = -Math.PI / 2; pool.position.set(pos.x, 0.02, pos.z);
     this.group.add(pool);
     this.group.add(fixture);
-    const lamp = { pos: pos.clone().setY(pos.y - 0.2), color, intensity: (def.intensity || this.theme.lampIntensity || 20) * 2.5, flicker: def.flicker ?? (this.rnd() < 0.3), on: def.on ?? (def.off ? false : (this.theme.lampsOn ?? true)), bulbMat, pool, fixture, group: def.group, level: 1 };
+    // volumetric light shaft (High/Ultra): soft additive cone from the fixture to the floor
+    let beam = null;
+    if (!outdoor) {
+      const hgt = pos.y - 0.05;
+      beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, T * 0.95, hgt, 32, 1, true), new THREE.MeshBasicMaterial({ map: beamTexture(), color, transparent: true, opacity: 0.07, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: true }));
+      beam.position.set(pos.x, hgt / 2, pos.z);
+      beam.visible = this.volumetric !== false;
+      beam.renderOrder = 2;
+      this.group.add(beam);
+    }
+    const lamp = { pos: pos.clone().setY(pos.y - 0.2), color, intensity: (def.intensity || this.theme.lampIntensity || 20) * 2.5, flicker: def.flicker ?? (this.rnd() < 0.3), on: def.on ?? (def.off ? false : (this.theme.lampsOn ?? true)), bulbMat, pool, fixture, beam, beamOpacity: 0.07, group: def.group, level: 1 };
     this.lamps.push(lamp);
     this.setLampOn(lamp, lamp.on);
     return lamp;
@@ -443,12 +522,19 @@ export class Level {
     l.on = on;
     l.bulbMat.emissiveIntensity = on ? 3 : 0;
     l.pool.visible = on;
+    if (l.beam) l.beam.visible = on && this.volumetric !== false;
+  }
+
+  setVolumetric(on) {
+    this.volumetric = on;
+    for (const l of this.lamps) if (l.beam) l.beam.visible = on && l.on;
   }
 
   // Scatter themed props and wall decals.
   decorate() {
     const th = this.theme, r = this.rnd;
     const decor = th.decor || [];
+    const furnish = th.furnish || [];
     const density = th.decorDensity ?? 0.12;
     const reserved = new Set();
     for (const e of this.entities) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) reserved.add(this.key(e.x + dx, e.z + dz));
@@ -475,11 +561,22 @@ export class Level {
           dec.rotation.y = Math.atan2(-dx, -dz);
           dec.rotation.z = (r() - 0.5) * 0.12;
           this.group.add(dec);
+          this.wallUsed.add(this.key(x, z) * 4 + wd);
         }
       }
+      // v1.2: everyday set dressing (vending machines, clocks, notice boards...) against walls
+      if (wd >= 0 && furnish.length && floorN >= 6 && r() < (th.furnishDensity ?? 0.06)) {
+        if (this.placeDecor(pick(r, furnish), x, z, wd, floorN, r)) continue;
+      }
       if (floorN < 7 || r() > density || !decor.length) continue;
-      const kind = pick(r, decor);
-      const { obj, solid } = makeProp(kind, {}, r);
+      this.placeDecor(pick(r, decor), x, z, wd, floorN, r);
+    }
+  }
+
+  placeDecor(kind, x, z, wd, floorN, r) {
+    {
+      const { obj, solid } = makeProp(kind, kind === 'pipes' ? { h: this.H } : {}, r); // pipes run floor to ceiling
+      if (obj.userData.wallOnly && wd < 0) return false;
       const c = this.center(x, z);
       if (wd >= 0 && solid) {
         const [dx, dz] = DIRS[wd];
@@ -487,9 +584,10 @@ export class Level {
         c.x += dx * (T / 2 - depth / 2 - 0.05); c.z += dz * (T / 2 - depth / 2 - 0.05);
         obj.rotation.y = Math.atan2(-dx, -dz);
         const half = [Math.abs(dx) ? depth / 2 : solid[0] / 2, Math.abs(dz) ? depth / 2 : solid[0] / 2];
-        this.addBox(x, z, { minX: c.x - half[0], maxX: c.x + half[0], minZ: c.z - half[1], maxZ: c.z + half[1] });
+        if (!obj.userData.wallOnly) this.addBox(x, z, { minX: c.x - half[0], maxX: c.x + half[0], minZ: c.z - half[1], maxZ: c.z + half[1] });
+        this.wallUsed.add(this.key(x, z) * 4 + wd);
       } else if (solid) {
-        if (floorN < 9) continue;
+        if (floorN < 9) return false;
         obj.rotation.y = Math.floor(r() * 4) * Math.PI / 2;
         const hw = Math.max(solid[0], solid[1]) / 2;
         this.addBox(x, z, { minX: c.x - hw, maxX: c.x + hw, minZ: c.z - hw, maxZ: c.z + hw });
@@ -500,9 +598,27 @@ export class Level {
       obj.position.copy(c);
       if (kind === 'mobile') obj.position.y = this.H;
       this.group.add(obj);
+      this.decorObjs.push(obj);
       if (obj.userData.spin) (this.spinners || (this.spinners = [])).push(obj.userData.spin);
+      return true;
     }
   }
+}
+
+let _beam;
+function beamTexture() {
+  if (_beam) return _beam;
+  // brightest at the top, fading to nothing at the floor, soft at the cone's edges
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.05, 'rgba(255,255,255,1)'); g.addColorStop(0.55, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+  const h = x.createLinearGradient(0, 0, 64, 0);
+  h.addColorStop(0, 'rgba(0,0,0,1)'); h.addColorStop(0.5, 'rgba(0,0,0,0)'); h.addColorStop(1, 'rgba(0,0,0,1)');
+  x.globalCompositeOperation = 'destination-out'; x.fillStyle = h; x.globalAlpha = 0.6; x.fillRect(0, 0, 64, 256);
+  _beam = new THREE.CanvasTexture(c);
+  return _beam;
 }
 
 let _pool;

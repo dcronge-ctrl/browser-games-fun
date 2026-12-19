@@ -3,8 +3,8 @@ import { POSTERS, RILEY, countText, slotDevice, lampsOn } from './helpers.js';
 
 const map = [
   '############################################',
-  '#.......##........##.B......##.....#.......#',
-  '#.N..R..##..W...F.##..Y.....##..E..#...L...#',
+  '#.......##........##.B......##..E..#.......#',
+  '#.N..R..##..W...F.##..Y.....##.....#...L...#',
   '#...L...##...L....##...L....##..L..#.......#',
   '#.....K.##.T......##......F.##.....#..####.#',
   '#.......##........##........##.....#.......#',
@@ -64,6 +64,7 @@ export default {
   subtitle: 'Factory Floor — Lines 1 & 2',
   spawnYaw: 0,
   theme: {
+    style: 'industrial',
     wall: { base: '#5a5348', alt: '#4a443a', motif: 'bricks', wains: '#33322e', trim: '#1c1b19', seed: 21 },
     floor: { kind: 'concrete', opts: { a: '#5c5a54', seed: 7 } },
     ceiling: { kind: 'metal', opts: { a: '#26282c' } },
@@ -73,7 +74,9 @@ export default {
     hemi: ['#5a6070', '#1a140c', 0.07],
     footstep: 'hard',
     decor: ['crate', 'barrel', 'boxes', 'shelf', 'pipes', 'crate', 'boxes'],
+    furnish: ['fireExtinguisher','bulletinBoard','wallClock','trashCan','mopBucket','wetFloorSign','vendingMachine','fireExtinguisher'],
     decorDensity: 0.1,
+    dress: { room: 'factory', corridor: 'factoryHall', zones: [[3, 3, 'office'], [13, 3, 'breakroom'], [22, 3, 'office'], [38, 10, 'office'], [38, 26, 'office'], [4, 29, 'breakroom'], [18, 29, 'office'], [26, 29, 'office']] },
     clutter: ['crate', 'barrel', 'boxes'],
     posters: POSTERS,
     graffiti: ['TIDY UP\nTIDY UP', 'CHOMP CHOMP', 'WHERE IS\nMIKEY', 'OFF THE FLOOR\nAFTER 9'],
@@ -82,7 +85,7 @@ export default {
   },
   itemNames: { gear: 'Drive Gear', qckey: 'QC Keycard' },
   legend: {
-    E: { type: 'exit', when: (g) => g.flags.lineOn, fn: (g) => {
+    E: { type: 'exit', sign: 'CARGO LIFT', prompt: 'Ride the cargo lift', lift: true, when: (g) => g.flags.lineOn, fn: (g) => {
       g.say('The lift cage slams shut. Teeth scrape the bars as it rises…', '');
       g.audio.metalClank(g.player.pos, 0.8);
       for (const e of g.enemies) e.deactivate();

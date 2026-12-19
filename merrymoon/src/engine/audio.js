@@ -18,8 +18,10 @@ export class AudioEngine {
     comp.threshold.value = -14; comp.ratio.value = 4;
     this.master.connect(comp); comp.connect(ctx.destination);
     this.sfx = ctx.createGain(); this.sfx.connect(this.master);
-    this.music = ctx.createGain(); this.music.gain.value = this.musicVolume; this.music.connect(this.master);
-    this.amb = ctx.createGain(); this.amb.gain.value = 0.9; this.amb.connect(this.master);
+    // music + ambience go through a ducker so recorded voices stay intelligible on small speakers
+    this.duckGain = ctx.createGain(); this.duckGain.connect(this.master);
+    this.music = ctx.createGain(); this.music.gain.value = this.musicVolume; this.music.connect(this.duckGain);
+    this.amb = ctx.createGain(); this.amb.gain.value = 0.9; this.amb.connect(this.duckGain);
     // reverb send
     this.reverb = ctx.createConvolver();
     this.reverb.buffer = this.impulse(2.8, 2.2);
@@ -33,6 +35,12 @@ export class AudioEngine {
 
   setVolume(v) { this.volume = v; if (this.master) this.master.gain.value = v; }
   setMusicVolume(v) { this.musicVolume = v; if (this.music) this.music.gain.value = v; }
+
+  duck(on) {
+    if (!this.ctx || this.ducked === on) return;
+    this.ducked = on;
+    this.duckGain.gain.setTargetAtTime(on ? 0.3 : 1, this.ctx.currentTime, on ? 0.12 : 0.6);
+  }
 
   impulse(sec, decay) {
     const ctx = this.ctx, len = ctx.sampleRate * sec;

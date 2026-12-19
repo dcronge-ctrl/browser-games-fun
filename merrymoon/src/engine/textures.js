@@ -26,11 +26,48 @@ function cached(key, fn) {
   return cache.get(key);
 }
 
+// ---- resolution scaling --------------------------------------------------------------
+// Artwork is painted in a fixed "logical" size (e.g. 512x1024) on a canvas that is TEXQ times
+// bigger, so the same drawing code produces 1K/2K/4K textures. Slow per-pixel effects (grime)
+// are computed at logical size and upscaled smoothly; a crisp native-resolution grain is added
+// on top so close-ups stay sharp.
+let TEXQ = 1;
+const TEXQ_BY_QUALITY = { low: 1, medium: 1, high: 2, ultra: 4 };
+export function setTextureQuality(q) {
+  const s = TEXQ_BY_QUALITY[q] || 1;
+  if (s === TEXQ) return false;
+  TEXQ = s;
+  for (const t of cache.values()) if (t && t.dispose) t.dispose();
+  cache.clear();
+  return true;
+}
+export function textureScale() { return TEXQ; }
+
+function hiCanvas(w, h, mul = 1) {
+  const s = Math.max(0.5, Math.min(TEXQ * mul, 4096 / Math.max(w, h)));
+  const c = canvas(Math.round(w * s), Math.round(h * s));
+  const ctx = c.getContext('2d');
+  ctx.scale(s, s);
+  return { c, ctx, s };
+}
+
+const noiseTiles = new Map();
+function noiseTile(seed) {
+  if (noiseTiles.has(seed)) return noiseTiles.get(seed);
+  const n = 256, c = canvas(n, n), x = c.getContext('2d');
+  const img = x.createImageData(n, n), d = img.data, r = mulberry32(seed);
+  for (let i = 0; i < d.length; i += 4) { const v = 128 + (r() - 0.5) * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  x.putImageData(img, 0, 0);
+  noiseTiles.set(seed, c);
+  return c;
+}
+
 const hex = (c) => new THREE.Color(c);
 
-// Applies grime noise multiplicatively on top of whatever is drawn.
+// Applies grime noise multiplicatively on top of whatever is drawn (computed at logical size).
 function grime(ctx, w, h, seed, amount = 0.35, scale = 8, bottomDirt = 0) {
-  const img = ctx.getImageData(0, 0, w, h);
+  const m = canvas(w, h), mc = m.getContext('2d');
+  const img = mc.createImageData(w, h);
   const d = img.data;
   const n = makeNoise(seed, scale);
   const n2 = makeNoise(seed + 7, scale * 4);
@@ -38,14 +75,16 @@ function grime(ctx, w, h, seed, amount = 0.35, scale = 8, bottomDirt = 0) {
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
       const u = (x / w) * scale, v = (y / h) * scale;
-      let g = fbm(n, u, v, 4);
+      const g = fbm(n, u, v, 4);
       const speck = n2((x / w) * scale * 4, (y / h) * scale * 4);
       let f = 1 - amount * Math.max(0, g - 0.35) * 1.8 - (speck > 0.82 ? 0.12 : 0);
       if (bottomDirt) f -= bottomDirt * Math.pow(y / h, 6);
-      d[i] *= f; d[i + 1] *= f * 0.98; d[i + 2] *= f * 0.95;
+      f = Math.max(0, f) * 255;
+      d[i] = f; d[i + 1] = f * 0.98; d[i + 2] = f * 0.95; d[i + 3] = 255;
     }
   }
-  ctx.putImageData(img, 0, 0);
+  mc.putImageData(img, 0, 0);
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(m, 0, 0, w, h); ctx.restore();
 }
 
 // Wall: full-height strip (v=0 floor, v=1 ceiling). Wainscot + motif wallpaper.
@@ -54,7 +93,7 @@ export function wallTexture(opts) {
   return cached(key, () => {
     const { base = '#c9b37a', alt = '#b59c5c', wains = '#5b3b2a', motif = 'stripes', seed = 1, trim = '#3a2418', panel = true } = opts;
     const w = 512, h = 1024;
-    const c = canvas(w, h), ctx = c.getContext('2d');
+    const { c, ctx } = hiCanvas(w, h);
     ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
     const rnd = mulberry32(seed);
     // wallpaper motif (top 70%)
@@ -119,6 +158,7 @@ export function wallTexture(opts) {
       ctx.fillStyle = g; ctx.fillRect(x, 0, 6 + rnd() * 18, len);
     }
     grime(ctx, w, h, seed + 11, 0.45, 8, 0.4);
+    fuzz(ctx, w, h, seed + 3, 9);
     // canvas top maps to v=1 (ceiling) with the default flipY
     return toTex(c);
   });
@@ -159,7 +199,8 @@ export function floorTexture(kind, opts = {}) {
   const key = 'floor:' + kind + JSON.stringify(opts);
   return cached(key, () => {
     const w = 512, h = 512;
-    const c = canvas(w, h), ctx = c.getContext('2d');
+    // floors and ceilings fill the whole view: 4096px on Ultra
+    const { c, ctx } = hiCanvas(w, h, TEXQ >= 4 ? 2 : 1);
     const seed = opts.seed || 3;
     const rnd = mulberry32(seed);
     if (kind === 'checker') {
@@ -220,14 +261,17 @@ export function floorTexture(kind, opts = {}) {
         ctx.save(); ctx.translate(x + 8, y + 8); ctx.rotate(0.7); ctx.fillRect(-10, -3, 20, 6); ctx.restore();
       }
       grime(ctx, w, h, seed, 0.7, 6);
-      // rust
+      // rust (painted as an overlay so it scales with resolution)
       const n = makeNoise(seed + 9, 6);
-      const img = ctx.getImageData(0, 0, w, h), d = img.data;
+      const rc = canvas(w, h), rx = rc.getContext('2d');
+      const img = rx.createImageData(w, h), d = img.data;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const v = fbm(n, x / w * 6, y / h * 6, 3);
-        if (v > 0.6) { const i = (y * w + x) * 4, k = Math.min(1, (v - 0.6) * 4); d[i] = d[i] * (1 - k) + 110 * k; d[i + 1] = d[i + 1] * (1 - k) + 55 * k; d[i + 2] = d[i + 2] * (1 - k) + 25 * k; }
+        const i = (y * w + x) * 4;
+        d[i] = 110; d[i + 1] = 55; d[i + 2] = 25; d[i + 3] = v > 0.6 ? Math.min(255, (v - 0.6) * 4 * 255) : 0;
       }
-      ctx.putImageData(img, 0, 0);
+      rx.putImageData(img, 0, 0);
+      ctx.drawImage(rc, 0, 0, w, h);
     } else if (kind === 'grass') {
       ctx.fillStyle = opts.a || '#1f3320'; ctx.fillRect(0, 0, w, h);
       for (let i = 0; i < 9000; i++) {
@@ -255,18 +299,20 @@ export function floorTexture(kind, opts = {}) {
       }
       grime(ctx, w, h, seed, 0.6, 8);
     }
+    fuzz(ctx, w, h, seed + 5, 10);
     return toTex(c);
   });
 }
 
+// Fine grain at the canvas's native resolution (keeps 4K textures crisp up close).
 function fuzz(ctx, w, h, seed, amt) {
-  const img = ctx.getImageData(0, 0, w, h), d = img.data;
-  const r = mulberry32(seed);
-  for (let i = 0; i < d.length; i += 4) {
-    const v = (r() - 0.5) * amt;
-    d[i] += v; d[i + 1] += v; d[i + 2] += v;
-  }
-  ctx.putImageData(img, 0, 0);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.globalAlpha = Math.min(0.9, amt / 40);
+  ctx.fillStyle = ctx.createPattern(noiseTile(seed % 7), 'repeat');
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.restore();
 }
 
 // Fine fabric noise for plush bump maps.
@@ -290,7 +336,8 @@ export function fabricBump() {
 
 export function hedgeTexture() {
   return cached('hedge', () => {
-    const w = 512, h = 512, c = canvas(w, h), ctx = c.getContext('2d');
+    const w = 512, h = 512;
+    const { c, ctx } = hiCanvas(w, h);
     ctx.fillStyle = '#0f2412'; ctx.fillRect(0, 0, w, h);
     const r = mulberry32(77);
     for (let i = 0; i < 2600; i++) {
@@ -473,5 +520,186 @@ export function skyTexture() {
     const t = toTex(c, { repeat: false });
     t.mapping = THREE.EquirectangularReflectionMapping;
     return t;
+  });
+}
+
+// ---- character surface maps (v1.2) ----------------------------------------------------
+// Worn faux-fur: a mostly-light grayscale albedo that the material colour tints, with matted
+// clumps, darker roots, grease near the bottom of each UV island and scattered stains.
+export function furAlbedo(seed = 1) {
+  return cached('furA' + seed + ':' + TEXQ, () => {
+    const w = 512, h = 512;
+    const { c, ctx } = hiCanvas(w, h, 0.5);
+    ctx.fillStyle = '#e6e6e6'; ctx.fillRect(0, 0, w, h);
+    const r = mulberry32(seed * 131 + 7);
+    // strands
+    for (let i = 0; i < 9000; i++) {
+      const x = r() * w, y = r() * h, len = 4 + r() * 10, a = Math.PI / 2 + (r() - 0.5) * 0.7;
+      const v = 150 + Math.floor(r() * 105);
+      ctx.strokeStyle = `rgba(${v},${v},${v},0.55)`; ctx.lineWidth = 0.6 + r() * 0.9;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); ctx.stroke();
+    }
+    // matted clumps
+    for (let i = 0; i < 40; i++) {
+      const x = r() * w, y = r() * h, rad = 10 + r() * 30;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      g.addColorStop(0, 'rgba(90,85,80,0.14)'); g.addColorStop(1, 'rgba(90,85,80,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.fill();
+    }
+    // stains (old soda, grease)
+    for (let i = 0; i < 4; i++) {
+      const x = r() * w, y = r() * h, rad = 20 + r() * 50;
+      const g = ctx.createRadialGradient(x, y, rad * 0.3, x, y, rad);
+      g.addColorStop(0, 'rgba(110,80,40,0.12)'); g.addColorStop(0.85, 'rgba(80,55,25,0.2)'); g.addColorStop(1, 'rgba(80,55,25,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rad, rad * (0.6 + r() * 0.6), r() * 3, 0, 7); ctx.fill();
+    }
+    grime(ctx, w, h, seed + 40, 0.22, 3);
+    fuzz(ctx, w, h, seed + 3, 14);
+    return toTex(c);
+  });
+}
+
+// Directional strand bump for fur (non-colour data).
+export function furBump(seed = 2) {
+  return cached('furB' + seed + ':' + TEXQ, () => {
+    const w = 256, h = 256;
+    const { c, ctx } = hiCanvas(w, h, 1);
+    ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, w, h);
+    const r = mulberry32(seed * 17 + 3);
+    for (let i = 0; i < 7000; i++) {
+      const x = r() * w, y = r() * h, len = 3 + r() * 7, a = Math.PI / 2 + (r() - 0.5) * 0.9;
+      const v = r() < 0.5 ? 40 + r() * 60 : 170 + r() * 80;
+      ctx.strokeStyle = `rgba(${v | 0},${v | 0},${v | 0},0.6)`; ctx.lineWidth = 0.5 + r() * 0.8;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); ctx.stroke();
+    }
+    const t = toTex(c, { srgb: false });
+    t.repeat.set(4, 4);
+    return t;
+  });
+}
+
+// Realistic iris: fibrous radial streaks, darker limbal ring, collarette, crypts.
+export function irisTexture(color = '#3b6a8a', pupilScale = 0.32, slit = false) {
+  return cached('iris' + color + pupilScale + slit + ':' + TEXQ, () => {
+    const w = 256, h = 256;
+    const { c, ctx } = hiCanvas(w, h, 1);
+    const base = new THREE.Color(color);
+    const css = (col, a = 1) => `rgba(${(col.r * 255) | 0},${(col.g * 255) | 0},${(col.b * 255) | 0},${a})`;
+    ctx.fillStyle = '#f1ece4'; ctx.fillRect(0, 0, w, h);
+    const cx = 128, cy = 128, R = 120;
+    const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, R);
+    g.addColorStop(0, css(base.clone().multiplyScalar(0.55))); g.addColorStop(0.45, css(base.clone().lerp(new THREE.Color('#d6b070'), 0.25)));
+    g.addColorStop(0.85, css(base)); g.addColorStop(1, css(base.clone().multiplyScalar(0.25)));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    const r = mulberry32(color.length * 31 + 5);
+    for (let i = 0; i < 420; i++) {
+      const a = r() * Math.PI * 2, r0 = R * (0.3 + r() * 0.15), r1 = R * (0.75 + r() * 0.25);
+      const lighter = r() < 0.5;
+      ctx.strokeStyle = lighter ? css(base.clone().lerp(new THREE.Color('#fff2d0'), 0.5), 0.25) : css(base.clone().multiplyScalar(0.35), 0.3);
+      ctx.lineWidth = 0.6 + r() * 1.4;
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+      ctx.quadraticCurveTo(cx + Math.cos(a + 0.08) * (r0 + r1) / 2, cy + Math.sin(a + 0.08) * (r0 + r1) / 2, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); ctx.stroke();
+    }
+    ctx.strokeStyle = css(base.clone().lerp(new THREE.Color('#e0b060'), 0.5), 0.5); ctx.lineWidth = 3;
+    ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, rr = R * (0.46 + Math.sin(i * 2.7) * 0.04); ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } ctx.stroke();
+    ctx.fillStyle = '#050403';
+    ctx.beginPath();
+    if (slit) ctx.ellipse(cx, cy, R * 0.09, R * 0.78, 0, 0, 7); else ctx.arc(cx, cy, R * pupilScale, 0, 7);
+    ctx.fill();
+    return toTex(c, { repeat: false });
+  });
+}
+
+// Bloodshot sclera.
+export function scleraTexture() {
+  return cached('sclera:' + TEXQ, () => {
+    const w = 256, h = 128;
+    const { c, ctx } = hiCanvas(w, h, 1);
+    ctx.fillStyle = '#ece4d8'; ctx.fillRect(0, 0, w, h);
+    const r = mulberry32(77);
+    ctx.strokeStyle = 'rgba(170,40,40,0.45)';
+    for (let i = 0; i < 40; i++) {
+      let x = r() * w, y = r() < 0.5 ? h * 0.5 + r() * 10 : h * 0.5 - r() * 10;
+      ctx.lineWidth = 0.4 + r() * 0.9; ctx.beginPath(); ctx.moveTo(x, y);
+      for (let k = 0; k < 6; k++) { x += (r() - 0.5) * 20; y += (y > h / 2 ? 1 : -1) * (3 + r() * 8); ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, 'rgba(120,90,70,0.35)'); g.addColorStop(0.35, 'rgba(0,0,0,0)'); g.addColorStop(0.65, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(120,90,70,0.35)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    return toTex(c, { repeat: false });
+  });
+}
+
+// Reptile scales (bump) + painted-rubber wear (albedo multiplier).
+export function scaleBump() {
+  return cached('scales:' + TEXQ, () => {
+    const w = 256, h = 256;
+    const { c, ctx } = hiCanvas(w, h, 1);
+    ctx.fillStyle = '#3a3a3a'; ctx.fillRect(0, 0, w, h);
+    const r = mulberry32(4);
+    for (let row = 0; row < 18; row++) for (let col = 0; col < 18; col++) {
+      const x = col * 14.2 + (row % 2) * 7 + (r() - 0.5) * 2, y = row * 14.2 + (r() - 0.5) * 2, s = 5.5 + r() * 2;
+      const g = ctx.createRadialGradient(x - 1, y - 1, 0, x, y, s);
+      g.addColorStop(0, '#d8d8d8'); g.addColorStop(0.75, '#9a9a9a'); g.addColorStop(1, '#3a3a3a');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.9, 0, 0, 7); ctx.fill();
+    }
+    const t = toTex(c, { srgb: false }); t.repeat.set(5, 5); return t;
+  });
+}
+
+export function wornPaint(seed = 3) {
+  return cached('worn' + seed + ':' + TEXQ, () => {
+    const w = 512, h = 512;
+    const { c, ctx } = hiCanvas(w, h, 0.5);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    const r = mulberry32(seed * 7 + 1);
+    for (let i = 0; i < 120; i++) {
+      const x = r() * w, y = r() * h, s = 2 + r() * 10;
+      ctx.fillStyle = `rgba(${150 + r() * 40 | 0},${140 + r() * 30 | 0},${120 | 0},0.8)`;
+      ctx.beginPath(); for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; ctx.lineTo(x + Math.cos(a) * s * (0.5 + r()), y + Math.sin(a) * s * (0.5 + r())); } ctx.fill();
+    }
+    grime(ctx, w, h, seed + 11, 0.45, 5);
+    fuzz(ctx, w, h, seed, 10);
+    return toTex(c);
+  });
+}
+
+// Feathers: overlapping scalloped rows with central shafts.
+export function featherTexture(seed = 5) {
+  return cached('feath' + seed + ':' + TEXQ, () => {
+    const w = 512, h = 512;
+    const { c, ctx } = hiCanvas(w, h, 0.5);
+    ctx.fillStyle = '#d8d8d8'; ctx.fillRect(0, 0, w, h);
+    const r = mulberry32(seed);
+    for (let row = 0; row < 16; row++) for (let col = 0; col < 13; col++) {
+      const x = col * 40 + (row % 2) * 20 + Math.sin(row * 3.1 + col) * 4, y = row * 34 + Math.cos(col * 2.3 + row) * 4;
+      const v = 150 + r() * 90;
+      const g = ctx.createLinearGradient(x, y - 30, x, y + 10);
+      g.addColorStop(0, `rgb(${v * 0.8 | 0},${v * 0.8 | 0},${v * 0.8 | 0})`); g.addColorStop(1, `rgb(${v | 0},${v | 0},${v | 0})`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, 22, 32, 0, 0, Math.PI); ctx.fill();
+      ctx.strokeStyle = 'rgba(40,30,20,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 30); ctx.stroke();
+      ctx.strokeStyle = 'rgba(30,20,10,0.25)'; ctx.lineWidth = 0.6;
+      for (let k = 0; k < 10; k++) { ctx.beginPath(); ctx.moveTo(x, y + 3 + k * 2.6); ctx.lineTo(x + (k % 2 ? 18 : -18), y + 8 + k * 2.6); ctx.stroke(); }
+      if (r() < 0.25) { ctx.fillStyle = 'rgba(30,20,10,0.35)'; ctx.beginPath(); ctx.ellipse(x + (r() - 0.5) * 10, y + 14, 3 + r() * 4, 6, 0, 0, 7); ctx.fill(); }
+    }
+    grime(ctx, w, h, seed + 9, 0.3, 5);
+    const t = toTex(c); t.repeat.set(3, 4); return t;
+  });
+}
+
+// Porcelain with craquelure and hairline cracks.
+export function porcelainTexture(seed = 8) {
+  return cached('porcT' + seed + ':' + TEXQ, () => {
+    const w = 512, h = 512;
+    const { c, ctx } = hiCanvas(w, h, 0.5);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    const r = mulberry32(seed);
+    ctx.strokeStyle = 'rgba(120,100,90,0.18)'; ctx.lineWidth = 0.5;
+    for (let i = 0; i < 260; i++) { let x = r() * w, y = r() * h; ctx.beginPath(); ctx.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - 0.5) * 30; y += (r() - 0.5) * 30; ctx.lineTo(x, y); } ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(40,25,20,0.7)'; ctx.lineWidth = 1.1;
+    for (let i = 0; i < 6; i++) { let x = r() * w, y = r() * h; ctx.beginPath(); ctx.moveTo(x, y); for (let k = 0; k < 14; k++) { x += (r() - 0.5) * 34; y += 6 + r() * 14; ctx.lineTo(x, y); } ctx.stroke(); }
+    grime(ctx, w, h, seed + 2, 0.25, 4);
+    return toTex(c);
   });
 }
