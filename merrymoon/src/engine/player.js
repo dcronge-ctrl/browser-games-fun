@@ -23,6 +23,7 @@ export class Player {
     this.lean = 0;
     this.moveAmount = 0;
     this.frozen = false;
+    this.busy = 0; // v1.6: seconds the hands are busy (picking up a note or tape): no walking
     this.cam = game.camera;
 
     // Flashlight: shadow-casting spot that lags slightly behind the view.
@@ -36,7 +37,8 @@ export class Player {
     game.scene.add(fl); game.scene.add(this.flTarget);
     this.flDir = new THREE.Vector3(0, 0, -1);
     // faint personal fill light so pitch black is still navigable
-    this.fill = new THREE.PointLight('#8090b0', 0.6, 5, 2);
+    // v1.6: no falloff (decay 0), so the hands right in front of the eye aren't blown out
+    this.fill = new THREE.PointLight('#8090b0', 0.16, 5.5, 0);
     game.scene.add(this.fill);
   }
 
@@ -46,7 +48,7 @@ export class Player {
 
   place(x, z, yaw = 0) {
     this.pos.set(x, 0, z); this.yaw = yaw; this.pitch = 0; this.vel.set(0, 0, 0);
-    this.hidden = null; this.crouching = false; this.eye = EYE;
+    this.hidden = null; this.crouching = false; this.eye = EYE; this.busy = 0;
     this.flDir.set(-Math.sin(yaw), 0, -Math.cos(yaw));
   }
 
@@ -80,11 +82,13 @@ export class Player {
 
     // movement
     let fx = 0, fz = 0;
-    if (!this.frozen) {
+    this.busy = Math.max(0, this.busy - dt);
+    if (!this.frozen && !this.busy) {
       if (input.down('KeyW') || input.down('ArrowUp')) fz += 1;
       if (input.down('KeyS') || input.down('ArrowDown')) fz -= 1;
       if (input.down('KeyA') || input.down('ArrowLeft')) fx -= 1;
       if (input.down('KeyD') || input.down('ArrowRight')) fx += 1;
+      fx += input.moveX || 0; fz += input.moveY || 0;
     }
     const crouchKey = input.down('KeyC');
     if (crouchKey !== this.crouching) {
@@ -96,7 +100,7 @@ export class Player {
     this.sprinting = wantSprint && !this.exhausted && this.stamina > 0;
     const base = g.settings.difficulty === 'easy' ? 1.08 : 1;
     const speed = (this.sprinting ? 5.7 : this.crouching ? 1.6 : 3.1) * base;
-    const len = Math.hypot(fx, fz) || 1;
+    const len = Math.max(1, Math.hypot(fx, fz)); // analog stick can walk slower than full speed
     const fwd = this.forward;
     const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
     const wish = new THREE.Vector3().addScaledVector(fwd, fz / len).addScaledVector(right, fx / len).multiplyScalar(speed);
@@ -147,7 +151,7 @@ export class Player {
   updateFlash(dt, input) {
     const g = this.game;
     if (input.hit('KeyF') && !this.frozen) {
-      if (this.battery > 0) { this.flashOn = !this.flashOn; g.audio.click(); }
+      if (this.battery > 0) { this.flashOn = !this.flashOn; g.audio.click(); if (g.hands) g.hands.pressFlash(); }
       else g.ui.toast('Flashlight is dead — find batteries');
     }
     if (this.flashOn) {

@@ -1,0 +1,890 @@
+[
+ {
+  "id": "r000",
+  "who": "ANNOUNCER",
+  "voice": "nPczCjzI2devNBz1zQrb",
+  "lines": [
+   "Kids! Do YOU want a friend who never, ever leaves?"
+  ],
+  "prompt": "Kids! Do YOU want a friend who never, ever leaves?"
+ },
+ {
+  "id": "r001",
+  "who": "CHILDREN",
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "lines": [
+   "Merrymoon, Merrymoon, where every dream comes true!"
+  ],
+  "prompt": "[singing] Merrymoon, Merrymoon, where every dream comes true!"
+ },
+ {
+  "id": "r002",
+  "who": "ANNOUNCER",
+  "voice": "nPczCjzI2devNBz1zQrb",
+  "lines": [
+   "Meet SUNNY BUMBLES and the Heartstuffed Friends! With patented Kindness Cores, they learn your laugh, your name, your favourite game!"
+  ],
+  "prompt": "Meet SUNNY BUMBLES and the Heartstuffed Friends! With patented Kindness Cores, they learn your laugh, your name, your favourite game!"
+ },
+ {
+  "id": "r003",
+  "who": "SUNNY",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "lines": [
+   "I'll always be your friend! Always. Always. Al—"
+  ],
+  "prompt": "I'll always be your friend! Always. Always. Al—"
+ },
+ {
+  "id": "r004",
+  "who": "ANNOUNCER",
+  "voice": "nPczCjzI2devNBz1zQrb",
+  "lines": [
+   "Visit Merrymoon Meadow this summer! Batteries not included."
+  ],
+  "prompt": "Visit Merrymoon Meadow this summer! Batteries not included."
+ },
+ {
+  "id": "r005",
+  "who": "GUS",
+  "voice": "iP95p4xoKVk53GoZ742B",
+  "lines": [
+   "Log, uh, March '97. Gus Petrakis, maintenance.",
+   "The Kindness Cores are doing something they shouldn't. They're supposed to store maybe two hundred phrases. Sunny's core is full. Completely full. And it keeps growing.",
+   "I asked Dr. Marlowe where the extra data comes from. She said \"from the Heart, Gus. Where else?\"",
+   "There's a room under the factory I'm not cleared for. The cables all go there."
+  ],
+  "prompt": "Log, uh, March '97. Gus Petrakis, maintenance.\nThe Kindness Cores are doing something they shouldn't. They're supposed to store maybe two hundred phrases. Sunny's core is full. Completely full. And it keeps growing.\nI asked Dr. Marlowe where the extra data comes from. She said \"from the Heart, Gus. Where else?\"\nThere's a room under the factory I'm not cleared for. The cables all go there."
+ },
+ {
+  "id": "r006",
+  "who": "GUS",
+  "voice": "iP95p4xoKVk53GoZ742B",
+  "lines": [
+   "Last night I heard Sunny say my daughter's name. I never told him my daughter's name."
+  ],
+  "prompt": "Last night I heard Sunny say my daughter's name. I never told him my daughter's name."
+ },
+ {
+  "id": "r007",
+  "who": "CAROL",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "lines": [
+   "Hi, this is Carol, Peter Sato's mum? He came home from the sleepover— sorry, he was supposed to come home from the sleepover, and nobody's answering. Please call me back."
+  ],
+  "prompt": "Hi, this is Carol, Peter Sato's mum? He came home from the sleepover— sorry, he was supposed to come home from the sleepover, and nobody's answering. Please call me back."
+ },
+ {
+  "id": "r008",
+  "who": "CAROL",
+  "voice": "hpp4J3VqNfWAUOO0d1Us",
+  "lines": [
+   "It's Carol again. It's Sunday. Please."
+  ],
+  "prompt": "It's Carol again. It's Sunday. Please."
+ },
+ {
+  "id": "r009",
+  "who": "CHILD",
+  "voice": "FGY2WhTYpPnrIDTdsKH5",
+  "lines": [
+   "Mummy, it's okay. Sunny says I can stay forever."
+  ],
+  "prompt": "Mummy, it's okay. Sunny says I can stay forever."
+ },
+ {
+  "id": "r010",
+  "who": "MARLOWE",
+  "voice": "pFZP5JQG7iQjIQuC4Bku",
+  "lines": [
+   "Evelyn Marlowe, memo to engineering.",
+   "The Kindness Cores remain... adequate. Children love them for a week, then they become furniture. A friend that only pretends to love you is not a friend.",
+   "The Heart Engine changes that. During sleepovers it will listen. Laughter, names, the way a child says goodnight — the Engine learns it all and gives it to the friends.",
+   "The friends will not pretend anymore. They will remember. They will keep.",
+   "That is what Merrymoon promises. Every dream comes true. Every night."
+  ],
+  "prompt": "Evelyn Marlowe, memo to engineering.\nThe Kindness Cores remain... adequate. Children love them for a week, then they become furniture. A friend that only pretends to love you is not a friend.\nThe Heart Engine changes that. During sleepovers it will listen. Laughter, names, the way a child says goodnight — the Engine learns it all and gives it to the friends.\nThe friends will not pretend anymore. They will remember. They will keep.\nThat is what Merrymoon promises. Every dream comes true. Every night."
+ },
+ {
+  "id": "r011",
+  "who": "INSPECTOR",
+  "voice": "cjVigY5qzO86Huf0OWal",
+  "lines": [
+   "Unit C-04, Chompsy, final QC. Jaw servo — pass. Wheel base — pass. Smile — within tolerance."
+  ],
+  "prompt": "Unit C-04, Chompsy, final QC. Jaw servo — pass. Wheel base — pass. Smile — within tolerance."
+ },
+ {
+  "id": "r012",
+  "who": "INSPECTOR",
+  "voice": "cjVigY5qzO86Huf0OWal",
+  "lines": [
+   "Uh. Jaw closed on the test dowel. Won't open. Pressure gauge is off the scale.",
+   "...is it making that noise? That's — is that crying? It sounds like it's coming from inside the—"
+  ],
+  "prompt": "Uh. Jaw closed on the test dowel. Won't open. Pressure gauge is off the scale.\n...is it making that noise? That's — is that crying? It sounds like it's coming from inside the—"
+ },
+ {
+  "id": "r013",
+  "who": "UNIT",
+  "voice": "SOYHLrjzK2X1ezoPC6cr",
+  "lines": [
+   "TIDY UP! TIDY UP!"
+  ],
+  "prompt": "TIDY UP! TIDY UP!"
+ },
+ {
+  "id": "r014",
+  "who": "INSPECTOR",
+  "voice": "cjVigY5qzO86Huf0OWal",
+  "lines": [
+   "Mark it as passed. Just mark it passed. I want it off my table."
+  ],
+  "prompt": "Mark it as passed. Just mark it passed. I want it off my table."
+ },
+ {
+  "id": "r015",
+  "who": "SUPERVISOR",
+  "voice": "CwhRBWXzGAHq8TQ4Fs17",
+  "lines": [
+   "Handover, night shift. Chompsy units 9 through 14 passed QC. Unit 11 failed — kept biting the test dummy. Not the hand. The face.",
+   "Marlowe came down and talked to it. Just talked. Five minutes. Then it passed.",
+   "She called it \"M.\" Like it was a name."
+  ],
+  "prompt": "Handover, night shift. Chompsy units 9 through 14 passed QC. Unit 11 failed — kept biting the test dummy. Not the hand. The face.\nMarlowe came down and talked to it. Just talked. Five minutes. Then it passed.\nShe called it \"M.\" Like it was a name."
+ },
+ {
+  "id": "r016",
+  "who": "SUPERVISOR",
+  "voice": "CwhRBWXzGAHq8TQ4Fs17",
+  "lines": [
+   "...Who turned the line back on?"
+  ],
+  "prompt": "...Who turned the line back on?"
+ },
+ {
+  "id": "r017",
+  "who": "THEO",
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "lines": [
+   "Is it recording? Okay. This is Theo. I'm at the sleepover and Riley isn't, 'cause Riley said sleepovers are for babies.",
+   "Sunny says I can stay up as late as I want. He says the Heart wants to hear me dream.",
+   "Riley, when you hear this, you have to come to the next one. Promise. Sunny says he'll keep me safe till you get here."
+  ],
+  "prompt": "[childlike] Is it recording? Okay. This is Theo. I'm at the sleepover and Riley isn't, 'cause Riley said sleepovers are for babies.\nSunny says I can stay up as late as I want. He says the Heart wants to hear me dream.\nRiley, when you hear this, you have to come to the next one. Promise. Sunny says he'll keep me safe till you get here."
+ },
+ {
+  "id": "r018",
+  "who": "SUNNY",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "lines": [
+   "Lights out, Theo."
+  ],
+  "prompt": "Lights out, Theo."
+ },
+ {
+  "id": "r019",
+  "who": "NURSE",
+  "voice": "XrExE9yKIg1WjnnlVkGX",
+  "lines": [
+   "Nurse Abernathy. It's 11:35. The lights are out in the whole wing, the doors won't open, and the children are laughing.",
+   "All six of them, in their sleep. The same laugh. At the same time.",
+   "Lulla is standing over Jonah's bed, singing. She doesn't have a voice box. Lulla units don't have voice boxes."
+  ],
+  "prompt": "Nurse Abernathy. It's 11:35. The lights are out in the whole wing, the doors won't open, and the children are laughing.\nAll six of them, in their sleep. The same laugh. At the same time.\nLulla is standing over Jonah's bed, singing. She doesn't have a voice box. Lulla units don't have voice boxes."
+ },
+ {
+  "id": "r020",
+  "who": "NURSE",
+  "voice": "XrExE9yKIg1WjnnlVkGX",
+  "lines": [
+   "The Heart Engine readout says \"CAPTURE: 6 OF 6\". Oh God. Oh God, it's taking them—"
+  ],
+  "prompt": "The Heart Engine readout says \"CAPTURE: 6 OF 6\". Oh God. Oh God, it's taking them—"
+ },
+ {
+  "id": "r021",
+  "who": "CHILD",
+  "voice": "FGY2WhTYpPnrIDTdsKH5",
+  "lines": [
+   "Are you awake?"
+  ],
+  "prompt": "Are you awake?"
+ },
+ {
+  "id": "r022",
+  "who": "SECOND CHILD",
+  "voice": "EXAVITQu4vr4xnSDxMaL",
+  "lines": [
+   "I'm always awake now."
+  ],
+  "prompt": "I'm always awake now."
+ },
+ {
+  "id": "r023",
+  "who": "CHILD",
+  "voice": "FGY2WhTYpPnrIDTdsKH5",
+  "lines": [
+   "Does Lulla let you dream?"
+  ],
+  "prompt": "Does Lulla let you dream?"
+ },
+ {
+  "id": "r024",
+  "who": "SECOND CHILD",
+  "voice": "EXAVITQu4vr4xnSDxMaL",
+  "lines": [
+   "Lulla IS the dream."
+  ],
+  "prompt": "Lulla IS the dream."
+ },
+ {
+  "id": "r025",
+  "who": "OKAFOR",
+  "voice": "onwK4e9ZLuTAKqWW03F9",
+  "lines": [
+   "The Winter Revue was Dr. Marlowe's idea. A live show. Dot and Dash would dance for the children with the Heart Engine running.",
+   "They danced beautifully. For three hours. The music stopped after the first song but they kept dancing.",
+   "Little Priya asked them to stop. They stopped. Then she looked away, just for a second, to find her mother."
+  ],
+  "prompt": "The Winter Revue was Dr. Marlowe's idea. A live show. Dot and Dash would dance for the children with the Heart Engine running.\nThey danced beautifully. For three hours. The music stopped after the first song but they kept dancing.\nLittle Priya asked them to stop. They stopped. Then she looked away, just for a second, to find her mother."
+ },
+ {
+  "id": "r026",
+  "who": "OKAFOR",
+  "voice": "onwK4e9ZLuTAKqWW03F9",
+  "lines": [
+   "Her mother says Priya was right there. Holding her hand. And then the dolls were holding it instead."
+  ],
+  "prompt": "Her mother says Priya was right there. Holding her hand. And then the dolls were holding it instead."
+ },
+ {
+  "id": "r027",
+  "who": "GUS",
+  "voice": "iP95p4xoKVk53GoZ742B",
+  "lines": [
+   "Log, June '97. Dot and Dash don't show up on the security tapes moving. Not once. But every morning they're somewhere new.",
+   "I pointed a camera at Dot all night. She didn't move. I pointed it at Dash all night — she didn't move either. Dot did.",
+   "They know which one you're watching.",
+   "Marlowe says the Heart taught them \"manners\". Says they learned it from a little girl who played statues. Freeze when someone looks.",
+   "Which little girl, Evelyn? Which one?"
+  ],
+  "prompt": "Log, June '97. Dot and Dash don't show up on the security tapes moving. Not once. But every morning they're somewhere new.\nI pointed a camera at Dot all night. She didn't move. I pointed it at Dash all night — she didn't move either. Dot did.\nThey know which one you're watching.\nMarlowe says the Heart taught them \"manners\". Says they learned it from a little girl who played statues. Freeze when someone looks.\nWhich little girl, Evelyn? Which one?"
+ },
+ {
+  "id": "r028",
+  "who": "STAGE MANAGER",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "lines": [
+   "Okay, from the top, Winter Revue. Lights... music... Dot, Dash, positions."
+  ],
+  "prompt": "Okay, from the top, Winter Revue. Lights... music... Dot, Dash, positions."
+ },
+ {
+  "id": "r029",
+  "who": "STAGE MANAGER",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "lines": [
+   "Freeze! Good. Hold it. Now— lights down."
+  ],
+  "prompt": "Freeze! Good. Hold it. Now— lights down."
+ },
+ {
+  "id": "r030",
+  "who": "STAGE MANAGER",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "lines": [
+   "I said HOLD it. Lights up!"
+  ],
+  "prompt": "I said HOLD it. Lights up!"
+ },
+ {
+  "id": "r031",
+  "who": "STAGE MANAGER",
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "lines": [
+   "...Where did they go? They were right— they're right behind me, aren't they."
+  ],
+  "prompt": "...Where did they go? They were right— they're right behind me, aren't they."
+ },
+ {
+  "id": "r032",
+  "who": "MARLOWE",
+  "voice": "pFZP5JQG7iQjIQuC4Bku",
+  "lines": [
+   "You keep asking where they are, Gus.",
+   "They are HERE. They are happier than they have ever been. No scraped knees. No growing up. No parents who forget to pick them up on time.",
+   "Theo laughs every night. Do you know how rare that is? A laugh that never ends?",
+   "If you go down to the Heart House, Gus, the friends will stop you. Not because I tell them to. Because they love being alive."
+  ],
+  "prompt": "You keep asking where they are, Gus.\nThey are HERE. They are happier than they have ever been. No scraped knees. No growing up. No parents who forget to pick them up on time.\nTheo laughs every night. Do you know how rare that is? A laugh that never ends?\nIf you go down to the Heart House, Gus, the friends will stop you. Not because I tell them to. Because they love being alive."
+ },
+ {
+  "id": "r033",
+  "who": "HOOTSWORTH",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "lines": [
+   "Good evening, class! Today's lesson: PAYING ATTENTION.",
+   "An owl can turn its head almost all the way around. That means I see the whole classroom. Every desk. Every whisper.",
+   "But I can only look one way at a time, can't I? Hoo hoo."
+  ],
+  "prompt": "Good evening, class! Today's lesson: PAYING ATTENTION.\nAn owl can turn its head almost all the way around. That means I see the whole classroom. Every desk. Every whisper.\nBut I can only look one way at a time, can't I? Hoo hoo."
+ },
+ {
+  "id": "r034",
+  "who": "CHILD",
+  "voice": "FGY2WhTYpPnrIDTdsKH5",
+  "lines": [
+   "Please let me go home."
+  ],
+  "prompt": "Please let me go home."
+ },
+ {
+  "id": "r035",
+  "who": "HOOTSWORTH",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "lines": [
+   "No talking in class, Ava."
+  ],
+  "prompt": "No talking in class, Ava."
+ },
+ {
+  "id": "r036",
+  "who": "HOOTSWORTH",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "lines": [
+   "Good evening, class! Pop quiz!",
+   "Question one. If six friends go to sleep, and six friends wake up, how many children went home?"
+  ],
+  "prompt": "Good evening, class! Pop quiz!\nQuestion one. If six friends go to sleep, and six friends wake up, how many children went home?"
+ },
+ {
+  "id": "r037",
+  "who": "HOOTSWORTH",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "lines": [
+   "That's right. None! Gold star!",
+   "Question two. If a grown-up comes into the library after dark... who sees them first?"
+  ],
+  "prompt": "That's right. None! Gold star!\nQuestion two. If a grown-up comes into the library after dark... who sees them first?"
+ },
+ {
+  "id": "r038",
+  "who": "HOOTSWORTH",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "lines": [
+   "I do."
+  ],
+  "prompt": "I do."
+ },
+ {
+  "id": "r039",
+  "who": "GUS",
+  "voice": "iP95p4xoKVk53GoZ742B",
+  "lines": [
+   "Last log. August 12th, '97. Three days since the sleepover. The police came and went. Marlowe showed them the empty dorm and cried real tears.",
+   "I'm going to the Heart House. There's a manual shutdown in the core. Pull the heart cables, then the console. That's what the schematic says.",
+   "Sunny follows me now. He's learned how to open doors. He stands outside the boiler room and hums.",
+   "If somebody finds this — the kids aren't dead. They're IN there. Shut it down. Let them go."
+  ],
+  "prompt": "Last log. August 12th, '97. Three days since the sleepover. The police came and went. Marlowe showed them the empty dorm and cried real tears.\nI'm going to the Heart House. There's a manual shutdown in the core. Pull the heart cables, then the console. That's what the schematic says.\nSunny follows me now. He's learned how to open doors. He stands outside the boiler room and hums.\nIf somebody finds this — the kids aren't dead. They're IN there. Shut it down. Let them go."
+ },
+ {
+  "id": "r040",
+  "who": "THEO",
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "lines": [
+   "Riley? Riley, I can hear you walking. Your shoes sound the same.",
+   "Sunny's listening too. He gets scared when you come closer. He thinks you're gonna take me away and then he'll be empty again.",
+   "It's not so bad in here. It's warm. But I'm tired of being Sunny.",
+   "Come up to the Meadow. Ride the carousel. That's how you get in."
+  ],
+  "prompt": "[childlike] Riley? Riley, I can hear you walking. Your shoes sound the same.\nSunny's listening too. He gets scared when you come closer. He thinks you're gonna take me away and then he'll be empty again.\nIt's not so bad in here. It's warm. But I'm tired of being Sunny.\nCome up to the Meadow. Ride the carousel. That's how you get in."
+ },
+ {
+  "id": "r041",
+  "who": "GUS",
+  "voice": "iP95p4xoKVk53GoZ742B",
+  "lines": [
+   "I'm in the depths. I followed the cables. They go to the freight lift, then out under the Meadow.",
+   "Chompsy's down here with me. He's not chasing. He's just... sitting by the boiler. Like a kid by a fire.",
+   "I think it's Marcus. Marcus Tran. Nine years old. He used to ride the Chompsy cart every Saturday.",
+   "Marcus, if you can hear me, I'm going to get you out. I promise."
+  ],
+  "prompt": "I'm in the depths. I followed the cables. They go to the freight lift, then out under the Meadow.\nChompsy's down here with me. He's not chasing. He's just... sitting by the boiler. Like a kid by a fire.\nI think it's Marcus. Marcus Tran. Nine years old. He used to ride the Chompsy cart every Saturday.\nMarcus, if you can hear me, I'm going to get you out. I promise."
+ },
+ {
+  "id": "r042",
+  "who": "SUNNY",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "lines": [
+   "Hello, Riley! It's me! Your best friend!",
+   "Theo told me all about you. How you were going to come to the next sleepover. How you promised.",
+   "There wasn't a next sleepover, Riley. There was only this one. It never ended.",
+   "I kept him safe. I kept him happy. I kept him. You LEFT him.",
+   "Don't go into the Heart House. If you go in, I'll be empty again. And I don't want to be empty."
+  ],
+  "prompt": "Hello, Riley! It's me! Your best friend!\nTheo told me all about you. How you were going to come to the next sleepover. How you promised.\nThere wasn't a next sleepover, Riley. There was only this one. It never ended.\nI kept him safe. I kept him happy. I kept him. You LEFT him.\nDon't go into the Heart House. If you go in, I'll be empty again. And I don't want to be empty."
+ },
+ {
+  "id": "r043",
+  "who": "MARLOWE",
+  "voice": "pFZP5JQG7iQjIQuC4Bku",
+  "lines": [
+   "Welcome, everyone, to Merrymoon Meadow!"
+  ],
+  "prompt": "Welcome, everyone, to Merrymoon Meadow!"
+ },
+ {
+  "id": "r044",
+  "who": "MARLOWE",
+  "voice": "pFZP5JQG7iQjIQuC4Bku",
+  "lines": [
+   "When I was a little girl, my toys were my only friends. And every one of them, sooner or later, ended up in a box in the attic. Forgotten.",
+   "Here, no friend is ever forgotten. And no child is ever alone.",
+   "Here, every dream comes true. Every night. Forever!"
+  ],
+  "prompt": "When I was a little girl, my toys were my only friends. And every one of them, sooner or later, ended up in a box in the attic. Forgotten.\nHere, no friend is ever forgotten. And no child is ever alone.\nHere, every dream comes true. Every night. Forever!"
+ },
+ {
+  "id": "r045",
+  "who": "THEO",
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "lines": [
+   "Riley, if you find this — I'm okay. Sunny's really nice. He says I can stay as long as I want.",
+   "The grown-ups are asleep. The Heart is so loud tonight. It sounds happy.",
+   "Sunny says if I go inside him I'll never be scared of the dark again. Isn't that cool?",
+   "…I wish you came, Riley. You promised."
+  ],
+  "prompt": "[childlike] Riley, if you find this — I'm okay. Sunny's really nice. He says I can stay as long as I want.\nThe grown-ups are asleep. The Heart is so loud tonight. It sounds happy.\nSunny says if I go inside him I'll never be scared of the dark again. Isn't that cool?\n…I wish you came, Riley. You promised."
+ },
+ {
+  "id": "r046",
+  "who": "THEO",
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "lines": [
+   "I'll wait for you. Okay? I'll wait."
+  ],
+  "prompt": "[childlike] I'll wait for you. Okay? I'll wait."
+ },
+ {
+  "id": "r047",
+  "who": "ENGINEER",
+  "voice": "pNInz6obpgDQGcFmaJgB",
+  "lines": [
+   "Heart Engine calibration, day one-hundred-and-twelve.",
+   "Output's stable. All seven mascots responsive. Except… they keep responding after the power's cut. We pulled the main breaker an hour ago. Sunny's still walking.",
+   "The four feed cables are the only thing we haven't touched. Marlowe won't let us. She says they're \"load-bearing\" for something that isn't electricity.",
+   "For the record — if anyone ever does pull those cables, do it fast. And don't be standing near Sunny when you do."
+  ],
+  "prompt": "Heart Engine calibration, day one-hundred-and-twelve.\nOutput's stable. All seven mascots responsive. Except… they keep responding after the power's cut. We pulled the main breaker an hour ago. Sunny's still walking.\nThe four feed cables are the only thing we haven't touched. Marlowe won't let us. She says they're \"load-bearing\" for something that isn't electricity.\nFor the record — if anyone ever does pull those cables, do it fast. And don't be standing near Sunny when you do."
+ },
+ {
+  "id": "r048",
+  "who": "MARLOWE",
+  "voice": "pFZP5JQG7iQjIQuC4Bku",
+  "lines": [
+   "I can hear them in the walls now. All six. They sing in the pipes.",
+   "Theo asked me tonight if Riley was coming. I told him yes. I don't know why I said it. I think he made me say it.",
+   "The Heart grants wishes, you see. That's all it ever did. A child wished for a friend who would never leave. And I— I wished that nobody would ever have to say goodbye.",
+   "We were both granted exactly what we asked for."
+  ],
+  "prompt": "I can hear them in the walls now. All six. They sing in the pipes.\nTheo asked me tonight if Riley was coming. I told him yes. I don't know why I said it. I think he made me say it.\nThe Heart grants wishes, you see. That's all it ever did. A child wished for a friend who would never leave. And I— I wished that nobody would ever have to say goodbye.\nWe were both granted exactly what we asked for."
+ },
+ {
+  "id": "r049",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "Twenty-nine years. I swore I would never set foot in this place again."
+  ],
+  "prompt": "Twenty-nine years. I swore I would never set foot in this place again."
+ },
+ {
+  "id": "r050",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "The letter said Theo was still waiting for me. Theo has been gone since the night of the sleepover."
+  ],
+  "prompt": "The letter said Theo was still waiting for me. Theo has been gone since the night of the sleepover."
+ },
+ {
+  "id": "r051",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "Get in. Find out what happened to him. Get out."
+  ],
+  "prompt": "Get in. Find out what happened to him. Get out."
+ },
+ {
+  "id": "r052",
+  "who": "SUNNY",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "lines": [
+   "Welcome back, friend."
+  ],
+  "prompt": "Welcome back, friend."
+ },
+ {
+  "id": "r053",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "The cargo elevator still runs. Somebody wanted me down here."
+  ],
+  "prompt": "The cargo elevator still runs. Somebody wanted me down here."
+ },
+ {
+  "id": "r054",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "The assembly line. Gus said the cables all run under the factory."
+  ],
+  "prompt": "The assembly line. Gus said the cables all run under the factory."
+ },
+ {
+  "id": "r055",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "The Dream Wing. This is where we were supposed to sleep that night."
+  ],
+  "prompt": "The Dream Wing. This is where we were supposed to sleep that night."
+ },
+ {
+  "id": "r056",
+  "who": "THEO",
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "lines": [
+   "Riley? Is that you? You have to be really quiet."
+  ],
+  "prompt": "[childlike] Riley? Is that you? You have to be really quiet."
+ },
+ {
+  "id": "r057",
+  "who": "THEO",
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "lines": [
+   "Lulla doesn't like it when grown-ups are awake."
+  ],
+  "prompt": "[childlike] Lulla doesn't like it when grown-ups are awake."
+ },
+ {
+  "id": "r058",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "Theo...?"
+  ],
+  "prompt": "Theo...?"
+ },
+ {
+  "id": "r059",
+  "who": "LULLA",
+  "voice": "Xb7hH8MSUJpSbSDYk0k2",
+  "lines": [
+   "Shhhh. Sleep now."
+  ],
+  "prompt": "[whispers] Shhhh. Sleep now."
+ },
+ {
+  "id": "r060",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "Down the Night Stairs, and into the old showroom."
+  ],
+  "prompt": "Down the Night Stairs, and into the old showroom."
+ },
+ {
+  "id": "r061",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "They're mannequins. Just mannequins."
+  ],
+  "prompt": "They're mannequins. Just mannequins."
+ },
+ {
+  "id": "r062",
+  "who": "DOLL",
+  "voice": "FGY2WhTYpPnrIDTdsKH5",
+  "lines": [
+   "You moved."
+  ],
+  "prompt": "You moved."
+ },
+ {
+  "id": "r063",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "A classroom. Someone has been writing on the board."
+  ],
+  "prompt": "A classroom. Someone has been writing on the board."
+ },
+ {
+  "id": "r064",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "That's... my name."
+  ],
+  "prompt": "That's... my name."
+ },
+ {
+  "id": "r065",
+  "who": "HOOTSWORTH",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "lines": [
+   "Ah. A latecomer. Take your seat, Riley."
+  ],
+  "prompt": "Ah. A latecomer. Take your seat, Riley."
+ },
+ {
+  "id": "r066",
+  "who": "HOOTSWORTH",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "lines": [
+   "Class is in session. Forever."
+  ],
+  "prompt": "Class is in session. Forever."
+ },
+ {
+  "id": "r067",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "The boiler room. It's hot down here. Like breath."
+  ],
+  "prompt": "The boiler room. It's hot down here. Like breath."
+ },
+ {
+  "id": "r068",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "Gus's tape recorder. He made it this far."
+  ],
+  "prompt": "Gus's tape recorder. He made it this far."
+ },
+ {
+  "id": "r069",
+  "who": "GUS",
+  "voice": "iP95p4xoKVk53GoZ742B",
+  "lines": [
+   "Marcus, if you can hear me... I'm going to get you out."
+  ],
+  "prompt": "Marcus, if you can hear me... I'm going to get you out."
+ },
+ {
+  "id": "r070",
+  "who": "CHOMPSY",
+  "voice": "SOYHLrjzK2X1ezoPC6cr",
+  "lines": [
+   "Chomp, chomp, chomp."
+  ],
+  "prompt": "Chomp, chomp, chomp."
+ },
+ {
+  "id": "r071",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "Merrymoon Meadow. The carousel was Theo's favourite."
+  ],
+  "prompt": "Merrymoon Meadow. The carousel was Theo's favourite."
+ },
+ {
+  "id": "r072",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "It's turning. The power's been off for twenty years, and it's turning."
+  ],
+  "prompt": "It's turning. The power's been off for twenty years, and it's turning."
+ },
+ {
+  "id": "r073",
+  "who": "THEO",
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "lines": [
+   "Come play, Riley! Everybody's waiting for you at the Heart House!"
+  ],
+  "prompt": "[childlike] Come play, Riley! Everybody's waiting for you at the Heart House!"
+ },
+ {
+  "id": "r074",
+  "who": "SUNNY_TORN",
+  "voice": "N2lVS1w4EtoT3dr4eOWO",
+  "lines": [
+   "You promised you would come back for him."
+  ],
+  "prompt": "You promised you would come back for him."
+ },
+ {
+  "id": "r075",
+  "who": "SUNNY_TORN",
+  "voice": "N2lVS1w4EtoT3dr4eOWO",
+  "lines": [
+   "You're late."
+  ],
+  "prompt": "You're late."
+ },
+ {
+  "id": "r076",
+  "who": "MARLOWE",
+  "voice": "pFZP5JQG7iQjIQuC4Bku",
+  "lines": [
+   "If you are hearing this, then you came for him. I always hoped somebody would."
+  ],
+  "prompt": "If you are hearing this, then you came for him. I always hoped somebody would."
+ },
+ {
+  "id": "r077",
+  "who": "RILEY",
+  "voice": "SAz9YHcvj6GT2YYXdXww",
+  "lines": [
+   "I'm here, Theo. I'm coming to get you."
+  ],
+  "prompt": "I'm here, Theo. I'm coming to get you."
+ },
+ {
+  "id": "r078",
+  "who": "THEO",
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "lines": [
+   "I know. I always knew you would."
+  ],
+  "prompt": "[childlike] I know. I always knew you would."
+ },
+ {
+  "id": "r079",
+  "who": "THEO",
+  "voice": "cgSgspJ2msm6clMCkdW9",
+  "lines": [
+   "It's warm in the Heart, Riley. Come and see."
+  ],
+  "prompt": "[childlike] It's warm in the Heart, Riley. Come and see."
+ },
+ {
+  "id": "r080",
+  "who": "SUNNY",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "lines": [
+   "Found you, friend!"
+  ],
+  "prompt": "Found you, friend!"
+ },
+ {
+  "id": "r081",
+  "who": "SUNNY",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "lines": [
+   "Stay. Forever."
+  ],
+  "prompt": "Stay. Forever."
+ },
+ {
+  "id": "r082",
+  "who": "SUNNY",
+  "voice": "bIHbv24MWmeRgasZH58o",
+  "lines": [
+   "Time to play!"
+  ],
+  "prompt": "Time to play!"
+ },
+ {
+  "id": "r083",
+  "who": "SUNNY_TORN",
+  "voice": "N2lVS1w4EtoT3dr4eOWO",
+  "lines": [
+   "Why did you leave him?"
+  ],
+  "prompt": "Why did you leave him?"
+ },
+ {
+  "id": "r084",
+  "who": "SUNNY_TORN",
+  "voice": "N2lVS1w4EtoT3dr4eOWO",
+  "lines": [
+   "You came back."
+  ],
+  "prompt": "You came back."
+ },
+ {
+  "id": "r085",
+  "who": "CHOMPSY",
+  "voice": "SOYHLrjzK2X1ezoPC6cr",
+  "lines": [
+   "Chomp!"
+  ],
+  "prompt": "Chomp!"
+ },
+ {
+  "id": "r086",
+  "who": "LULLA",
+  "voice": "Xb7hH8MSUJpSbSDYk0k2",
+  "lines": [
+   "Hush, little one."
+  ],
+  "prompt": "[whispers] Hush, little one."
+ },
+ {
+  "id": "r087",
+  "who": "DOLL",
+  "voice": "FGY2WhTYpPnrIDTdsKH5",
+  "lines": [
+   "Dance with us."
+  ],
+  "prompt": "Dance with us."
+ },
+ {
+  "id": "r088",
+  "who": "DOLL",
+  "voice": "FGY2WhTYpPnrIDTdsKH5",
+  "lines": [
+   "You blinked."
+  ],
+  "prompt": "You blinked."
+ },
+ {
+  "id": "r089",
+  "who": "DOLL",
+  "voice": "FGY2WhTYpPnrIDTdsKH5",
+  "lines": [
+   "Stay for the show."
+  ],
+  "prompt": "Stay for the show."
+ },
+ {
+  "id": "r090",
+  "who": "HOOTSWORTH",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "lines": [
+   "Detention."
+  ],
+  "prompt": "Detention."
+ },
+ {
+  "id": "r091",
+  "who": "HOOTSWORTH",
+  "voice": "JBFqnCBsd6RMkjVDRZzb",
+  "lines": [
+   "Eyes on your work!"
+  ],
+  "prompt": "Eyes on your work!"
+ },
+ {
+  "id": "giggle",
+  "who": "CHILD",
+  "voice": "FGY2WhTYpPnrIDTdsKH5",
+  "lines": [
+   "[giggles] Hee hee hee! [laughs] Ha ha ha!"
+  ],
+  "prompt": "[giggles] Hee hee hee! [laughs] Ha ha ha!"
+ }
+]

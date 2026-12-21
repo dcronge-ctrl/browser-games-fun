@@ -34,8 +34,8 @@ const map = [
   '#............###............###............#',
   '#.....L....B.###.....L......###H.....L.....#',
   '#............###.B..........###............#',
-  '#..3.........###.....E......###.........4..#',
-  '#............###...........H###...........H#',
+  '#..3.........###............###.........4..#',
+  '#............###.....E.....H###...........H#',
   '############################################',
 ];
 
@@ -60,7 +60,7 @@ function windBox(g, e, sym) {
   if (ORDER[step] === sym) {
     g.flags.boxStep = step + 1;
     e.playing = true;
-    e.obj.userData.symMat.emissiveIntensity = 2.2;
+    e.obj.userData.symMat.emissiveIntensity = 1.3;
     g.audio.musicBox(e.obj.position, 0.2, 1, 0);
     if (g.flags.boxStep === 4) {
       g.later(2, () => {
@@ -98,8 +98,10 @@ export default {
     hemi: ['#6a60a0', '#140c18', 0.07],
     footstep: 'soft',
     lockerProp: 'wardrobe',
-    decor: ['toyBlocks', 'rockingHorse', 'mobile', 'plushPile', 'mobile', 'wardrobe', 'toyBlocks'],
+    decor: ['toyBlocks', 'rockingHorse', 'plushPile', 'toyBlocks'],
+    furnish: ['wallClock','crtTV','fireExtinguisher','bulletinBoard','partyTable','wallClock'],
     decorDensity: 0.12,
+    dress: { room: 'ward', corridor: 'wardHall', zones: [[3, 3, 'bedroom'], [38, 3, 'bedroom'], [3, 30, 'bedroom'], [38, 30, 'bedroom'], [20, 4, 'playroom'], [20, 30, 'playroom']] },
     clutter: ['toyBlocks', 'rockingHorse', 'plushPile'],
     posters: [['lulla', 'Sleep tight with Lulla'], ['lulla', 'Shhh! Lulla is listening'], ['sunny', 'Sweet dreams, friend!']],
     graffiti: ['SHHHHH', 'SHE CAN HEAR\nYOU BREATHE', 'MOON STAR\nCLOUD SUN', 'I WANT\nMY MOM'],
@@ -117,7 +119,7 @@ export default {
     1: musicBox('moon'), 2: musicBox('star'), 3: musicBox('cloud'), 4: musicBox('sun'),
     A: { type: 'enemy', kind: 'lulla', id: 'lulla', patrol: 'abgefdc', pause: 3 },
     Z: { type: 'enemy', kind: 'lulla', id: 'lulla2', active: false, cfg: { chase: 4.4 } },
-    E: { type: 'exit', fn: (g) => { g.say('Down the Night Stairs. Behind you, the lullaby keeps playing to empty beds.', ''); g.later(2.2, () => g.completeChapter()); } },
+    E: { type: 'exit', sign: 'NIGHT STAIRS', prompt: 'Go down the Night Stairs', fn: (g) => { g.say('Down the Night Stairs. Behind you, the lullaby keeps playing to empty beds.', ''); g.later(2.2, () => g.completeChapter()); } },
     '?': { type: 'trigger', fn: (g) => { g.flag('sawDream'); g.say('A door with no handle. Four little keyholes... a moon, a star, a cloud, a sun.', RILEY); } },
     '!': { type: 'trigger', fn: (g) => { g.flag('inPlayroom'); g.say('The playroom. This is where they all slept that night.', RILEY); } },
     W: { type: 'decal', decal: 'graffiti', a: 'MOON STAR\nCLOUD SUN', b: '#4a2a7a', y: 1.6 },

@@ -1,5 +1,5 @@
 // Test helpers injected into the page.
-setTimeout(()=>{ const g = window.__game; g.input.lock = () => {}; g.input.unlock = () => {}; }, 0);
+setTimeout(()=>{ const g = window.__game; g.input.lock = () => {}; g.input.unlock = () => {}; g.instantUI = true; }, 0);
 window.bot = {
   g: () => window.__game,
   tp(x, z, yaw = 0) { const g = this.g(); const c = g.level.center(x, z); g.player.place(c.x, c.z, yaw); },

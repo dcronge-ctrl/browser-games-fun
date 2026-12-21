@@ -1,2 +1,3 @@
 node_modules/
 tools/preview.bundle.js
+dist/
