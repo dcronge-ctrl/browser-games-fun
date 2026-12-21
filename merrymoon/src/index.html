@@ -122,6 +122,22 @@
   #cstitle { position: fixed; left: 6vw; top: calc(5.5vh - 9px); z-index: 19; color: #e8dcc8; font: 15px 'Special Elite', monospace; letter-spacing: 3px; opacity: 0; transition: opacity 1.5s; text-transform: uppercase; }
   #cstitle.on { opacity: .85; }
   #csskip { position: fixed; right: 20px; bottom: calc(5.5vh - 16px); z-index: 19; font-size: 11px; opacity: .45; letter-spacing: 2px; padding: 6px 12px; background: transparent; color: #ddd; border-color: #fff3; min-width: 0; }
+  /* v1.9 developer menu */
+  .devbtn { position: absolute; left: 14px; bottom: 12px; width: auto !important; font-size: 11px !important; opacity: .35; padding: 5px 12px !important; min-width: 0 !important; margin: 0 !important; letter-spacing: 1px; }
+  .devbtn:hover { opacity: .8; }
+  .devlockp { max-width: 340px; text-align: center; }
+  #devcode { font: 28px 'Courier New', monospace; letter-spacing: 10px; text-align: center; width: 190px; padding: 8px; background: #061008; color: #4f6; border: 1px solid #355; border-radius: 4px; margin: 6px 0 10px; }
+  #devlockmsg { min-height: 20px; color: #f66; font-size: 14px; margin-bottom: 8px; }
+  #devlockmsg.shake { animation: devshake .35s; }
+  @keyframes devshake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .devpanel { max-width: 860px; text-align: left; }
+  .devpanel h3 { margin: 16px 0 6px; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; opacity: .6; font-weight: normal; }
+  .devrow { display: flex; flex-wrap: wrap; gap: 6px; }
+  .devrow button { font-size: 13px; padding: 7px 12px; min-width: 0; margin: 0; }
+  .devrow button.danger { border-color: #a33; color: #f99; }
+  .devtoggles label, .devinline { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-right: 14px; }
+  #devstatus { font-size: 13px; color: #9fbfa8; min-height: 18px; }
+  #devfps { position: fixed; left: 8px; top: 8px; z-index: 40; font: 12px 'Courier New', monospace; color: #4f6; background: rgba(0,0,0,.55); padding: 3px 7px; border-radius: 3px; pointer-events: none; }
   #notetitle { font-size: 22px; margin: 0 0 14px; border-bottom: 1px dashed currentColor; padding-bottom: 8px; }
   .hint { font-size: 13px; opacity: .6; margin-top: 18px; text-align: right; font-family: Rubik, sans-serif; }
   #keypad .pad { background: #2a2d31; border: 2px solid #555; border-radius: 10px; padding: 18px; width: 270px; box-shadow: 0 10px 40px #000; }
@@ -246,6 +262,7 @@ setTimeout(function () { if (!window.__game) window.__mmFail('The game script di
   <button id="btn-settings">Settings</button>
   <button id="btn-controls">How to Play</button>
   <button id="btn-extras">Extras</button>
+  <button id="btn-dev" class="devbtn">Developer</button>
   <div class="warn">A first-person horror story in eight chapters. Contains jump scares, flashing lights and loud sounds. Best played with headphones, in the dark.</div>
 </div>
 
@@ -336,6 +353,41 @@ setTimeout(function () { if (!window.__game) window.__mmFail('The game script di
   <button data-back>Back</button>
 </div>
 
+<div id="devlock" class="screen hidden">
+  <h1 style="font-size:48px">Developer</h1>
+  <div class="panel devlockp">
+    <p>Enter the access code.</p>
+    <input id="devcode" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Access code">
+    <div id="devlockmsg"></div>
+    <button id="deventer">Unlock</button>
+  </div>
+  <button data-back>Back</button>
+</div>
+
+<div id="dev" class="screen hidden">
+  <h1 style="font-size:48px">Developer</h1>
+  <div class="panel devpanel">
+    <div id="devstatus">Session only: nothing here is saved except the progress buttons.</div>
+    <h3>Progress</h3>
+    <div class="devrow"><button id="dev-fill">Fill all Extras</button><button id="dev-unlock">Unlock all chapters</button><button id="dev-reset" class="danger">Reset all progress</button></div>
+    <h3>Cheats</h3>
+    <div class="devrow devtoggles">
+      <label><input type="checkbox" id="dev-god"> God mode (can't be caught)</label>
+      <label><input type="checkbox" id="dev-inf"> Infinite stamina &amp; battery</label>
+      <label><input type="checkbox" id="dev-freeze"> Freeze mascots</label>
+      <label><input type="checkbox" id="dev-fps"> FPS counter</label>
+    </div>
+    <h3>Play cutscene</h3><div class="devrow" id="dev-cs"></div>
+    <h3>Jump scares</h3><div class="devrow" id="dev-js"></div>
+    <h3>Warp to chapter</h3>
+    <label class="devinline"><input type="checkbox" id="dev-warpcs"> Play its cutscene first</label>
+    <div class="devrow" id="dev-warp"></div>
+    <h3>Endings</h3><div class="devrow"><button id="dev-good">Good ending</button><button id="dev-bad">Bad ending</button></div>
+    <h3>Tapes</h3><div class="devrow" id="dev-tapes"></div>
+  </div>
+  <button data-back>Back</button>
+</div>
+
 <div id="death" class="screen hidden">
   <h1>Caught</h1>
   <h2 id="deathtext"></h2>
@@ -361,7 +413,7 @@ setTimeout(function () { if (!window.__game) window.__mmFail('The game script di
   <div class="tdright"><div id="tdnow"><span class="who"></span><span class="txt"></span></div><div class="transcript" id="tdtext"></div></div>
 </div></div>
 <div id="tapeind" class="hidden"><span id="tapeindtitle"></span> &nbsp;·&nbsp; <span class="tapestop">[T] stop</span></div>
-<div id="letterbox"></div><div id="csflash"></div><div id="cscard"><div class="k"></div><div class="n"></div></div><div id="cstitle"></div><button id="csskip" class="hidden">SKIP ▸▸ [Space]</button>
+<div id="devfps" class="hidden"></div><div id="letterbox"></div><div id="csflash"></div><div id="cscard"><div class="k"></div><div class="n"></div></div><div id="cstitle"></div><button id="csskip" class="hidden">SKIP ▸▸ [Space]</button>
 
 <!-- GAME_BUNDLE -->
 </body>

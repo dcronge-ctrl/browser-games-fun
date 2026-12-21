@@ -24,6 +24,20 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.9
+
+- **Developer menu.** A small "Developer" button sits in the bottom-left corner of the main menu. It asks
+  for an access code; the code is set in `src/engine/devmenu.js`. Once unlocked, it stays open until the
+  game is closed. It can:
+  - Fill out the Extras: unlock every chapter and mascot, and mark every Lost Toy, tape, note and both
+    endings as found. It can also unlock chapters only, or reset all progress.
+  - Turn on cheats for the session: god mode, infinite stamina and battery, freeze mascots, and an
+    FPS / draw-call counter.
+  - Play any chapter's cutscene and return to the menu.
+  - Trigger any mascot's jump scare, then return to the menu. These don't count as deaths.
+  - Warp to any chapter, with or without its cutscene.
+  - Replay either ending, and play any of the 24 tapes through the cassette deck.
+
 ## What's new in 1.8
 
 - **Rebuilt cutscenes.** All eight chapter cutscenes are re-shot from scratch. Each is now a sequence of 6–7 shots
@@ -230,7 +244,7 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.8.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.9.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.

@@ -2,6 +2,15 @@
 import * as THREE from 'three';
 import { RILEY, countText, blackout } from './helpers.js';
 
+// Both endings' title + text (also replayed from the developer menu).
+export const ENDINGS = {
+  good: { title: 'Lights Out at Merrymoon',
+    text: 'You pull the switch.\n\nThe Heart shudders, slows… and stops. All over the park, the lights go out one by one, and for the first time in decades, Merrymoon is completely silent.\n\nIn the doorway, Sunny sits down. His torn smile is just stitches now. Something small and warm leaves him like a sigh — and you could swear you hear Theo laughing, far away, the way he used to at sleepovers.\n\n"Bye, Riley."\n\nYou walk out through the front gate at sunrise. You don\'t look back.\n\nYou don\'t need to.' },
+  bad: { title: 'Best Friends Forever',
+    text: 'You leave the switch alone.\n\nThe Heart beats faster, happier. The lights flicker back on across the park. The carousel starts to turn.\n\nSunny takes your hand. His fur is warm now.\n\n"I knew you\'d come back," he says, in Theo\'s voice.\n\nSomewhere, a new mascot costume is being stitched. It has your favourite colour.\n\nMerrymoon never lets its friends leave.' },
+};
+
+
 const map = [
   '############################################',
   '#....B.#......H##.........H##.............B#',
@@ -96,10 +105,8 @@ function finalChoice(g) {
     '<b>STAY</b> — "Keeps the Heart beating. Somebody has to keep it company."<br><br>' +
     'Behind you, in the doorway, Sunny has stopped running. He is just… watching. Waiting for you to choose.',
     [
-      { label: 'RELEASE them', fn: () => g.ending('good', 'Lights Out at Merrymoon',
-        'You pull the switch.\n\nThe Heart shudders, slows… and stops. All over the park, the lights go out one by one, and for the first time in decades, Merrymoon is completely silent.\n\nIn the doorway, Sunny sits down. His torn smile is just stitches now. Something small and warm leaves him like a sigh — and you could swear you hear Theo laughing, far away, the way he used to at sleepovers.\n\n"Bye, Riley."\n\nYou walk out through the front gate at sunrise. You don\'t look back.\n\nYou don\'t need to.') },
-      { label: 'STAY with Sunny', fn: () => g.ending('bad', 'Best Friends Forever',
-        'You leave the switch alone.\n\nThe Heart beats faster, happier. The lights flicker back on across the park. The carousel starts to turn.\n\nSunny takes your hand. His fur is warm now.\n\n"I knew you\'d come back," he says, in Theo\'s voice.\n\nSomewhere, a new mascot costume is being stitched. It has your favourite colour.\n\nMerrymoon never lets its friends leave.') },
+      { label: 'RELEASE them', fn: () => g.ending('good', ENDINGS.good.title, ENDINGS.good.text) },
+      { label: 'STAY with Sunny', fn: () => g.ending('bad', ENDINGS.bad.title, ENDINGS.bad.text) },
     ]);
 }
 

@@ -3,6 +3,7 @@ import { Game } from './engine/game.js';
 import { CUTSCENES } from './chapters/cutscenes.js';
 import { CHAPTERS } from './chapters/index.js';
 import { GALLERY, isUnlocked, renderToyShelf, renderStats } from './engine/extras.js';
+import { initDevMenu } from './engine/devmenu.js';
 
 const $ = (id) => document.getElementById(id);
 let game;
@@ -15,7 +16,7 @@ try {
 window.__game = game; // handy for debugging from the console
 
 function show(id) {
-  for (const s of ['menu', 'chapters', 'settings', 'controls', 'pause', 'journal', 'mapscreen', 'extras']) $(s).classList.add('hidden');
+  for (const s of ['menu', 'chapters', 'settings', 'controls', 'pause', 'journal', 'mapscreen', 'extras', 'devlock', 'dev']) $(s).classList.add('hidden');
   if (id) $(id).classList.remove('hidden');
 }
 let backTo = 'menu';
@@ -82,6 +83,9 @@ document.querySelectorAll('#extras .tabs button').forEach((b) => { b.onclick = (
 $('gal-prev').onclick = () => galShow(galIdx - 1);
 $('gal-next').onclick = () => galShow(galIdx + 1);
 $('btn-extras').onclick = () => { backTo = 'menu'; show('extras'); exTab('gallery'); };
+
+// v1.9 developer menu (access code in engine/devmenu.js)
+initDevMenu(game, { show, enterMenu, initAudio, setBack: (b) => { backTo = b; } });
 
 document.querySelectorAll('[data-back]').forEach((b) => {
   b.onclick = () => {
@@ -182,7 +186,7 @@ window.__mmBack = () => {
   if (game.ui.modal === 'note') { $('note').click(); return true; }
   if (game.state === 'playing') { game.openPause(); return true; }
   if (game.state === 'paused' && !$('pause').classList.contains('hidden')) { $('btn-resume').click(); return true; }
-  for (const id of ['chapters', 'settings', 'controls', 'journal', 'mapscreen', 'extras']) {
+  for (const id of ['chapters', 'settings', 'controls', 'journal', 'mapscreen', 'extras', 'devlock', 'dev']) {
     if (!$(id).classList.contains('hidden')) { const b = $(id).querySelector('[data-back]'); if (b) { b.click(); return true; } }
   }
   return false;

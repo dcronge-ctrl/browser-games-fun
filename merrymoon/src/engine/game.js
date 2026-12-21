@@ -125,6 +125,8 @@ export class Game {
     this.raycaster.far = 2.7;
     this.inventory = new Map();
     this.flags = {};
+    // developer-menu toggles (session only, never saved): god, infinite, freeze, fps
+    this.dev = { god: false, infinite: false, freeze: false, fps: false };
     this.enemies = [];
     this.entities = [];
     this.dynamicBoxes = [];
@@ -231,7 +233,7 @@ export class Game {
     this.state = 'loading';
     this.input.unlock();
     await this.ui.fade(1, 0.6);
-    for (const id of ['menu', 'chapters', 'pause', 'death', 'ending', 'settings', 'controls', 'journal', 'mapscreen', 'extras']) this.ui.show(id, false);
+    for (const id of ['menu', 'chapters', 'pause', 'death', 'ending', 'settings', 'controls', 'journal', 'mapscreen', 'extras', 'devlock', 'dev']) this.ui.show(id, false);
     this.ui.show('loading', true);
     await new Promise((r) => setTimeout(r, 30));
     this.clearWorld();
@@ -750,7 +752,7 @@ export class Game {
 
   // ---------------------------------------------------------------- death & respawn
   caught(enemy, pulledOut = false) {
-    if (this.state !== 'playing' || this.flags.godMode || this.exiting) return;
+    if (this.state !== 'playing' || ((this.flags.godMode || this.dev.god) && !this.dev.forceCatch) || this.exiting) return;
     this.state = 'jumpscare';
     this.save.deaths++; this.persist();
     this.vibrate([250, 60, 400]);
@@ -779,6 +781,7 @@ export class Game {
         j.seq.restore();
         document.getElementById('hud').classList.remove('cinematic');
         j.enemy.syncRoot();
+        if (this.dev.afterScare) { const f = this.dev.afterScare; this.dev.afterScare = null; f(); return; }
         this.state = 'dead';
         this.input.unlock();
         document.getElementById('deathtext').textContent = j.text;
@@ -825,7 +828,7 @@ export class Game {
     this.state = 'loading';
     this.input.unlock();
     await this.ui.fade(1, 0.6);
-    for (const id of ['menu', 'chapters', 'pause', 'death', 'ending', 'settings', 'controls', 'journal', 'mapscreen', 'extras']) this.ui.show(id, false);
+    for (const id of ['menu', 'chapters', 'pause', 'death', 'ending', 'settings', 'controls', 'journal', 'mapscreen', 'extras', 'devlock', 'dev']) this.ui.show(id, false);
     this.clearWorld();
     const base = this.chapters[def.theme - 1];
     const ch = {
@@ -929,10 +932,16 @@ export class Game {
     this.fx.uniforms.fear.value = this.fear;
     this.fx.uniforms.hurt.value = this.hurt;
     this.render();
+    if (this.dev.fps) {
+      const now = performance.now(), rd = (now - (this.fpsT || now)) / 1000; this.fpsT = now;
+      const f = (this.fpsS = (this.fpsS || 60) * 0.95 + (1 / Math.max(rd, 1e-3)) * 0.05), el = document.getElementById('devfps');
+      if (el && (this.fpsN = (this.fpsN || 0) + 1) % 10 === 0) el.textContent = `${f.toFixed(0)} FPS · ${this.renderer.info.render.calls} draws · ${(this.renderer.info.render.triangles / 1000).toFixed(0)}k tris`;
+    }
     this.input.endFrame();
   }
 
   render() {
+    const info = this.renderer.info; info.autoReset = !this.dev.fps; if (this.dev.fps) info.reset(); // FPS overlay counts the whole frame
     if (this.settings.quality === 'low') this.renderer.render(this.scene, this.camera);
     else this.composer.render();
   }
@@ -951,9 +960,10 @@ export class Game {
     if (this.state !== 'playing') return;
     if (i.hit('KeyJ')) { this.openJournal(true); return; }
     if (i.hit('KeyM')) { this.openMap(true); return; }
+    if (this.dev.infinite) { p.stamina = 1; p.battery = 1; }
     p.update(dt, i);
     this.level.updateDoors(dt);
-    for (const e of this.enemies) e.update(dt);
+    if (!this.dev.freeze) for (const e of this.enemies) e.update(dt);
     if (this.state !== 'playing') return;
     // entities: pickups bob, triggers
     for (const e of this.entities) {
