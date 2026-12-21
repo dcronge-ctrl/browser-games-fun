@@ -24,6 +24,22 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.8
+
+- **Rebuilt cutscenes.** All eight chapter cutscenes are re-shot from scratch. Each is now a sequence of 6–7 shots
+  instead of 1–4, with close-up inserts (the letter on the front desk, the tape on the boiler room floor, the name
+  on the chalkboard), orbiting and crane moves, rack-focus, dolly-zooms on the scares, and transitions that cut,
+  dip to black, flash or whip between shots.
+- **New look.** Cutscenes get their own colour grade (cool shadows, warm highlights, heavier vignette and
+  grain), dust floating in the air, a cold rim light behind the characters, and a location card over black
+  before each scene fades in, with a time stamp in the corner.
+- **Better staging.** Sets have more furniture and props. Mascots turn, lurch toward you in stop-motion
+  steps, glimpse past in the background and reappear between blackouts. Lighting changes on cue: lights
+  struggle on and blink out.
+- **More sound design.** Mains hum, wind, dripping, a ticking clock, whispers, a low drone, risers and sub-bass
+  hits, plus a heartbeat that speeds up in the last chapter.
+- The voiced lines are the same ElevenLabs takes as in 1.7, retimed to the new edits.
+
 ## What's new in 1.7
 
 - **New voices.** Every character is now voiced with ElevenLabs text-to-speech (the `eleven_v4` model) in place
@@ -214,7 +230,7 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.7.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.8.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.

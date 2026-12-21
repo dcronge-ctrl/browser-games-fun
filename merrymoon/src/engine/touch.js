@@ -68,6 +68,7 @@ const CSS = `
     #tc-sub { font-size: 12px !important; }
     #cstitle { font-size: 11px !important; top: calc(5.5vh - 7px) !important; }
     #csskip { bottom: calc(5.5vh - 13px) !important; padding: 4px 10px !important; }
+    #cscard .n { font-size: 30px !important; } #cscard .k { font-size: 10px !important; letter-spacing: 6px !important; margin-bottom: 8px !important; }
     #keypad .pad { padding: 10px !important; width: 230px !important; }
     #kpdisplay { font-size: 24px !important; padding: 4px !important; margin-bottom: 6px !important; }
     #kpkeys { gap: 5px !important; }

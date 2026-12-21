@@ -48,10 +48,10 @@ const SAVE_KEY = 'merrymoon-save-v1';
 const SET_KEY = 'merrymoon-settings-v1';
 
 const FXShader = {
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, fear: { value: 0 }, grain: { value: 0.028 }, hurt: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, fear: { value: 0 }, grain: { value: 0.028 }, hurt: { value: 0 }, cine: { value: 0 }, flash: { value: 0 }, dof: { value: 0 }, focus: { value: new THREE.Vector2(0.5, 0.5) } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float time, fear, grain, hurt; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float time, fear, grain, hurt, cine, flash, dof; uniform vec2 focus; varying vec2 vUv;
     float rand(vec2 co){ return fract(sin(dot(co, vec2(12.9898,78.233))) * 43758.5453); }
     void main(){
       vec2 uv = vUv; vec2 c = uv - 0.5;
@@ -61,10 +61,26 @@ const FXShader = {
       col.r = texture2D(tDiffuse, uv + c * ab).r;
       col.g = texture2D(tDiffuse, uv).g;
       col.b = texture2D(tDiffuse, uv - c * ab).b;
+      if (dof > 0.001) {
+        // cheap rack-focus: blur grows away from the focus point (cinematics only)
+        float r = dof * smoothstep(0.08, 0.55, distance(vUv, focus)) * 0.011;
+        vec3 acc = col;
+        for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398; acc += texture2D(tDiffuse, uv + vec2(cos(a), sin(a) * 1.6) * r).rgb; }
+        col = acc / 9.0;
+      }
       float v = smoothstep(0.9, 0.22, length(c) * (1.0 + fear * 0.5));
       col *= mix(0.28, 1.0, v);
       col = mix(col, col * vec3(1.25, 0.7, 0.7), clamp(fear * 0.5 + hurt, 0.0, 1.0));
-      col += (rand(uv * (time + 1.0)) - 0.5) * grain * (1.0 + fear);
+      if (cine > 0.001) {
+        // cinematic grade: cool lifted shadows, warm highlights, gentle S-curve, heavier vignette
+        float l = dot(col, vec3(0.299, 0.587, 0.114));
+        vec3 g = col + mix(vec3(-0.012, 0.006, 0.03), vec3(0.03, 0.008, -0.025), smoothstep(0.05, 0.6, l));
+        g = mix(g, g * g * (3.0 - 2.0 * g), 0.35);
+        g *= mix(0.55, 1.0, smoothstep(0.95, 0.3, length(c * vec2(1.0, 1.25))));
+        col = mix(col, max(g, 0.0), cine);
+      }
+      col = mix(col, vec3(1.0, 0.97, 0.92), clamp(flash, 0.0, 1.0));
+      col += (rand(uv * (time + 1.0)) - 0.5) * grain * (1.0 + fear + cine * 0.35);
       float scan = sin(vUv.y * 900.0) * 0.012 * (fear + hurt);
       gl_FragColor = vec4(max(col + scan, 0.0), 1.0);
     }`,
@@ -825,12 +841,12 @@ export class Game {
     this.ui.show('hud', true);
     document.getElementById('hud').classList.add('cinematic');
     document.getElementById('letterbox').classList.add('on');
-    const title = document.getElementById('cstitle'); title.textContent = def.title || ''; title.classList.add('on');
-    setTimeout(() => title.classList.remove('on'), 4500);
+    // chapter card over black, then the picture fades up (Cutscene handles the fade at t = 0)
+    cs.card(def.title || '', def.kicker || '', cs.lead + 0.6);
+    const title = document.getElementById('cstitle'); title.textContent = def.stamp || '';
     document.getElementById('csskip').classList.remove('hidden');
     this.audio.startAmbience(ch.theme.music || {});
     this.state = 'cutscene';
-    this.ui.fade(0, 1.4);
     await cs.done;
     this.state = 'loading';
     cs.dispose();
