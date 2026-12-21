@@ -21,8 +21,8 @@ script_path, plan_path, clips, old_path, out_path = sys.argv[1:6]
 # per-character treatment of the clean ElevenLabs takes: (target median pitch Hz or None, ffmpeg chain)
 FX = {
     'THEO': (275, ''),
-    'CHILD': (290, ''),
-    'SECOND CHILD': (300, ''),
+    'CHILD': (270, ''),
+    'SECOND CHILD': (262, ''),
     'CHILDREN': (285, ''),
     'DOLL': (340, 'chorus=0.7:0.9:25|40:0.5|0.4:0.3|0.5:2|1.5'),
     'SUNNY': (None, 'rubberband=pitch=0.9,aecho=0.8:0.5:9|17:0.3|0.2,acrusher=bits=12:mix=0.18:mode=log'),
@@ -62,7 +62,7 @@ def treat(a, who):
     if target:
         f0 = median_f0(a)
         if f0:
-            k = min(1.45, max(1.0, target / f0))
+            k = min(1.3, max(1.0, target / f0))
             if k > 1.02: chain.append(f'rubberband=pitch={k:.3f}')
             print(f'    {who}: median f0 {f0:.0f} Hz -> x{k:.2f}')
     if fx: chain.append(fx)
