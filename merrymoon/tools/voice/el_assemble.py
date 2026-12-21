@@ -111,6 +111,8 @@ def take(r):
     idx = np.nonzero(np.abs(a) > 0.01)[0]
     s0 = max(0, idx[0] - 400) if len(idx) else 0
     s1 = min(len(a), idx[-1] + 2000) if len(idx) else len(a)
+    if words:  # stop shortly after the last spoken word: drops trailing breaths / artefacts
+        s1 = min(s1, int((words[-1]['end'] + 0.35) * SR))
     a = a[s0:s1]
     off = s0 / SR
     spans = [(max(0, x - off), min(len(a) / SR, y - off + 0.15)) for x, y in spans]

@@ -869,7 +869,7 @@ export class Game {
     const mins = Math.round(this.save.playTime / 60);
     const tapes = Object.keys(this.save.tapes).length;
     document.getElementById('endtitle').textContent = title;
-    document.getElementById('credits').textContent = `${text}\n\n— — —\n\nTotal play time: ${mins} min\nTapes recovered: ${tapes} / ${this.totalTapes}\nLost Toys found: ${toyCountAll(this.save)} / ${TOY_TOTAL}\nTimes caught: ${this.save.deaths}\nEndings seen: ${Object.keys(this.save.endings).length} / 2\n\nMERRYMOON AFTER HOURS\nAn original mascot horror story.\nAll characters, models, textures, music and sounds\nwere generated procedurally in code.\nVoices synthesized with Piper TTS (LibriTTS-R voice, CC BY 4.0).\n\nThank you for playing.`;
+    document.getElementById('credits').textContent = `${text}\n\n— — —\n\nTotal play time: ${mins} min\nTapes recovered: ${tapes} / ${this.totalTapes}\nLost Toys found: ${toyCountAll(this.save)} / ${TOY_TOTAL}\nTimes caught: ${this.save.deaths}\nEndings seen: ${Object.keys(this.save.endings).length} / 2\n\nMERRYMOON AFTER HOURS\nAn original mascot horror story.\nAll characters, models, textures, music and sounds\nwere generated procedurally in code.\nCharacter voices generated with ElevenLabs (eleven_v4).\nPA and radio voices synthesized with Piper TTS (LibriTTS-R voice, CC BY 4.0).\n\nThank you for playing.`;
     this.ui.fade(0, 2);
     this.ui.show('ending', true);
   }

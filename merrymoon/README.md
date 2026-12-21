@@ -24,6 +24,27 @@ Click to capture the mouse. It needs WebGL; if it can't start, the loading scree
 Progress is saved per chapter in your browser. Settings include difficulty, quality,
 mouse sensitivity, volume and spoken tape voices.
 
+## What's new in 1.7
+
+- **New voices.** Every character is now voiced with ElevenLabs text-to-speech (the `eleven_v4` model) in place
+  of the old robotic offline voices. The tapes, cutscenes and mascot barks all have the new voices. Each
+  character has their own voice:
+  - Riley: River.
+  - Gus: Chris.
+  - Dr. Marlowe: Lily.
+  - Theo and the other children: Jessica, Laura and Sarah, pitched up to sound like children.
+  - Sunny: Will, through his voice box.
+  - Torn Sunny: Callum.
+  - Professor Hootsworth: George.
+  - Chompsy: Harry.
+  - Lulla: Alice, whispering.
+  - Dot and Dash: Laura.
+  - The staff on the tapes have voices of their own.
+- Each monologue is performed in one take, so it flows naturally. Subtitles follow the spoken words exactly,
+  using ElevenLabs' word timings.
+- The PA tannoy and the ranger radio keep their old voices. They sit under heavy radio and tannoy filters,
+  and this month's ElevenLabs credits didn't stretch to them.
+
 ## What's new in 1.6.4
 
 - **Resolution scale** (Settings, 0.5× to 2.0×). This multiplies the render resolution on top of the
@@ -193,7 +214,7 @@ mouse sensitivity, volume and spoken tape voices.
 
 ## Android
 
-Download `android/release/merrymoon-after-hours-1.6.4.apk` from this branch and install it (allow installs from
+Download `android/release/merrymoon-after-hours-1.7.apk` from this branch and install it (allow installs from
 unknown sources when asked). It runs fully offline in landscape with touch controls:
 
 - **Left thumb:** drag anywhere on the left half to move.
@@ -238,9 +259,15 @@ npm run build     # bundles src/ and inlines it into index.html
 Edit `src/index.html` (the page template), not the generated `index.html`.
 All mascots, props, textures, music and sound effects are generated in code.
 
-Voices are pre-rendered offline with [Piper](https://github.com/rhasspy/piper) TTS, using the
-`en_US-libritts_r-medium` voice model. That model is trained on the LibriTTS-R dataset, which is
-licensed CC BY 4.0. The clips are encoded as Opus and embedded in `src/generated/voice.js`. To
-regenerate them after editing any tape, cutscene or bark text, run `tools/voice/dump.mjs` and
-then `tools/voice/generate.py`; the header of `generate.py` gives the details.
+Character voices are ElevenLabs text-to-speech takes (`eleven_v4`, premade voices):
+- `tools/voice/el_plan.py` turns the script into one request per run of lines by a speaker.
+- `tools/voice/el_fetch.py` downloads the takes and their word timestamps.
+- `tools/voice/el_assemble.py` adds per-character treatment (child pitch, mascot voice boxes, phone and
+  TV filters), synthesises the bracketed sound cues, and writes Opus clips with subtitle timings into
+  `src/generated/voice.js`.
+
+The PA tannoy and the ranger radio still use clips rendered offline by `tools/voice/generate.py` with
+[Piper](https://github.com/rhasspy/piper) TTS. It uses the `en_US-libritts_r-medium` model, which is
+trained on the LibriTTS-R dataset (CC BY 4.0). `tools/voice/dump.mjs` exports the script from the game
+data. `tools/voice/cscheck.mjs` checks that no cutscene line runs past the next one.
 `tools/` holds dev helpers: a map validator, a mascot previewer and a headless Playwright smoke-test bot.
